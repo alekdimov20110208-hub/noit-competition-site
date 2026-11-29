@@ -91,3 +91,11 @@
     white-space: normal;
   }
 }
+
+/* Phase 12B.1: preserve the draft field label's existing presentation. */
+.page--templates-t1 .personal-templates__priority .budo-select__label {
+  margin-bottom: 8px;
+  color: inherit;
+  font-weight: 600;
+  line-height: 1.5;
+}

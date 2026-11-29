@@ -1,0 +1,10 @@
+{
+  "id": "RP1",
+  "eventId": "EV-SYN-01",
+  "changeId": "CH1",
+  "state": "draft",
+  "humanApprovalRequired": true,
+  "baseRevision": "1",
+  "draftRevision": "1",
+  "operations": []
+}

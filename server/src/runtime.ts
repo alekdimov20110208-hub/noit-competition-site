@@ -1,3 +1,4 @@
+import {createSeminarService} from './seminar/service.ts';
 import type { Pool } from "pg";
 import type { AppOptions } from "./app.ts";
 import {
@@ -35,6 +36,7 @@ export function createApplicationServices(
   operational: { emailDispatchPaused?: boolean; emailCleanupPaused?: boolean } = {},
 ): Pick<
   AppOptions,
+  | "seminar"
   | "personalTemplates"
   | "templates"
   | "email"
@@ -95,6 +97,7 @@ export function createApplicationServices(
           },
         }
       : {}),
+    seminar:createSeminarService(database),
     personalTemplates: createPersonalTemplateService(database),
     templates: createTemplateApplicationService(database),
     email,

@@ -779,3 +779,7 @@ Curated Library вече съдържа 24 плана / 209 задачи, а о�
 Публичната регистрация остава затворена в публикуваните среди. При отделно разрешен локален тест връзката „Създайте своя акаунт“ във Вход отваря `/signup`. Въведете показвано име, имейл, парола от 8 до 128 символа и потвърждение. След общия отговор проверете пощата и спам папката; екранът позволява повторно заявяване на потвърждение при сървърните лимити. Отговорът не гарантира създаване на акаунт или доставка на имейл. Дублирана заявка не сменя съществуваща парола.
 
 Отворете връзката за потвърждение и влезте нормално. Регистрацията не дава сесия или права в събития. Празният Dashboard предлага „Създаване на събитие“; след създаването сте Organizer само на това събитие. Покана за чуждо събитие се приема изрично след потвърждение и вход. Паролите не се запазват в browser storage. За локална демонстрация използвайте изолирания synthetic suite с mocked provider; не създавайте реални акаунти или имейли. Подробности: [D5-B1](BUDOGRAPH_D5_B1_PUBLIC_REGISTRATION.md).
+
+## Persistent Seminar Operations (PS01)
+
+The complete localized Organizer walkthrough and exact Windows/local PostgreSQL setup are in START_HERE_PS01.md. Create a Martial arts seminar event, then add your own clubs/groups/instructors/availability/spaces/equipment and sessions. In Problems and responses, link actual event tasks, record unavailability, attest outside consent, approve the exact proposal, and separately apply it. Program, decision history and receipts persist. Synthetic RC examples remain separate.

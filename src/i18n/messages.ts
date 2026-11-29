@@ -44,6 +44,7 @@ import {
   WORKSPACE_EN_MESSAGES,
 } from "./workspaceMessages.ts";
 import { DEMO_BG_MESSAGES, DEMO_EN_MESSAGES } from "./demoMessages.ts";
+import { MEMBER_BG_MESSAGES, MEMBER_EN_MESSAGES } from "./memberMessages.ts";
 import { TEAM_BG_MESSAGES, TEAM_EN_MESSAGES } from "./teamMessages.ts";
 import { AUTH_BG_MESSAGES, AUTH_EN_MESSAGES } from "./authMessages.ts";
 import { LANDING_BG_MESSAGES, LANDING_EN_MESSAGES } from "./landingMessages.ts";
@@ -77,6 +78,12 @@ const UI_EN_MESSAGES = {
   "preferences.storage.write":
     "This preference could not be saved for the next visit.",
   "nav.primary": "Primary navigation",
+  "nav.management": "Management",
+  "nav.organization": "Team & organization",
+  "nav.more": "More",
+  "nav.close": "Close",
+  "nav.collapseSidebar": "Collapse navigation",
+  "nav.expandSidebar": "Expand navigation",
   "nav.dashboard": "Dashboard",
   "nav.dashboard.mobile": "Home",
   "nav.tasks": "Tasks",
@@ -391,6 +398,12 @@ const UI_EN_MESSAGES = {
 } as const;
 
 export const EN_MESSAGES = {
+  "nav.seminar": "Seminar Operations",
+  "nav.seminar.mobile": "Seminar",
+  "seminar.denied":
+    "This preview is available only to Organizers of designated demonstration events.",
+  "seminar.checking": "Checking preview access…",
+  ...MEMBER_EN_MESSAGES,
   ...CALENDAR_EN_MESSAGES,
   ...CURATED_TEMPLATE_EN_MESSAGES,
   ...PERSONAL_TEMPLATE_EN_MESSAGES,
@@ -443,6 +456,12 @@ const UI_BG_MESSAGES = {
   "preferences.storage.write":
     "Настройката не можа да бъде запазена за следващото посещение.",
   "nav.primary": "Основна навигация",
+  "nav.management": "Управление",
+  "nav.organization": "Екип и организация",
+  "nav.more": "Още",
+  "nav.close": "Затвори",
+  "nav.collapseSidebar": "Свий навигацията",
+  "nav.expandSidebar": "Разгъни навигацията",
   "nav.dashboard": "Табло",
   "nav.dashboard.mobile": "Начало",
   "nav.tasks": "Задачи",
@@ -759,6 +778,12 @@ const UI_BG_MESSAGES = {
 } satisfies Record<keyof typeof UI_EN_MESSAGES, string>;
 
 export const BG_MESSAGES = {
+  "nav.seminar": "Операции на семинара",
+  "nav.seminar.mobile": "Семинар",
+  "seminar.denied":
+    "Примерът е достъпен само за организатори на определените демонстрационни събития.",
+  "seminar.checking": "Проверка на достъпа до примера…",
+  ...MEMBER_BG_MESSAGES,
   ...CALENDAR_BG_MESSAGES,
   ...CURATED_TEMPLATE_BG_MESSAGES,
   ...PERSONAL_TEMPLATE_BG_MESSAGES,

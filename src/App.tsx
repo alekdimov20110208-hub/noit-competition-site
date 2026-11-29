@@ -1,3 +1,8 @@
+import {useSeminarGate} from './features/seminar/persistent/useSeminarGate.ts';
+const PersistentSeminarPage=lazy(()=>import('./features/seminar/persistent/PersistentSeminarPage.tsx').then(m=>({default:m.PersistentSeminarPage})));
+import {usePreviewGate} from './features/seminar/usePreviewGate.ts';
+import {lazy,Suspense} from 'react';
+const SeminarPreviewPage=lazy(()=>import('./features/seminar/SeminarPreviewPage.tsx').then(module=>({default:module.SeminarPreviewPage}))); 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppShell } from "./components/AppShell.tsx";
 import { AppLink } from "./components/AppLink.tsx";
@@ -77,6 +82,9 @@ export default function App() {
       currentLocation.eventMode === "duplicate",
   );
   const remoteEvent = remoteTasks.workspace.events[0] ?? null;
+  const seminarGate=usePreviewGate(identity.user?.id??null,currentLocation.eventId??remoteTasks.workspace.currentEventId??null);
+  const persistentSeminar=useSeminarGate(identity.user?.id??null,remoteEvent?.id??null,remoteTasks.status==='ready'&&remoteEvent?.membership.accessRole==='ORGANIZER');
+  const seminarAllowed=persistentSeminar||!!seminarGate.grant&&remoteTasks.status==='ready'&&remoteEvent?.id===seminarGate.grant.eventId&&remoteEvent.membership.accessRole==='ORGANIZER';
   const refreshWorkspace = remoteTasks.retry;
   const taskRecoveryRequired = remoteTasks.mutation?.needsRefresh ?? false;
   const previousPage = useRef(currentLocation.path);
@@ -184,7 +192,7 @@ export default function App() {
       if (options.scroll !== false) {
         pendingTaskFocusRef.current = null;
         pendingRouteFocus.current = true;
-        window.scrollTo({ top: 0, behavior: "auto" });
+        window.scrollTo({ top: 0, behavior: "instant" });
       }
     },
     [remoteTasks.workspace.currentEventId],
@@ -749,8 +757,10 @@ export default function App() {
         />
       );
 
+  if(currentLocation.path==='/seminar-operations')page=persistentSeminar&&remoteEvent?<Suspense fallback={<p role="status">{t('seminar.checking')}</p>}><PersistentSeminarPage key={remoteEvent.id} eventId={remoteEvent.id}/></Suspense>:seminarAllowed&&seminarGate.grant&&identity.user?<Suspense fallback={<p role="status">{t('seminar.checking')}</p>}><SeminarPreviewPage key={`${identity.user.id}:${seminarGate.grant.eventId}:${seminarGate.grant.membershipId}`} authorize={seminarGate.authorize}/></Suspense>:<div className="page"><PageHeader title={t('nav.seminar')} description={seminarGate.settled?t('seminar.denied'):t('seminar.checking')}/><p role="status">{seminarGate.settled?t('seminar.denied'):t('seminar.checking')}</p></div>;
   return (
     <AppShell
+      seminarPreviewAvailable={seminarAllowed}
       currentPath={
         currentLocation.eventMode === "duplicate"
           ? "/events"

@@ -89,7 +89,7 @@ test("Event management is global and leaves workspace navigation intact", () => 
   assert.equal(eventHref(randomUUID(), "/events"), "/events");
   assert.deepEqual(
     APP_ROUTES.map((route) => route.path),
-    ["/", "/tasks", "/team", "/changes", "/templates", "/calendar"],
+    ["/", "/tasks", "/team", "/changes", "/templates", "/calendar", "/seminar-operations"],
   );
 });
 
@@ -412,3 +412,6 @@ test("malformed Dashboard history cannot introduce invalid scroll or focus conte
     { focusExpanded: true },
   );
 });
+
+
+test('Seminar Operations parses only through the existing Event workspace route',()=>{const id='00000000-0000-4000-8000-000000000001';assert.equal(parseAppLocation(`/events/${id}/seminar-operations`,'').path,'/seminar-operations');assert.equal(parseAppLocation(`/events/${id}/seminar-operations`,'').eventId,id);assert.equal(eventHref(id,'/seminar-operations'),`/events/${id}/seminar-operations`);});

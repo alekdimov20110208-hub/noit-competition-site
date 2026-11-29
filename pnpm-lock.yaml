@@ -14,6 +14,9 @@ importers:
       '@dnd-kit/core':
         specifier: 6.3.1
         version: 6.3.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@noble/hashes':
+        specifier: 2.4.0
+        version: 2.4.0
       better-auth:
         specifier: 1.7.7
         version: 1.7.7(pg@8.23.1)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)

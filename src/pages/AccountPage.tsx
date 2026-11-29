@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Bell, Settings2, ShieldCheck, UserRound } from "lucide-react";
 import { auth } from "../auth/runtime.ts";
 import {
   avatarInitials,
@@ -134,12 +135,28 @@ export function AccountPage({ user }: { user: CurrentUser }) {
   }
   return (
     <div className="page profile-page">
-      <PageHeader
-        title={t("profile.title")}
-        description={t("profile.description")}
-      />
+      <header className="profile-masthead">
+        <PageHeader
+          title={t("profile.title")}
+          help="profile"
+          description={t("profile.description")}
+        />
+        <div className="profile-masthead__identity">
+          <span
+            className="account-avatar account-avatar--large"
+            aria-hidden="true"
+          >
+            {avatarInitials(user.name)}
+          </span>
+          <div>
+            <strong>{user.name || user.email}</strong>
+            <span>{user.email}</span>
+          </div>
+        </div>
+      </header>
       <section className="profile-section" aria-labelledby="profile-personal">
         <div className="profile-section__intro">
+          <UserRound size={21} aria-hidden="true" />
           <h2 id="profile-personal">{t("profile.personal")}</h2>
           <p>{t("profile.personalDetail")}</p>
         </div>
@@ -210,6 +227,7 @@ export function AccountPage({ user }: { user: CurrentUser }) {
       </section>
       <section className="profile-section" aria-labelledby="profile-security">
         <div className="profile-section__intro">
+          <ShieldCheck size={21} aria-hidden="true" />
           <h2 id="profile-security">{t("profile.security")}</h2>
           <p>{t("profile.securityDetail")}</p>
         </div>
@@ -276,11 +294,12 @@ export function AccountPage({ user }: { user: CurrentUser }) {
         aria-labelledby="profile-preferences"
       >
         <div className="profile-section__intro">
+          <Settings2 size={21} aria-hidden="true" />
           <h2 id="profile-preferences">{t("profile.preferences")}</h2>
           <p>{t("profile.preferencesDetail")}</p>
         </div>
         <div className="profile-form profile-preferences">
-          <PreferencesControls />
+          <PreferencesControls expanded />
         </div>
       </section>
       <section
@@ -288,6 +307,7 @@ export function AccountPage({ user }: { user: CurrentUser }) {
         aria-labelledby="profile-notifications"
       >
         <div className="profile-section__intro">
+          <Bell size={21} aria-hidden="true" />
           <h2 id="profile-notifications">{t("profile.notifications")}</h2>
         </div>
         <p className="profile-hint">{t("profile.notificationsDetail")}</p>

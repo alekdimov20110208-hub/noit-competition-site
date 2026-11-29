@@ -1,3 +1,4 @@
+import { ContextHelp } from "../components/ContextHelp.tsx";
 import {
   useCallback,
   useEffect,
@@ -35,6 +36,11 @@ import type {
 } from "../services/RemoteWorkspaceService.ts";
 import { getTaskStatusTone } from "../utils/statusTone.ts";
 import "./changes/changes.css";
+import "./changes/changes-command-center.css";
+import {
+  ChangeCoordinationBrief,
+  ChangeRegisterSummary,
+} from "./changes/ChangeCoordinationBrief.tsx";
 
 const service = new ChangeService();
 const impactGroups = ["blocked", "overdue", "incomplete", "completed"] as const;
@@ -87,9 +93,17 @@ function ChangeForm({
     notice = useRef<HTMLDivElement>(null);
   const members = workspace.activeMembers ?? [];
   useEffect(() => {
-    const frame = requestAnimationFrame(() =>
-      form.current?.querySelector<HTMLInputElement>("#change-title")?.focus(),
-    );
+    const frame = requestAnimationFrame(() => {
+      // Opening focus must yield to a field or another target already chosen.
+      const active = document.activeElement;
+      if (
+        active &&
+        active !== document.body &&
+        active !== document.documentElement
+      )
+        return;
+      form.current?.querySelector<HTMLInputElement>("#change-title")?.focus();
+    });
     return () => {
       cancelAnimationFrame(frame);
       request.current?.abort();
@@ -280,18 +294,40 @@ function ChangeForm({
           <small id="change-owner-help">{t("change.owner.help")}</small>
           {error("responseOwnerMemberId")}
         </div>
+        <fieldset className="change-coordination-form">
+          <legend>{t("change.coordination")} <ContextHelp topic="planB" /></legend>
+          <p className="change-help">{t("change.coordination.help")}</p>
+          {(["decision", "response", "planB"] as const).map((key) => (
+            <div className="change-field" key={key}>
+              <label htmlFor={`change-${key}`}>{t(`change.${key}`)}</label>
+              <small id={`change-${key}-help`}>{t(`change.${key}.help`)}</small>
+              <textarea
+                id={`change-${key}`}
+                rows={key === "decision" ? 3 : 4}
+                value={fields[key] ?? ""}
+                onChange={(e) =>
+                  set(key, e.target.value === "" ? null : e.target.value)
+                }
+                maxLength={key === "decision" ? 2000 : 5000}
+                aria-invalid={Boolean(errors[key])}
+                aria-describedby={`change-${key}-help${errors[key] ? ` change-error-${key}` : ""}`}
+              />
+              {error(key)}
+            </div>
+          ))}
+        </fieldset>
         <fieldset
           className="change-selection"
           aria-describedby={`change-selection-help${errors.affectedTaskIds ? " change-error-affectedTaskIds" : ""}`}
           aria-invalid={Boolean(errors.affectedTaskIds)}
         >
-          <legend>{t("change.tasks")}</legend>
+          <legend>{t("change.tasks")} <ContextHelp topic="changeTasks" /></legend>
           <p id="change-selection-help">{t("change.select.help")}</p>
           {!workspace.tasks.length && <p>{t("change.select.empty")}</p>}
           {workspace.tasks.map((task) => (
             <label className="change-choice" key={task.id}>
               <input
-                type="checkbox"
+                type="checkbox" className="budo-checkbox"
                 value={task.id}
                 checked={fields.affectedTaskIds.includes(task.id)}
                 onChange={(e) =>
@@ -318,28 +354,6 @@ function ChangeForm({
             </label>
           ))}
           {error("affectedTaskIds")}
-        </fieldset>
-        <fieldset className="change-coordination-form">
-          <legend>{t("change.coordination")}</legend>
-          <p className="change-help">{t("change.coordination.help")}</p>
-          {(["decision", "response", "planB"] as const).map((key) => (
-            <div className="change-field" key={key}>
-              <label htmlFor={`change-${key}`}>{t(`change.${key}`)}</label>
-              <small id={`change-${key}-help`}>{t(`change.${key}.help`)}</small>
-              <textarea
-                id={`change-${key}`}
-                rows={key === "decision" ? 3 : 4}
-                value={fields[key] ?? ""}
-                onChange={(e) =>
-                  set(key, e.target.value === "" ? null : e.target.value)
-                }
-                maxLength={key === "decision" ? 2000 : 5000}
-                aria-invalid={Boolean(errors[key])}
-                aria-describedby={`change-${key}-help${errors[key] ? ` change-error-${key}` : ""}`}
-              />
-              {error(key)}
-            </div>
-          ))}
         </fieldset>
       </fieldset>
       <div className="change-actions">
@@ -440,7 +454,20 @@ export function ChangesPage({
     }
   }
   return (
-    <div className="page page--changes" aria-busy={!data && !failure}>
+    <div
+      className="page page--changes"
+      data-view={editing ? "edit" : changeId ? "detail" : "register"}
+      data-read-state={
+        failure
+          ? "error"
+          : !data
+            ? "loading"
+            : data.length
+              ? "populated"
+              : "empty"
+      }
+      aria-busy={!data && !failure}
+    >
       {changeId && (
         <AppLink
           className="change-back"
@@ -451,7 +478,9 @@ export function ChangesPage({
         </AppLink>
       )}
       <PageHeader
+        eyebrow={`${event.name} · ${t(event.membership.accessRole === "ORGANIZER" ? "events.role.organizer" : "events.role.member")}`}
         title={selected?.title ?? t("change.title")}
+        help="changes"
         description={t("change.description")}
         actions={
           data && (
@@ -501,19 +530,16 @@ export function ChangesPage({
           onCancel={closeForm}
         />
       ) : selected && nextAction && taskGroups ? (
-        <article className="change-detail">
-          <section className="change-next" aria-labelledby="change-next-title">
-            <h2 id="change-next-title">{t("change.next.title")}</h2>
-            <p>{t(`change.next.${nextAction}`)}</p>
-            {event.archived ? (
-              <p className="change-help">{t("change.next.archived")}</p>
-            ) : !authoring && nextAction !== "follow-through" ? (
-              <p className="change-help">{t("change.next.organizer")}</p>
-            ) : null}
-          </section>
+        <article className="change-detail" data-change-id={selected.id}>
+          <p
+            className="change-detail__state"
+            data-state={getChangeCoordinationState(selected)}
+          >
+            {t(`change.state.${getChangeCoordinationState(selected)}`)}
+          </p>
           <section className="change-narrative" aria-labelledby="change-what">
             <div>
-              <h2 id="change-what">{t("change.what")}</h2>
+              <h2 id="change-what">{t("change.what")} <ContextHelp topic="changes" /></h2>
               <p className="change-context">
                 {selected.context || t("change.context.empty")}
               </p>
@@ -543,6 +569,13 @@ export function ChangesPage({
               </dl>
             </div>
           </section>
+          <ChangeCoordinationBrief
+            change={selected}
+            nextAction={nextAction}
+            authoring={authoring}
+            archived={event.archived}
+            timeZone={event.timezone}
+          />
           <section
             className="change-impact"
             aria-labelledby="change-impact-title"
@@ -717,94 +750,6 @@ export function ChangesPage({
               </>
             )}
           </section>
-          <section
-            className="change-coordination"
-            aria-labelledby="change-coordination-title"
-          >
-            <h2 id="change-coordination-title">{t("change.coordination")}</h2>
-            <section
-              className="change-response"
-              aria-labelledby="change-owner-title"
-              aria-describedby="change-owner-description"
-            >
-              <h3 id="change-owner-title">{t("change.owner")}</h3>
-              <p className="change-response__name">
-                {selected.responseOwner?.name ?? t("change.noOwner")}
-              </p>
-              <p id="change-owner-description">{t("change.owner.help")}</p>
-            </section>
-            <p className="change-help">{t("change.coordination.help")}</p>
-            <div className="change-primary-response">
-              <section
-                aria-labelledby="change-decision-title"
-                aria-describedby="change-decision-description"
-              >
-                <h3 id="change-decision-title">{t("change.decision")}</h3>
-                <p className="change-help" id="change-decision-description">
-                  {t("change.decision.description")}
-                </p>
-                <p
-                  className={
-                    selected.decision ? "change-authored-text" : "change-help"
-                  }
-                >
-                  {selected.decision?.text ?? t("change.decision.empty")}
-                </p>
-                {selected.decision && (
-                  <dl className="change-metadata">
-                    <div>
-                      <dt>{t("change.decision.author")}</dt>
-                      <dd>{selected.decision.authoredBy.name}</dd>
-                    </div>
-                    <div>
-                      <dt>{t("change.updated")}</dt>
-                      <dd>
-                        <time dateTime={selected.decision.updatedAt}>
-                          {formatDateTime(selected.decision.updatedAt)}
-                        </time>
-                      </dd>
-                    </div>
-                  </dl>
-                )}
-              </section>
-              <section
-                aria-labelledby="change-response-title"
-                aria-describedby="change-response-description"
-              >
-                <h3 id="change-response-title">{t("change.response")}</h3>
-                <p className="change-help" id="change-response-description">
-                  {t("change.response.description")}
-                </p>
-                <p
-                  className={
-                    selected.response ? "change-authored-text" : "change-help"
-                  }
-                >
-                  {selected.response ?? t("change.response.empty")}
-                </p>
-              </section>
-            </div>
-            <section
-              className="change-fallback"
-              aria-labelledby="change-planB-title"
-              aria-describedby="change-planB-description"
-            >
-              <h3 id="change-planB-title">{t("change.planB")}</h3>
-              <p className="change-help" id="change-planB-description">
-                {t("change.planB.description")}
-              </p>
-              <p className="change-help">
-                {t(
-                  selected.planB
-                    ? "change.planB.recorded"
-                    : "change.planB.empty",
-                )}
-              </p>
-              {selected.planB && (
-                <p className="change-authored-text">{selected.planB}</p>
-              )}
-            </section>
-          </section>
           {!authoring && <p className="change-help">{t("change.readOnly")}</p>}
         </article>
       ) : !data.length ? (
@@ -817,15 +762,17 @@ export function ChangesPage({
       ) : (
         <ol className="change-register">
           {data.map((change) => (
-            <li key={change.id}>
+            <li key={change.id} data-change-id={change.id}>
               <div className="change-register__main">
-                <AppLink
-                  className="change-register__title"
-                  href={changeHref(event.id, change.id)}
-                  onNavigate={onNavigate}
-                >
-                  {change.title}
-                </AppLink>
+                <h2>
+                  <AppLink
+                    className="change-register__title"
+                    href={changeHref(event.id, change.id)}
+                    onNavigate={onNavigate}
+                  >
+                    {change.title}
+                  </AppLink>
+                </h2>
                 {change.context && <p>{change.context}</p>}
                 <time dateTime={change.createdAt}>
                   {formatDateTime(change.createdAt)}
@@ -834,6 +781,7 @@ export function ChangesPage({
                   {t(`change.state.${getChangeCoordinationState(change)}`)}
                 </p>
               </div>
+              <ChangeRegisterSummary change={change} />
               <dl className="change-register__impact">
                 <div>
                   <dt>{t("change.owner")}</dt>

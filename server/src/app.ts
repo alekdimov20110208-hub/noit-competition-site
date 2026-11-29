@@ -1,3 +1,6 @@
+import {registerSeminar} from './routes/seminar.ts';
+import type {SeminarService} from './seminar/service.ts';
+import {registerSeminarPreview} from './routes/seminarPreview.ts';
 import Fastify, {
   type FastifyError,
   type FastifyReply,
@@ -32,6 +35,7 @@ import { registerMaintenanceGate } from "./operations/maintenance.ts";
 
 export interface AppOptions {
   maintenanceMode?: boolean;
+  seminar?:SeminarService;
   frontendRoot?: string;
   production?: boolean;
   trustedProxyIps?: readonly string[];
@@ -60,6 +64,7 @@ const standardMethods = new Set([
 
 export function createApp({
   frontendRoot,
+  seminar,
   production = false,
   maintenanceMode = false,
   trustedProxyIps = [],
@@ -140,6 +145,7 @@ export function createApp({
       return reply.code(404).send({ status: "not_found" });
     });
   app.setErrorHandler((error, request, reply) => {
+    if(typeof error==="object"&&error!==null&&"code" in error&&error.code==="P0017")return reply.code(409).send({status:"error",code:"SEMINAR_RELATIONSHIP_PROTECTED"});
     if (error instanceof OperationalError) {
       if (error.statusCode >= 500)
         request.log.error("Operational control unavailable");
@@ -190,6 +196,7 @@ export function createApp({
     return reply.code(statusCode).send({ status: "error" });
   });
 
+  if(authentication&&seminar)registerSeminar(app,authentication,seminar);
   registerHealthRoutes(app, checkDatabase);
   if (authentication && templates)
     registerTemplateRoutes(app, authentication, templates);
@@ -202,7 +209,7 @@ export function createApp({
   if (authentication && notifications)
     registerNotificationRoutes(app, authentication, notifications);
   if (authentication && events)
-    registerEventReadRoutes(app, authentication, events);
+    {registerEventReadRoutes(app, authentication, events);registerSeminarPreview(app, authentication, events);}
   if (authentication && invitations)
     registerInvitationRoutes(app, authentication, invitations, email);
   if (frontendRoot) registerFrontend(app, frontendRoot);

@@ -49,18 +49,26 @@ const THEME_OPTIONS: readonly ThemeOption[] = [
   },
 ];
 
-export function PreferencesControls() {
+export function PreferencesControls({
+  expanded = false,
+}: {
+  expanded?: boolean;
+}) {
   const { t } = useI18n();
   const { language, themePreference, setLanguage, setThemePreference } =
     usePreferences();
 
   return (
-    <div className="preference-controls">
+    <div
+      className={`preference-controls${expanded ? " preference-controls--expanded" : ""}`}
+    >
       <fieldset
         className="preference-group"
         title={t("preferences.language.group")}
       >
-        <legend className="sr-only">{t("preferences.language.group")}</legend>
+        <legend className={expanded ? undefined : "sr-only"}>
+          {t("preferences.language.group")}
+        </legend>
         {LANGUAGE_OPTIONS.map((option) => {
           const actionLabel = t(option.actionLabelKey);
           return (
@@ -73,7 +81,11 @@ export function PreferencesControls() {
               title={actionLabel}
               onClick={() => setLanguage(option.value)}
             >
-              {t(option.shortLabelKey)}
+              {expanded
+                ? option.value === "bg"
+                  ? "Български"
+                  : "English"
+                : t(option.shortLabelKey)}
             </button>
           );
         })}
@@ -83,7 +95,9 @@ export function PreferencesControls() {
         className="preference-group"
         title={t("preferences.theme.control")}
       >
-        <legend className="sr-only">{t("preferences.theme.group")}</legend>
+        <legend className={expanded ? undefined : "sr-only"}>
+          {t("preferences.theme.group")}
+        </legend>
         {THEME_OPTIONS.map((option) => {
           const Icon = option.icon;
           const actionLabel = t(option.actionLabelKey);
@@ -98,6 +112,7 @@ export function PreferencesControls() {
               onClick={() => setThemePreference(option.value)}
             >
               <Icon size={15} strokeWidth={1.9} aria-hidden="true" />
+              {expanded && <span>{actionLabel}</span>}
             </button>
           );
         })}

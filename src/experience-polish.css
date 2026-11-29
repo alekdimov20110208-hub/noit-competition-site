@@ -1,0 +1,130 @@
+/* Phase 14: quiet feedback and scoped refinement. Team interiors, popup
+   geometry, focus ownership and domain state remain with their existing owners. */
+:root {
+  --motion-feedback: 120ms;
+  --motion-surface: 160ms;
+  --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* No moving hit targets on press. Focus outlines are always immediate. */
+.landing .button:not(:disabled):active,
+:is(
+    .page--dashboard,
+    .page--tasks,
+    .page--changes,
+    .page--templates-t1,
+    .calendar-page,
+    .profile-page
+  )
+  .button:not(:disabled):active {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .landing :is(a, button, summary),
+  .page.page--dashboard :is(a, button, summary),
+  .app-shell--experience .sidebar .sidebar__link,
+  .app-shell--experience .mobile-nav .mobile-nav__link,
+  .profile-page .preference-controls .preference-button {
+    transition:
+      color var(--motion-feedback) ease-out,
+      background-color var(--motion-feedback) ease-out,
+      border-color var(--motion-feedback) ease-out;
+  }
+
+  .landing .landing-questions summary svg {
+    transform-origin: center;
+    transition: transform var(--motion-surface) var(--motion-ease-out);
+  }
+
+  /* Only an already successful result. Pending and error notices stay instant;
+     this never schedules focus, blocks input or holds a component on exit. */
+  .profile-page .profile-form .profile-message[role="status"] {
+    animation: confirmation-arrive var(--motion-surface) ease-out;
+  }
+}
+
+@keyframes confirmation-arrive {
+  from {
+    opacity: 0.72;
+  }
+}
+
+/* Frequent work stays still. The existing drag preview follows its sensor;
+   ordinary rows, cards, Calendar and dropdown popups get no entrance motion. */
+.page--tasks .task-board .task-board__card {
+  box-shadow: none;
+}
+
+/* Keep date, owner, reason and deadline facts readable beside display type. */
+.page.page--dashboard:not(.member-dashboard)
+  :is(
+    .event-overview__state,
+    .event-overview__facts,
+    .event-overview__operations,
+    .event-overview__progress-value,
+    .focus-item__action,
+    .focus-item__reason,
+    .focus-item__meta,
+    .timeline-entry > time,
+    .timeline-entry__meta
+  ) {
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.landing
+  .landing-event-folio
+  :is(
+    .landing-workspace-caption,
+    .landing-event-step-date,
+    .landing-event-journey small,
+    .landing-event-step-status
+  ) {
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+/* Intl and the message catalog own capitalization in both languages. */
+.calendar-page .calendar-page__workspace .calendar-page__toolbar h2 {
+  text-transform: none;
+}
+
+/* The semantic stripe and existing focus outline are sufficient boundaries. */
+.profile-page .profile-form .profile-message {
+  border-width: 0 0 0 3px;
+  border-radius: 0;
+}
+.profile-page .profile-form .button {
+  box-shadow: none;
+}
+
+/* Touch retains the selected state without latching a hover-only highlight. */
+@media (hover: none) {
+  .landing :is(.landing-hero, .landing-cta) .button--primary:hover {
+    color: #0f2a44;
+    background: var(--event-coral);
+  }
+  .profile-page
+    .preference-controls
+    .preference-button:not([aria-pressed="true"]):hover {
+    border-color: var(--control-border);
+    color: var(--ink-soft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer-backdrop,
+  .drawer-backdrop > .task-drawer,
+  .profile-page .profile-form .profile-message[role="status"] {
+    animation: none;
+  }
+  .landing :is(a, button, summary),
+  .landing .landing-questions summary svg,
+  .page.page--dashboard :is(a, button, summary),
+  .app-shell--experience .sidebar .sidebar__link,
+  .app-shell--experience .mobile-nav .mobile-nav__link,
+  .profile-page .preference-controls .preference-button {
+    transition: none;
+  }
+}

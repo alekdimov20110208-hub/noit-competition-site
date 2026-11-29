@@ -1,5 +1,6 @@
 import {
   CalendarDays,
+  Activity,
   ClipboardCheck,
   LayoutDashboard,
   RefreshCcw,
@@ -15,6 +16,7 @@ import {
 
 export type AppPath =
   | "/"
+  | "/seminar-operations"
   | "/tasks"
   | "/calendar"
   | "/team"
@@ -91,6 +93,7 @@ export const APP_ROUTES: AppRoute[] = [
     mobileLabelKey: "nav.calendar",
     icon: CalendarDays,
   },
+  {path:"/seminar-operations",labelKey:"nav.seminar",mobileLabelKey:"nav.seminar.mobile",icon:Activity},
 ];
 
 function decodeQueryPart(value: string): string | null {
@@ -153,7 +156,7 @@ export function parseAppLocation(
   if (normalized === "/events/new")
     return { path: "/", taskId: null, eventId: null, eventMode: "create" };
   const scoped =
-    /^\/events\/([\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})\/(dashboard|tasks|team|changes|templates|calendar|edit|history|duplicate)$/i.exec(
+    /^\/events\/([\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})\/(dashboard|tasks|team|changes|templates|calendar|seminar-operations|edit|history|duplicate)$/i.exec(
       normalized,
     );
   const eventId = scoped?.[1]?.toLowerCase() ?? null;

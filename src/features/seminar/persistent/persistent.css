@@ -1,0 +1,398 @@
+.ps-persistent .ps-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.ps-persistent .ps-section {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 16px);
+  padding: 24px;
+  background: var(--surface);
+  margin: 20px 0;
+}
+.ps-persistent .ps-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.ps-persistent .ps-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  gap: 14px;
+}
+.ps-persistent .ps-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.ps-persistent .ps-card span {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.ps-persistent .ps-empty {
+  padding: 24px;
+  color: var(--ink-soft);
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  margin: 18px 0;
+}
+.ps-persistent .ps-schedule {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+  gap: 16px;
+  border: 0;
+  overflow: visible;
+  background: transparent;
+}
+.ps-persistent .ps-schedule .session-tile {
+  margin: 0;
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  text-align: left;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ps-persistent .ps-feedback {
+  min-height: 24px;
+  margin-bottom: 12px;
+  color: var(--ink-soft);
+}
+.ps-persistent label,
+.seminar-sheet label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 10px 0;
+}
+.ps-persistent input,
+.seminar-sheet input {
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+  font: inherit;
+}
+.ps-persistent fieldset,
+.seminar-sheet fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+}
+.ps-persistent .ps-options,
+.seminar-sheet .ps-options {
+  border: 1px solid var(--line);
+  padding: 16px;
+  border-radius: 12px;
+  margin: 18px 0;
+}
+.ps-persistent .ps-check,
+.seminar-sheet .ps-check {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+.ps-persistent input[type="checkbox"],
+.seminar-sheet input[type="checkbox"] {
+  min-height: 22px;
+  width: 22px;
+  flex: none;
+}
+.ps-availability {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+.ps-persistent .ps-consent {
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+.ps-persistent .ps-history li {
+  margin: 16px 0;
+}
+.ps-persistent .ps-history time {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.ps-persistent .page-header__actions {
+  flex-wrap: wrap;
+}
+.ps-persistent .ps-proposal {
+  overflow-wrap: anywhere;
+}
+.ps-persistent .sheet-actions {
+  flex-wrap: wrap;
+}
+.ps-persistent .ps-section h2 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+@media (max-width: 600px) {
+  .ps-persistent .ps-section {
+    padding: 16px;
+  }
+  .ps-persistent .ps-section-heading {
+    align-items: flex-start;
+  }
+  .ps-persistent .ps-tabs .button {
+    padding: 8px 12px;
+  }
+  .ps-persistent .page-header__actions {
+    width: 100%;
+  }
+  .ps-persistent .program-controls {
+    gap: 12px;
+  }
+  .ps-persistent .ps-section li {
+    overflow-wrap: anywhere;
+  }
+  .seminar-sheet .editor-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ps-persistent .ps-schedule {
+  display: block;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 16px;
+}
+.ps-persistent .ps-schedule .session-tile {
+  margin: 12px;
+  width: calc(100% - 24px);
+}
+.ps-persistent .schedule-cell {
+  min-width: 0;
+}
+.ps-persistent .schedule-head strong {
+  overflow-wrap: anywhere;
+}
+.ps-persistent .ps-feedback {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+@media (max-width: 700px) {
+  .ps-persistent .schedule-head {
+    display: none;
+  }
+  .ps-persistent .schedule-slot {
+    display: flex !important;
+    flex-direction: column;
+  }
+  .ps-persistent .schedule-time {
+    padding: 12px 16px;
+  }
+  .ps-persistent .schedule-cell:empty {
+    display: none;
+  }
+}
+
+/* PS01.1: form layout follows available drawer width, including browser zoom. */
+.seminar-sheet .task-drawer__content {
+  container-type: inline-size;
+}
+.seminar-sheet .ps-editor {
+  min-width: 0;
+}
+.seminar-sheet .ps-editor-grid,
+.ps-persistent .ps-section .editor-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px 20px;
+  align-items: start;
+  margin: 18px 0 24px;
+}
+.seminar-sheet .ps-field,
+.ps-persistent .ps-field {
+  min-width: 0;
+}
+.seminar-sheet .ps-field > label,
+.ps-persistent .ps-field > label {
+  margin: 0 0 8px;
+}
+.seminar-sheet .ps-field input,
+.ps-persistent .ps-field input {
+  width: 100%;
+  box-sizing: border-box;
+}
+.seminar-sheet .ps-editor .budo-select {
+  margin: 0;
+  min-width: 0;
+}
+.seminar-sheet .ps-editor .help-label,
+.ps-persistent .help-label {
+  min-height: 28px;
+}
+.seminar-sheet .ps-editor .help-label label,
+.ps-persistent .help-label label {
+  margin: 0;
+}
+.seminar-sheet .ps-editor .ps-options {
+  margin: 0;
+  padding: 12px 16px 16px;
+}
+.seminar-sheet .ps-editor .ps-options legend {
+  font-size: 15px;
+  font-weight: 650;
+  padding: 0 4px;
+  max-width: 100%;
+}
+.seminar-sheet .ps-editor .ps-options > p {
+  margin: 4px 0 12px;
+  font-size: 14px;
+}
+.seminar-sheet .ps-editor .ps-full {
+  grid-column: 1 / -1;
+}
+.seminar-sheet .ps-editor .ps-check {
+  min-height: 44px;
+  margin: 0;
+  padding: 5px 0;
+  font-size: 15px;
+  line-height: 1.5;
+  align-items: center;
+}
+.seminar-sheet .ps-check > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.seminar-sheet .ps-editor .ps-confirmation {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0;
+}
+.seminar-sheet .ps-confirmation > label {
+  flex: 1;
+}
+.seminar-sheet .ps-editor > fieldset > .ps-options {
+  margin: 0 0 18px;
+}
+.seminar-sheet .ps-editor .ps-availability {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: 16px 0;
+  margin-bottom: 12px;
+}
+.seminar-sheet .ps-editor .ps-availability > button {
+  justify-self: start;
+}
+.seminar-sheet .ps-editor .ps-equipment-grid {
+  display: grid;
+  gap: 12px 18px;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+}
+.seminar-sheet .ps-editor .ps-equipment-grid label {
+  margin: 0;
+}
+.seminar-sheet .ps-zone-note,
+.ps-persistent .ps-zone-note {
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 12px 0;
+}
+.seminar-sheet .ps-draft-note {
+  margin: 8px 0 16px;
+  font-size: 14px;
+}
+.seminar-sheet .ps-editor .sheet-actions {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.seminar-sheet fieldset.event-local-input {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.seminar-sheet .event-local-input legend {
+  font-weight: 650;
+  font-size: 15px;
+  padding: 0;
+  margin-bottom: 8px;
+}
+.event-local-input__parts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(74px, 0.6fr);
+  gap: 10px;
+}
+.seminar-sheet .event-local-input__parts label {
+  margin: 0;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.seminar-sheet .event-local-input__parts input {
+  width: 100%;
+  box-sizing: border-box;
+}
+.event-local-input small {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+.ps-persistent .ps-section .editor-fields {
+  max-width: 840px;
+}
+.ps-persistent .ps-section .ps-field .help-label {
+  min-height: 44px;
+}
+.ps-persistent .ps-section form > fieldset > .button {
+  margin-top: 2px;
+}
+@container (min-width: 620px) {
+  .seminar-sheet .ps-editor-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 760px) {
+  .ps-persistent .ps-section .editor-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  .seminar-sheet .task-drawer__content {
+    padding: 18px 16px;
+  }
+  .seminar-sheet .ps-editor .ps-options {
+    padding-inline: 12px;
+  }
+  .seminar-sheet .ps-editor .ps-confirmation {
+    align-items: flex-start;
+  }
+  .seminar-sheet .ps-editor .ps-check {
+    align-items: flex-start;
+  }
+  .seminar-sheet .ps-editor .ps-check input {
+    margin-top: 2px;
+  }
+}

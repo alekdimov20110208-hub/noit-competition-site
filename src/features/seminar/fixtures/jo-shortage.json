@@ -1,0 +1,845 @@
+{
+  "schemaVersion": "budograph.seminar-foundation.v1",
+  "synthetic": true,
+  "revision": "1",
+  "event": {
+    "id": "EV-SYN-01",
+    "label": "Synthetic two-day aikido seminar",
+    "discipline": "aikido",
+    "startDate": "2027-02-13",
+    "endDate": "2027-02-14",
+    "timeZone": "Europe/Sofia",
+    "organizerRefId": "M1",
+    "venueId": "VENUE-SYN-01",
+    "operatingWindows": [
+      {
+        "date": "2027-02-13",
+        "startTime": "09:00",
+        "endTime": "12:00"
+      },
+      {
+        "date": "2027-02-14",
+        "startTime": "09:00",
+        "endTime": "12:00"
+      }
+    ]
+  },
+  "policy": {
+    "id": "SYN-SEMINAR-OPS",
+    "version": "1",
+    "ownerMemberRefId": "M1",
+    "policyOrigin": "synthetic-organizer-configuration",
+    "groupMembershipAssumption": "disjoint",
+    "requiredLeadCount": 1,
+    "setupMinutes": 0,
+    "instructorBreakMinutes": 15,
+    "groupBreakMinutes": 15,
+    "zoneTurnaroundMinutes": 15,
+    "equipmentTurnaroundMinutes": 15,
+    "equipmentRequirements": [
+      {
+        "practiceType": "jo",
+        "equipmentType": "jo",
+        "unitsPerParticipant": 1
+      },
+      {
+        "practiceType": "bokken",
+        "equipmentType": "bokken",
+        "unitsPerParticipant": 1
+      }
+    ]
+  },
+  "membershipReferences": [
+    {
+      "id": "M1",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "label": "Synthetic organizer reference",
+      "declaredRole": "ORGANIZER"
+    },
+    {
+      "id": "M2",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "label": "Synthetic helper reference",
+      "declaredRole": "MEMBER"
+    }
+  ],
+  "instructors": [
+    {
+      "id": "I1",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "label": "Instructor Alpha",
+      "discipline": "aikido",
+      "capabilities": [
+        {
+          "practiceType": "tai-jutsu",
+          "allowedGroupIds": [
+            "G1",
+            "G2"
+          ],
+          "evidenceState": "synthetic-confirmed",
+          "verifiedByMemberRefId": "M1"
+        },
+        {
+          "practiceType": "jo",
+          "allowedGroupIds": [
+            "G1",
+            "G2"
+          ],
+          "evidenceState": "synthetic-confirmed",
+          "verifiedByMemberRefId": "M1"
+        },
+        {
+          "practiceType": "bokken",
+          "allowedGroupIds": [
+            "G1",
+            "G2"
+          ],
+          "evidenceState": "synthetic-confirmed",
+          "verifiedByMemberRefId": "M1"
+        }
+      ],
+      "availability": [
+        {
+          "interval": {
+            "startAt": "2027-02-13T08:30:00+02:00",
+            "endAt": "2027-02-13T12:00:00+02:00"
+          },
+          "state": "available"
+        },
+        {
+          "interval": {
+            "startAt": "2027-02-14T08:30:00+02:00",
+            "endAt": "2027-02-14T12:00:00+02:00"
+          },
+          "state": "available"
+        }
+      ]
+    },
+    {
+      "id": "I2",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "label": "Instructor Beta",
+      "discipline": "aikido",
+      "capabilities": [
+        {
+          "practiceType": "tai-jutsu",
+          "allowedGroupIds": [
+            "G1",
+            "G2"
+          ],
+          "evidenceState": "synthetic-confirmed",
+          "verifiedByMemberRefId": "M1"
+        },
+        {
+          "practiceType": "jo",
+          "allowedGroupIds": [
+            "G1",
+            "G2"
+          ],
+          "evidenceState": "synthetic-confirmed",
+          "verifiedByMemberRefId": "M1"
+        },
+        {
+          "practiceType": "bokken",
+          "allowedGroupIds": [
+            "G1",
+            "G2"
+          ],
+          "evidenceState": "synthetic-confirmed",
+          "verifiedByMemberRefId": "M1"
+        }
+      ],
+      "availability": [
+        {
+          "interval": {
+            "startAt": "2027-02-13T08:30:00+02:00",
+            "endAt": "2027-02-13T12:00:00+02:00"
+          },
+          "state": "available"
+        },
+        {
+          "interval": {
+            "startAt": "2027-02-14T08:30:00+02:00",
+            "endAt": "2027-02-14T12:00:00+02:00"
+          },
+          "state": "available"
+        }
+      ]
+    },
+    {
+      "id": "I3",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "label": "Instructor Gamma",
+      "discipline": "aikido",
+      "capabilities": [
+        {
+          "practiceType": "tai-jutsu",
+          "allowedGroupIds": [
+            "G1",
+            "G2"
+          ],
+          "evidenceState": "synthetic-confirmed",
+          "verifiedByMemberRefId": "M1"
+        },
+        {
+          "practiceType": "jo",
+          "allowedGroupIds": [
+            "G1",
+            "G2"
+          ],
+          "evidenceState": "synthetic-confirmed",
+          "verifiedByMemberRefId": "M1"
+        },
+        {
+          "practiceType": "bokken",
+          "allowedGroupIds": [
+            "G1",
+            "G2"
+          ],
+          "evidenceState": "synthetic-confirmed",
+          "verifiedByMemberRefId": "M1"
+        }
+      ],
+      "availability": [
+        {
+          "interval": {
+            "startAt": "2027-02-13T08:30:00+02:00",
+            "endAt": "2027-02-13T12:00:00+02:00"
+          },
+          "state": "available"
+        },
+        {
+          "interval": {
+            "startAt": "2027-02-14T08:30:00+02:00",
+            "endAt": "2027-02-14T12:00:00+02:00"
+          },
+          "state": "available"
+        }
+      ]
+    }
+  ],
+  "clubs": [
+    {
+      "id": "C1",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "label": "Club Alpha",
+      "confirmation": "confirmed"
+    },
+    {
+      "id": "C2",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "label": "Club Beta",
+      "confirmation": "confirmed"
+    }
+  ],
+  "groups": [
+    {
+      "id": "G1",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "label": "Fundamentals group",
+      "expectedHeadcount": 12,
+      "discipline": "aikido",
+      "rankScope": "foundation",
+      "compositionConfirmed": true
+    },
+    {
+      "id": "G2",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "label": "Continuing group",
+      "expectedHeadcount": 10,
+      "discipline": "aikido",
+      "rankScope": "continuing",
+      "compositionConfirmed": true
+    }
+  ],
+  "physicalSegments": [
+    {
+      "id": "A",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "label": "Physical segment A"
+    },
+    {
+      "id": "B",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "label": "Physical segment B"
+    }
+  ],
+  "zones": [
+    {
+      "id": "Z1",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "label": "Tatami Alpha",
+      "configuredCapacity": 24,
+      "usableAreaM2": 100,
+      "availability": [
+        {
+          "startAt": "2027-02-13T08:30:00+02:00",
+          "endAt": "2027-02-13T12:00:00+02:00"
+        },
+        {
+          "startAt": "2027-02-14T08:30:00+02:00",
+          "endAt": "2027-02-14T12:00:00+02:00"
+        }
+      ]
+    },
+    {
+      "id": "Z2",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "label": "Tatami Beta",
+      "configuredCapacity": 16,
+      "usableAreaM2": 64,
+      "availability": [
+        {
+          "startAt": "2027-02-13T08:30:00+02:00",
+          "endAt": "2027-02-13T12:00:00+02:00"
+        },
+        {
+          "startAt": "2027-02-14T08:30:00+02:00",
+          "endAt": "2027-02-14T12:00:00+02:00"
+        }
+      ]
+    }
+  ],
+  "equipmentPools": [
+    {
+      "id": "P-JO",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "label": "Jo equipment pool",
+      "equipmentType": "jo",
+      "totalUnits": 18,
+      "unavailableUnits": 0,
+      "venueId": "VENUE-SYN-01"
+    },
+    {
+      "id": "P-BOK",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "label": "Bokken equipment pool",
+      "equipmentType": "bokken",
+      "totalUnits": 16,
+      "unavailableUnits": 0,
+      "venueId": "VENUE-SYN-01"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "S1",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "G1 tai-jutsu session",
+      "practiceType": "tai-jutsu",
+      "interval": {
+        "startAt": "2027-02-13T09:00:00+02:00",
+        "endAt": "2027-02-13T10:00:00+02:00"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "S2",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "G2 tai-jutsu session",
+      "practiceType": "tai-jutsu",
+      "interval": {
+        "startAt": "2027-02-13T09:00:00+02:00",
+        "endAt": "2027-02-13T10:00:00+02:00"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "S3",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "G2 jo session",
+      "practiceType": "jo",
+      "interval": {
+        "startAt": "2027-02-13T10:15:00+02:00",
+        "endAt": "2027-02-13T11:15:00+02:00"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "S4",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "G1 bokken session",
+      "practiceType": "jo",
+      "interval": {
+        "startAt": "2027-02-13T10:15:00+02:00",
+        "endAt": "2027-02-13T11:15:00+02:00"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "S5",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "G1 bokken session",
+      "practiceType": "bokken",
+      "interval": {
+        "startAt": "2027-02-14T09:00:00+02:00",
+        "endAt": "2027-02-14T10:00:00+02:00"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "S6",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "G2 jo session",
+      "practiceType": "jo",
+      "interval": {
+        "startAt": "2027-02-14T09:00:00+02:00",
+        "endAt": "2027-02-14T10:00:00+02:00"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "S7",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "G1 jo session",
+      "practiceType": "jo",
+      "interval": {
+        "startAt": "2027-02-14T10:15:00+02:00",
+        "endAt": "2027-02-14T11:15:00+02:00"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "S8",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "G2 bokken session",
+      "practiceType": "bokken",
+      "interval": {
+        "startAt": "2027-02-14T10:15:00+02:00",
+        "endAt": "2027-02-14T11:15:00+02:00"
+      },
+      "status": "planned"
+    }
+  ],
+  "taskReferences": [
+    {
+      "id": "T1",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Review teaching roster",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T2",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Review G1 briefing",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M2",
+      "status": "completed"
+    },
+    {
+      "id": "T3",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Review G2 weapons briefing",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M2",
+      "status": "completed"
+    },
+    {
+      "id": "T4",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Publish final program",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T5",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Prepare zone Z2",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M2",
+      "status": "completed"
+    },
+    {
+      "id": "T6",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Arrange refreshments",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M2",
+      "status": "completed"
+    }
+  ],
+  "relationships": [
+    {
+      "kind": "teaching_assignment",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S1",
+      "instructorId": "I1",
+      "role": "lead",
+      "confirmation": "confirmed",
+      "sourceRevision": "1"
+    },
+    {
+      "kind": "session_group",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S1",
+      "groupId": "G1"
+    },
+    {
+      "kind": "session_zone_allocation",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S1",
+      "zoneId": "Z1",
+      "mode": "exclusive"
+    },
+    {
+      "kind": "teaching_assignment",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S2",
+      "instructorId": "I2",
+      "role": "lead",
+      "confirmation": "confirmed",
+      "sourceRevision": "1"
+    },
+    {
+      "kind": "session_group",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S2",
+      "groupId": "G2"
+    },
+    {
+      "kind": "session_zone_allocation",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S2",
+      "zoneId": "Z2",
+      "mode": "exclusive"
+    },
+    {
+      "kind": "teaching_assignment",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S3",
+      "instructorId": "I1",
+      "role": "lead",
+      "confirmation": "confirmed",
+      "sourceRevision": "1"
+    },
+    {
+      "kind": "session_group",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S3",
+      "groupId": "G2"
+    },
+    {
+      "kind": "session_zone_allocation",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S3",
+      "zoneId": "Z1",
+      "mode": "exclusive"
+    },
+    {
+      "kind": "equipment_reservation",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S3",
+      "poolId": "P-JO",
+      "quantity": 10
+    },
+    {
+      "kind": "teaching_assignment",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S4",
+      "instructorId": "I3",
+      "role": "lead",
+      "confirmation": "confirmed",
+      "sourceRevision": "1"
+    },
+    {
+      "kind": "session_group",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S4",
+      "groupId": "G1"
+    },
+    {
+      "kind": "session_zone_allocation",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S4",
+      "zoneId": "Z2",
+      "mode": "exclusive"
+    },
+    {
+      "kind": "equipment_reservation",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S4",
+      "poolId": "P-JO",
+      "quantity": 12
+    },
+    {
+      "kind": "teaching_assignment",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S5",
+      "instructorId": "I1",
+      "role": "lead",
+      "confirmation": "confirmed",
+      "sourceRevision": "1"
+    },
+    {
+      "kind": "session_group",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S5",
+      "groupId": "G1"
+    },
+    {
+      "kind": "session_zone_allocation",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S5",
+      "zoneId": "Z1",
+      "mode": "exclusive"
+    },
+    {
+      "kind": "equipment_reservation",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S5",
+      "poolId": "P-BOK",
+      "quantity": 12
+    },
+    {
+      "kind": "teaching_assignment",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S6",
+      "instructorId": "I2",
+      "role": "lead",
+      "confirmation": "confirmed",
+      "sourceRevision": "1"
+    },
+    {
+      "kind": "session_group",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S6",
+      "groupId": "G2"
+    },
+    {
+      "kind": "session_zone_allocation",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S6",
+      "zoneId": "Z2",
+      "mode": "exclusive"
+    },
+    {
+      "kind": "equipment_reservation",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S6",
+      "poolId": "P-JO",
+      "quantity": 10
+    },
+    {
+      "kind": "teaching_assignment",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S7",
+      "instructorId": "I3",
+      "role": "lead",
+      "confirmation": "confirmed",
+      "sourceRevision": "1"
+    },
+    {
+      "kind": "session_group",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S7",
+      "groupId": "G1"
+    },
+    {
+      "kind": "session_zone_allocation",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S7",
+      "zoneId": "Z1",
+      "mode": "exclusive"
+    },
+    {
+      "kind": "equipment_reservation",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S7",
+      "poolId": "P-JO",
+      "quantity": 12
+    },
+    {
+      "kind": "teaching_assignment",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S8",
+      "instructorId": "I2",
+      "role": "lead",
+      "confirmation": "confirmed",
+      "sourceRevision": "1"
+    },
+    {
+      "kind": "session_group",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S8",
+      "groupId": "G2"
+    },
+    {
+      "kind": "session_zone_allocation",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S8",
+      "zoneId": "Z2",
+      "mode": "exclusive"
+    },
+    {
+      "kind": "equipment_reservation",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S8",
+      "poolId": "P-BOK",
+      "quantity": 10
+    },
+    {
+      "kind": "group_club_contribution",
+      "eventId": "EV-SYN-01",
+      "groupId": "G1",
+      "clubId": "C1",
+      "expectedCount": 8
+    },
+    {
+      "kind": "group_club_contribution",
+      "eventId": "EV-SYN-01",
+      "groupId": "G1",
+      "clubId": "C2",
+      "expectedCount": 4
+    },
+    {
+      "kind": "group_club_contribution",
+      "eventId": "EV-SYN-01",
+      "groupId": "G2",
+      "clubId": "C1",
+      "expectedCount": 4
+    },
+    {
+      "kind": "group_club_contribution",
+      "eventId": "EV-SYN-01",
+      "groupId": "G2",
+      "clubId": "C2",
+      "expectedCount": 6
+    },
+    {
+      "kind": "zone_segment",
+      "eventId": "EV-SYN-01",
+      "zoneId": "Z1",
+      "segmentId": "A"
+    },
+    {
+      "kind": "zone_segment",
+      "eventId": "EV-SYN-01",
+      "zoneId": "Z2",
+      "segmentId": "B"
+    },
+    {
+      "kind": "task_session_link",
+      "eventId": "EV-SYN-01",
+      "taskId": "T1",
+      "sessionId": "S1",
+      "relation": "review_on_change",
+      "version": 1
+    },
+    {
+      "kind": "task_session_link",
+      "eventId": "EV-SYN-01",
+      "taskId": "T1",
+      "sessionId": "S3",
+      "relation": "review_on_change",
+      "version": 1
+    },
+    {
+      "kind": "task_session_link",
+      "eventId": "EV-SYN-01",
+      "taskId": "T1",
+      "sessionId": "S5",
+      "relation": "review_on_change",
+      "version": 1
+    },
+    {
+      "kind": "task_session_link",
+      "eventId": "EV-SYN-01",
+      "taskId": "T2",
+      "sessionId": "S1",
+      "relation": "review_on_change",
+      "version": 1
+    },
+    {
+      "kind": "task_session_link",
+      "eventId": "EV-SYN-01",
+      "taskId": "T2",
+      "sessionId": "S5",
+      "relation": "review_on_change",
+      "version": 1
+    },
+    {
+      "kind": "task_session_link",
+      "eventId": "EV-SYN-01",
+      "taskId": "T3",
+      "sessionId": "S3",
+      "relation": "review_on_change",
+      "version": 1
+    },
+    {
+      "kind": "task_session_link",
+      "eventId": "EV-SYN-01",
+      "taskId": "T5",
+      "sessionId": "S2",
+      "relation": "review_on_change",
+      "version": 1
+    },
+    {
+      "kind": "task_session_link",
+      "eventId": "EV-SYN-01",
+      "taskId": "T5",
+      "sessionId": "S4",
+      "relation": "review_on_change",
+      "version": 1
+    },
+    {
+      "kind": "task_session_link",
+      "eventId": "EV-SYN-01",
+      "taskId": "T5",
+      "sessionId": "S6",
+      "relation": "review_on_change",
+      "version": 1
+    },
+    {
+      "kind": "task_session_link",
+      "eventId": "EV-SYN-01",
+      "taskId": "T5",
+      "sessionId": "S8",
+      "relation": "review_on_change",
+      "version": 1
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T1",
+      "dependentTaskId": "T4",
+      "semantics": "finish-to-start"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+/* The actual event membership selects this shell treatment. */
+.app-shell--member .sidebar__event {
+  border-left-color: #f0766b;
+}
+.app-shell--member .sidebar__event-label,
+.app-shell--member .sidebar__nav > p {
+  color: #ffb6ab;
+}
+.app-shell--member .sidebar__nav > p {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+}
+.app-shell--member .sidebar__link[aria-current="page"] {
+  box-shadow: inset 3px 0 0 #f0766b;
+}
+.app-shell--member .app-header__event svg {
+  color: var(--accent);
+}
+@media (min-width: 521px) and (max-width: 960px) {
+  .app-shell--member .app-header .brand-wordmark {
+    margin-right: 0;
+  }
+  .app-shell--member .account-control--mobile {
+    flex-shrink: 0;
+  }
+}

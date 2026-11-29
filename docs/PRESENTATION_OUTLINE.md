@@ -247,3 +247,7 @@ or an unperformed checklist into a passing claim.
 ## T4.1 demonstration addition
 
 Show the 12-plan curated library, meaningful localized search and combined filters, then select two Tasks and inspect the authoritative dates/content. Explain the one-transaction shared Apply, durable receipt and event-scoped History with real isolated SQL evidence. A live Apply is performed only by the owner during acceptance/demo. Distinguish the original starter, system-owned curated content and private personal templates; never describe internal roadmap dates as official NOIT deadlines.
+
+## PS01 verified local demo update
+
+Use START_HERE_PS01.md for the real seminar-from-scratch demonstration. Show an empty event, Organizer-created records and a session, a real conflict, explicit task impact, outside-consent attestation, exact approval/application and saved history after sign-in/restart. Use _ps01/evidence screenshots and actual test reports. Present human acceptance and educational walkthroughs as pending/deferred; do not claim additional disciplines, CSV import or publication.

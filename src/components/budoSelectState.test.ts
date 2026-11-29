@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   getNavigatedOptionIndex,
+  getEnabledOptionIndex,
   getPopupGeometry,
   getSelectedOptionIndex,
+  getTypeaheadOptionIndex,
   resolveListboxValue,
 } from "./budoSelectState.ts";
 
@@ -21,6 +23,71 @@ test("listbox opening resolves selection by value rather than option order", () 
   );
   assert.equal(getSelectedOptionIndex(options, "unknown"), 0);
   assert.equal(getSelectedOptionIndex([], "unknown"), -1);
+});
+
+test("disabled options are skipped without wrapping or changing legacy navigation", () => {
+  assert.equal(getNavigatedOptionIndex(5, 0, "next", [1, 2]), 3);
+  assert.equal(getNavigatedOptionIndex(5, 4, "previous", [1, 2, 3]), 0);
+  assert.equal(getNavigatedOptionIndex(5, 3, "first", [0, 1]), 2);
+  assert.equal(getNavigatedOptionIndex(5, 3, "last", [4]), 3);
+  assert.equal(getNavigatedOptionIndex(2, 0, "next", [0, 1]), -1);
+});
+
+test("initial active focus is enabled and independent from selected value", () => {
+  const choices = [
+    { value: "old", disabled: true },
+    { value: "" },
+    { value: "uuid-2" },
+  ];
+  assert.equal(getEnabledOptionIndex(choices, "old"), 1);
+  assert.equal(getEnabledOptionIndex(choices, ""), 1);
+  assert.equal(getEnabledOptionIndex(choices, "uuid-2"), 2);
+  assert.equal(getEnabledOptionIndex(choices, "unknown"), 1);
+  assert.equal(getEnabledOptionIndex(choices, null), 1);
+  assert.equal(getEnabledOptionIndex([], null), -1);
+  assert.equal(
+    getEnabledOptionIndex([{ value: "old", disabled: true }], "old"),
+    -1,
+  );
+});
+
+test("disabled and missing options cannot resolve a new committed value", () => {
+  const choices = [{ value: "" }, { value: "uuid-1", disabled: true }];
+  assert.equal(
+    resolveListboxValue(choices, "previous-id", 1, "commit"),
+    "previous-id",
+  );
+  assert.equal(
+    resolveListboxValue(choices, "previous-id", 9, "commit"),
+    "previous-id",
+  );
+  assert.equal(
+    resolveListboxValue(choices, "previous-id", 0, "cancel"),
+    "previous-id",
+  );
+  assert.equal(resolveListboxValue(choices, "previous-id", 0, "commit"), "");
+});
+
+test("active value survives option reorder; removal only supplies a focus fallback", () => {
+  const reordered = [{ value: "b" }, { value: "a" }];
+  assert.equal(getEnabledOptionIndex(reordered, "b"), 0);
+  assert.equal(getEnabledOptionIndex([{ value: "a" }], "b"), 0);
+  assert.equal(resolveListboxValue([{ value: "a" }], "b", 0, "cancel"), "b");
+});
+
+test("open-list typeahead handles Bulgarian, English, disabled labels and repeated keys", () => {
+  const choices = [
+    { value: "a", label: "Мира" },
+    { value: "b", label: "Мила", disabled: true },
+    { value: "c", label: "Мария" },
+    { value: "d", label: "Alex — a long operational responsibility" },
+  ];
+  assert.equal(getTypeaheadOptionIndex(choices, 0, "м", "bg"), 2);
+  assert.equal(getTypeaheadOptionIndex(choices, 2, "мм", "bg"), 0);
+  assert.equal(getTypeaheadOptionIndex(choices, 0, "МИР", "bg"), 0);
+  assert.equal(getTypeaheadOptionIndex(choices, 0, "alex", "en"), 3);
+  assert.equal(getTypeaheadOptionIndex(choices, 3, "unmatched", "en"), 3);
+  assert.equal(getTypeaheadOptionIndex([], -1, "x", "en"), -1);
 });
 
 test("Arrow, Home, and End navigation stays within option bounds", () => {

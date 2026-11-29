@@ -6425,3 +6425,7 @@ T4.2 and the roadmap's other future workstreams are not started.
 ## D5-B1 local public registration — 2026-11-01
 
 PASS: 230 server unit tests; 329 existing frontend tests plus 2 new signup client tests; 31 isolated D5-B0/B1 PostgreSQL tests (including the real browser signup, native verification, login, empty Dashboard and first Event); 48 isolated TLS/identity/startup/operational/runtime tests. No failures or skips in these final runs. The separate mocked browser suite passed 16 BG/EN/width/theme cases and interactions. TypeScript, production frontend/backend build, scoped ESLint/Prettier and diff checks passed. All 16 accepted migration checksums are unchanged. Initial failed browser attempts remain recorded; this is local synthetic evidence, not live staging evidence. No actual D2.5/D3/D4 operational launcher, hosted database or real email was used. Exact files, commands and evidence paths: [D5-B1 report](BUDOGRAPH_D5_B1_PUBLIC_REGISTRATION.md).
+
+## PS01 — real local persistence evidence
+
+See PS01_FINAL_REPORT.md and _ps01/evidence/EXECUTION_INDEX.json. Two independently authored browser seminars passed through React/Fastify/Better Auth/PostgreSQL; tests include real SQL migrations, restricted runtime ACLs, task causal DAGs, same-key concurrent replay, stale source/task/consent, late-failure atomic rollback and an actual Node process restart. Inherited skipped checks are not relabeled PASS. Failed intermediate attempts remain in the evidence logs.

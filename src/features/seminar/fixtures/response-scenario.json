@@ -1,0 +1,9 @@
+{
+  "synthetic": true,
+  "seminarFixture": "canonical-seminar.json",
+  "changeFixture": "instructor-cancellation.json",
+  "reviewTimeISO": "2027-02-12T12:00:00Z",
+  "reviewPolicy": { "id": "SYN-LOCAL-REVIEW", "version": "1", "ttlMs": 900000 },
+  "consentMode": "explicit simulated requests in acceptance harness; never inferred by engine",
+  "educationalWalkthrough": "DS02.3 DEFERRED by owner until final prototype acceptance; not completed or passed"
+}

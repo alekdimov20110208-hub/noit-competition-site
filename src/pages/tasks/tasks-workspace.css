@@ -1,0 +1,617 @@
+/* Phase 8: only the Tasks route and its owned drawer. Shared controls and Team
+   retain their existing CSS and interaction contracts. */
+.page.page--tasks {
+  --task-navy: #0f2a44;
+  --task-coral: #f0766b;
+  --task-accent: #943f36;
+  --task-paper: #fffdf8;
+  --task-wash: #f7f2e9;
+  --task-display: "Trebuchet MS", "Segoe UI", ui-sans-serif, sans-serif;
+  --accent: var(--task-accent);
+  --accent-soft: #faeee8;
+  gap: 28px;
+}
+
+:root[data-theme="dark"] .page--tasks {
+  --task-accent: #f5a99f;
+  --task-paper: #122538;
+  --task-wash: #0c1b2a;
+  --accent-soft: #322628;
+}
+
+.page--tasks .tasks-brief {
+  min-width: 0;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.page--tasks .tasks-access {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin: 0 0 14px;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}
+
+.page--tasks .tasks-access strong {
+  color: var(--task-accent);
+  font-weight: 650;
+}
+.page--tasks .page-header {
+  gap: 20px 32px;
+  margin: 0;
+  align-items: center;
+}
+.page--tasks .page-header h1 {
+  margin-bottom: 10px;
+  font-family: var(--task-display);
+  font-size: clamp(2rem, 3vw, 2.8rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+.page--tasks .page-header__description {
+  max-width: 66ch;
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+.page--tasks .page-header__actions .button {
+  min-height: 48px;
+  padding: 12px 20px;
+  border: 1px solid var(--task-coral);
+  border-radius: 8px;
+  color: var(--task-navy);
+  background: var(--task-coral);
+  box-shadow: none;
+  font-size: 0.875rem;
+  font-weight: 750;
+}
+.page--tasks .tasks-overview {
+  gap: 8px 22px;
+  margin: 18px 0 0;
+  font-size: 0.875rem;
+}
+.page--tasks .tasks-overview > div {
+  gap: 7px;
+}
+.page--tasks .tasks-overview dd {
+  font-size: inherit;
+}
+.page--tasks .task-workspace {
+  min-width: 0;
+}
+.page--tasks .task-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px 20px;
+  margin: 0 0 18px;
+  padding: 0;
+  border: 0;
+}
+.page--tasks .task-toolbar {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+}
+.page--tasks .task-views {
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  gap: 4px;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--task-paper);
+}
+.page--tasks .task-views .button {
+  min-height: 44px;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--ink-soft);
+  background: transparent;
+  box-shadow: none;
+  font-size: 0.875rem;
+}
+.page--tasks .task-views .button[aria-pressed="true"] {
+  color: #fffdf8;
+  background: var(--task-navy);
+}
+:root[data-theme="dark"] .page--tasks .task-views .button[aria-pressed="true"] {
+  color: #0f2a44;
+  background: #f5a99f;
+}
+.page--tasks .task-search {
+  flex: 0 1 420px;
+  min-height: 50px;
+  background: var(--task-paper);
+}
+.page--tasks .task-search input {
+  min-height: 48px;
+  font-size: 0.875rem;
+}
+.page--tasks .task-search svg {
+  color: var(--ink-soft);
+}
+.page--tasks .task-filter-controls {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+.page--tasks .task-filter-controls,
+.page--tasks .task-filters__result {
+  grid-row: auto;
+  grid-column: auto;
+}
+.page--tasks .group-toggle,
+.page--tasks .task-filters__clear {
+  min-height: 44px;
+  font-size: 0.8125rem;
+  white-space: normal;
+}
+.page--tasks .task-filters__result {
+  align-self: center;
+  white-space: normal;
+  font-size: 0.8125rem;
+}
+.page--tasks .task-register {
+  border-color: var(--line-strong);
+  border-radius: 10px;
+  background: var(--task-paper);
+}
+.page--tasks .task-register__header,
+.page--tasks .task-row {
+  grid-template-columns:
+    minmax(0, 2.1fr) minmax(0, 1.15fr) minmax(0, 1fr)
+    minmax(0, 0.85fr);
+  gap: 20px;
+}
+.page--tasks .task-register__header {
+  min-height: 48px;
+  padding: 12px 40px 12px 24px;
+  color: var(--ink-soft);
+  background: var(--task-wash);
+  font-size: 0.75rem;
+  letter-spacing: 0.035em;
+}
+.page--tasks .task-row {
+  min-height: 106px;
+  padding: 20px 40px 20px 24px;
+}
+.page--tasks .task-row__link {
+  font-size: 1rem;
+  line-height: 1.45;
+  font-weight: 700;
+}
+.page--tasks .task-row__primary {
+  min-width: 0;
+}
+.page--tasks .task-row__context {
+  gap: 6px 12px;
+  margin-top: 8px;
+}
+.page--tasks .task-row__context > span:first-child,
+.page--tasks .task-priority {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.page--tasks .task-owner > span:last-child {
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.page--tasks .task-acceptance {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  font-weight: 550;
+}
+.page--tasks .task-deadline {
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.page--tasks .task-deadline small {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.page--tasks .task-deadline time {
+  white-space: normal;
+}
+.page--tasks .task-row__status .status-badge {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.page--tasks .task-row__chevron {
+  right: 12px;
+}
+.page--tasks .task-groups {
+  gap: 32px;
+}
+.page--tasks .task-group > header {
+  margin-bottom: 14px;
+}
+.page--tasks .task-group h2 {
+  font-family: var(--task-display);
+  font-size: 1.15rem;
+}
+.page--tasks .task-group p {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.page--tasks
+  :is(.empty-state, #task-results > .notice, #task-results > div > .notice) {
+  background: var(--task-paper);
+}
+.page--tasks .empty-state {
+  min-height: 280px;
+  border-style: solid;
+}
+.page--tasks #task-results .notice {
+  padding: 24px;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+/* Four real status lanes, in their original order. The board owns horizontal
+   scrolling; handles retain touch-action, sensors and hit-test mechanics. */
+.page--tasks .task-board {
+  grid-template-columns: repeat(4, minmax(min(15rem, 88%), 1fr));
+  gap: 16px;
+  padding: 4px 4px 20px;
+}
+.page--tasks .task-board__column {
+  --lane-color: var(--ink-soft);
+  padding: 0 0 14px;
+  border: 0;
+  border-top: 3px solid var(--lane-color);
+  border-radius: 0;
+  background: transparent;
+}
+.page--tasks .task-board__column[data-status="in-progress"] {
+  --lane-color: var(--process);
+}
+.page--tasks .task-board__column[data-status="blocked"] {
+  --lane-color: var(--risk);
+}
+.page--tasks .task-board__column[data-status="completed"] {
+  --lane-color: var(--complete);
+}
+.page--tasks .task-board__column h2 {
+  gap: 10px;
+  margin: 0;
+  padding: 16px 2px 20px;
+  font-size: 0.9375rem;
+}
+.page--tasks .task-board__column h2 .status-badge {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.page--tasks .task-board__column h2 > span:last-child {
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 3px;
+  border-radius: 6px;
+  background: var(--surface-subtle);
+  color: var(--ink);
+  font-size: 0.875rem;
+}
+.page--tasks .task-board__cards {
+  gap: 12px;
+}
+.page--tasks .task-board__card {
+  padding: 18px 16px 16px;
+  border-color: var(--line-strong);
+  border-radius: 8px;
+  background: var(--task-paper);
+  box-shadow: 0 2px 0 rgb(15 42 68 / 4%);
+}
+.page--tasks .task-board__classification {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-bottom: 10px;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.page--tasks
+  .task-board__card[data-movable="true"]
+  .task-board__classification {
+  padding-inline-end: 28px;
+}
+.page--tasks .task-board__link {
+  display: block;
+  font-family: var(--task-display);
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+.page--tasks .task-board__card[data-movable="true"] .task-board__link {
+  padding-inline-end: 0;
+}
+.page--tasks .task-board__meta {
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.page--tasks .task-board__deadline {
+  margin-top: 16px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.page--tasks .task-board__responsibility {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--divider);
+}
+.page--tasks .task-board__owner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+.page--tasks .task-board__owner .avatar {
+  flex: 0 0 auto;
+}
+.page--tasks .task-board__empty {
+  padding: 24px 16px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 8px;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.page--tasks .task-board__column[data-drop-target="true"] {
+  outline: 3px dashed var(--focus-ring);
+  outline-offset: 1px;
+  background: color-mix(in srgb, var(--focus-ring) 8%, var(--task-paper));
+}
+.page--tasks .task-board__card[data-dragging="true"] {
+  opacity: 0.45;
+  border-style: dashed;
+}
+.page--tasks .task-board__card[data-selected="true"] {
+  border-color: var(--task-accent);
+  background: var(--accent-soft);
+}
+.page--tasks .task-board__handle {
+  top: 3px;
+  right: 3px;
+}
+
+/* Drawer presentation is inherited only from its Tasks owner. Calendar and Team
+   keep their original drawers; no trap, focus, portal or popup geometry changes. */
+.page--tasks .task-drawer {
+  width: min(100%, 660px);
+  background: var(--task-paper);
+}
+.page--tasks .task-drawer__topbar {
+  padding-inline: 28px;
+  border-bottom-color: var(--line-strong);
+  background: var(--task-paper);
+}
+.page--tasks .task-drawer__topbar > span {
+  font-size: 0.8125rem;
+  letter-spacing: 0.03em;
+}
+.page--tasks .task-drawer__content {
+  padding-inline: 32px;
+}
+.page--tasks .task-drawer__identity {
+  padding-block: 32px;
+}
+.page--tasks .task-drawer__category {
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+.page--tasks .task-drawer__identity h2 {
+  font-family: var(--task-display);
+  font-size: clamp(1.6rem, 2.4vw, 2rem);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+.page--tasks .task-drawer__identity p {
+  max-width: 60ch;
+  margin-top: 14px;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+.page--tasks .task-drawer__identity .button {
+  margin-top: 20px;
+}
+.page--tasks .task-drawer__section {
+  padding-block: 28px;
+}
+.page--tasks .task-drawer__section-heading h3 {
+  font-family: var(--task-display);
+  font-size: 1.125rem;
+}
+.page--tasks .task-drawer__section-heading span {
+  font-size: 0.8125rem;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.page--tasks .task-responsibility-panel {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+}
+.page--tasks .task-drawer__owner strong {
+  font-size: 1rem;
+}
+.page--tasks .task-drawer__owner > div {
+  flex: 1;
+}
+.page--tasks .task-drawer__owner small,
+.page--tasks .task-drawer__owner > div > span {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.page--tasks .task-drawer__acceptance {
+  padding: 0;
+  border: 0;
+}
+.page--tasks .task-drawer__acceptance-state strong {
+  font-size: 0.9375rem;
+}
+.page--tasks .task-drawer__acceptance-state p {
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.page--tasks .task-drawer :is(.button, .field-stack select) {
+  min-height: 44px;
+  font-size: 0.875rem;
+}
+.page--tasks .task-assignment-select label {
+  font-size: 0.875rem;
+}
+.page--tasks .task-progress-panel {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+.page--tasks :is(.task-progress-meta, .task-drawer__metadata) {
+  gap: 20px;
+}
+.page--tasks
+  :is(
+    .task-progress-meta dt,
+    .task-drawer__metadata dt,
+    .task-status-readout > span
+  ) {
+  font-size: 0.875rem;
+}
+.page--tasks :is(.task-progress-meta dd, .task-drawer__metadata dd) {
+  font-size: 0.9375rem;
+}
+.page--tasks .task-progress-meta time {
+  white-space: normal;
+}
+.page--tasks :is(.task-drawer__warning, .task-action-feedback) {
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.page--tasks .relationship-card {
+  padding: 18px;
+}
+.page--tasks .relationship-card span {
+  font-size: 0.8125rem;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.page--tasks .relationship-card p {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+@container task-results (max-width: 50rem) {
+  .page--tasks .task-register__header {
+    min-height: 0;
+    padding: 0;
+  }
+  .page--tasks .task-row {
+    grid-template-areas: "task task task" "responsibility deadline status";
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 0.85fr);
+    gap: 16px;
+    padding: 22px 24px;
+  }
+}
+@media (max-width: 768px) {
+  .page.page--tasks {
+    gap: 24px;
+  }
+  .page--tasks .task-filters {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .page--tasks .task-filters__result {
+    text-align: left;
+  }
+}
+@media (max-width: 600px) {
+  .page--tasks .tasks-brief {
+    padding-bottom: 20px;
+  }
+  .page--tasks .page-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+  }
+  .page--tasks .page-header__actions,
+  .page--tasks .page-header__actions .button {
+    width: 100%;
+  }
+  .page--tasks .task-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .page--tasks .task-views {
+    display: flex;
+  }
+  .page--tasks .task-views .button {
+    flex: 1;
+  }
+  .page--tasks .task-search {
+    flex-basis: auto;
+  }
+  .page--tasks .task-filter-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .page--tasks .task-filter-select {
+    grid-column: 1 / -1;
+  }
+  .page--tasks .task-row {
+    grid-template-areas: "task task" "status status" "responsibility deadline";
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 14px;
+    padding: 20px 16px;
+  }
+  .page--tasks .task-deadline {
+    text-align: right;
+    align-items: flex-end;
+  }
+  .page--tasks .task-row__context {
+    margin-top: 8px;
+  }
+  .page--tasks .task-board {
+    gap: 12px;
+  }
+  .page--tasks .task-drawer__topbar {
+    padding-inline: 18px;
+  }
+  .page--tasks .task-drawer__content {
+    padding-inline: 20px;
+  }
+  .page--tasks .task-drawer__identity {
+    padding-block: 24px;
+  }
+  .page--tasks :is(.task-progress-meta, .task-drawer__metadata) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page.page--tasks *,
+  .page.page--tasks *::before,
+  .page.page--tasks *::after {
+    animation: none;
+    transition: none;
+    scroll-behavior: auto;
+  }
+}

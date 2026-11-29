@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import type { PoolClient } from "pg";
 import {
   discoverMigrations,
-  runMigrations,
+  runMigrationFiles,
   validateAppliedMigrations,
 } from "../db/migrations.ts";
 import { verifyProductionDatabaseIdentity } from "../db/identity.ts";
@@ -51,9 +51,9 @@ export async function stagingFile(name: string) {
 }
 
 export async function pinnedMigrations(directory = migrationsDirectory) {
-  const files = await discoverMigrations(directory);
+  const files = (await discoverMigrations(directory)).filter(file => file.version <= "0016");
   const pins = JSON.parse(
-    await readFile(`${migrationsDirectory}production-manifest.json`, "utf8"),
+    await readFile(`${root}historical-manifest-16.json`, "utf8"),
   ).pins;
   if (
     files.length !== 16 ||
@@ -328,7 +328,7 @@ export async function activateStaging(
     phase("migrations");
     await db.query("SET ROLE budograph_migrator");
     // Adapter retains this very same verified session. No alternative runner.
-    const result = await runMigrations(
+    const result = await runMigrationFiles(
       {
         connect: async () => ({
           query: async (sql: string, values?: unknown[]) => {
@@ -347,7 +347,7 @@ export async function activateStaging(
           release: () => {},
         }),
       },
-      migrationsDirectory,
+      await pinnedMigrations(),
     );
     if (result.applied !== 16 || result.alreadyApplied !== 0)
       throw Error("Unexpected runner result; STOP.");

@@ -1,3 +1,4 @@
+import { ContextHelp } from "../components/ContextHelp.tsx";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { WorkspaceView } from "../services/workspaceViews.ts";
 import { useI18n } from "../i18n/index.ts";
@@ -274,7 +275,7 @@ export function TeamPage({
   return (
     <div className="page team-page">
       <header className="team-page__heading">
-        <h1>{t("team.title")}</h1>
+        <h1>{t("team.title")} <ContextHelp topic="roles" /></h1>
         <p>{t("team.workspace.description")}</p>
         {invitationEvent && (
           <TeamInvitations

@@ -235,3 +235,16 @@ The 12 new curated BG/EN plans, 108 Task texts and associated UI/source are orig
 ## Landing Stage 1.1 application captures — 2026-11-26
 
 The 24 original screenshots and 72 optimized WebP variants are project-owned renders of the approved BudoGraph application, with synthetic seminar records and the existing original curated template catalog. They are distributed under the project's GPL-3.0-only license. React, Lucide and existing UI resource notices above continue to apply. No Phase 14 redesign, external stock image, font, video or new application dependency is added. Screenshot routes, fixed viewport/clock, synthetic-data disclosure and SHA-256 provenance are recorded in the local Stage 1.1 review package. Browser capture and WebP conversion reuse preinstalled Playwright (Apache-2.0) and Sharp (Apache-2.0) as development tools outside the application dependency graph. Actual-year NOIT compliance and final distribution license review remain separate checks.
+
+
+## Unified Competition RC1 — 2026-11-28
+
+The seminar worker directly uses @noble/hashes 2.4.0 (MIT), already present in the pinned dependency graph and now an exact direct dependency. License: `licenses/noble-hashes-LICENSE`; upstream https://github.com/paulmillr/noble-hashes. No font, animation library or unrelated dependency was added. Phase 14 and Seminar Operations project source remain under GPL-3.0-only.
+
+## PS01 additions
+
+No new application npm dependency, font, icon or visual asset was added. The existing accepted domain source and its Node port retain GPL-3.0-only attribution. PostgreSQL 17.12 Windows binaries from EDB were used externally for local QA/runtime and are not redistributed in the review ZIP. PostgreSQL License: https://www.postgresql.org/about/licence/ . Download source and locally measured archive pin are documented in START_HERE_PS01.md and _ps01/download-pg.py. Existing asset/dependency license obligations remain in force.
+
+## PS01.1
+
+Няма нови пакети, шрифтове или външни изображения. Използвани са вече регистрираните React, Lucide и останалите приети зависимости. Знакът на отметката е оригинален кратък SVG в CSS; новият код остава под GPL-3.0-only на проекта. PostgreSQL и Playwright са съществуващите външни локални инструменти, без бинарни файлове в архива.

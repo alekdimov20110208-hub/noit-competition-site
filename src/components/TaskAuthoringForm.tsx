@@ -1,3 +1,4 @@
+import { ContextHelp } from "./ContextHelp.tsx";
 import { isTaskDeadlineTime } from "../domain/taskDeadlineTime.ts";
 import { getCalendarDayNumber } from "../domain/taskTiming.ts";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -226,9 +227,9 @@ export function TaskAuthoringForm({
         {(["title", "category", "context", "deadline"] as const).map(
           (field) => (
             <div className="task-authoring-field" key={field}>
-              <label htmlFor={`task-author-${field}`}>
+              <div className="help-label"><label htmlFor={`task-author-${field}`}>
                 {t(`tasks.authoring.${field}`)}
-              </label>
+              </label>{field === "context" && <ContextHelp topic="taskContext" />}</div>
               {field === "context" ? (
                 <textarea
                   id={`task-author-${field}`}
@@ -347,6 +348,7 @@ export function TaskAuthoringForm({
           id="task-author-priority"
           className="task-authoring-field"
           label={t("tasks.authoring.priority")}
+          help="priorities"
           value={fields.priority}
           invalid={Boolean(errors.priority)}
           describedBy={
@@ -421,7 +423,7 @@ export function TaskAuthoringForm({
           {REMINDER_OFFSETS.map((offset) => (
             <label key={offset}>
               <input
-                type="checkbox"
+                type="checkbox" className="budo-checkbox"
                 id={`task-reminder-${offset}`}
                 checked={fields.reminderOffsets?.includes(offset) ?? false}
                 onChange={(event) =>

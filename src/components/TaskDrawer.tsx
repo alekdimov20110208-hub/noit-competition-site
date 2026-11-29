@@ -1,3 +1,4 @@
+import { ContextHelp } from "./ContextHelp.tsx";
 import {
   AlertTriangle,
   CalendarDays,
@@ -9,7 +10,7 @@ import {
   UserRound,
   X,
 } from "lucide-react";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import {
   TASK_PRIORITY_MESSAGE_KEYS,
   TASK_STATUS_MESSAGE_KEYS,
@@ -23,6 +24,9 @@ import { BudoSelect, type BudoSelectOption } from "./BudoSelect.tsx";
 import { StatusBadge } from "./StatusBadge.tsx";
 import type { TaskAssignee } from "../services/RemoteWorkspaceService.ts";
 import type { TaskMutationState } from "../services/taskReadState.ts";
+import { useTaskDrawerFocus } from "./useTaskDrawerFocus.ts";
+import { supportsSelectTopLayer } from "./budoSelectOverlay.ts";
+import "./taskAssignmentSelect.css";
 
 export interface RemoteTaskControls {
   assignment: boolean;
@@ -67,71 +71,14 @@ export function TaskDrawer({
   const { formatTaskDeadline, formatDateTime, t } = useI18n(timeZone);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
-  const closeHandler = useRef(onClose);
-  useEffect(() => {
-    closeHandler.current = onClose;
-  }, [onClose]);
   const taskId = task?.id ?? (authoring ? "new-task" : undefined);
-
-  useEffect(() => {
-    if (!taskId) return;
-    const previousActiveElement = document.activeElement as HTMLElement | null;
-    closeButtonRef.current?.focus();
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.defaultPrevented) return;
-
-      if (event.key === "Escape") {
-        closeHandler.current();
-        return;
-      }
-
-      if (event.key !== "Tab") return;
-
-      const drawer = drawerRef.current;
-      if (!drawer) return;
-      const focusableElements = Array.from(
-        drawer.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), select:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-        ),
-      ).filter(
-        (element) =>
-          element.getAttribute("aria-hidden") !== "true" &&
-          element.getClientRects().length > 0,
-      );
-
-      if (focusableElements.length === 0) {
-        event.preventDefault();
-        return;
-      }
-
-      const firstElement = focusableElements[0];
-      const lastElement = focusableElements[focusableElements.length - 1];
-      const activeElement = document.activeElement;
-
-      if (event.shiftKey) {
-        if (activeElement === firstElement || !drawer.contains(activeElement)) {
-          event.preventDefault();
-          lastElement?.focus();
-        }
-      } else if (
-        activeElement === lastElement ||
-        !drawer.contains(activeElement)
-      ) {
-        event.preventDefault();
-        firstElement?.focus();
-      }
-    }
-
-    document.addEventListener("keydown", handleKeyDown);
-    document.body.classList.add("drawer-open");
-
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      document.body.classList.remove("drawer-open");
-      previousActiveElement?.focus();
-    };
-  }, [taskId]);
+  useTaskDrawerFocus(
+    Boolean(task || authoring),
+    `${taskId}:${authoring ? "authoring" : "details"}`,
+    drawerRef,
+    closeButtonRef,
+    onClose,
+  );
 
   if (!task && !authoring) return null;
 
@@ -150,6 +97,18 @@ export function TaskDrawer({
       value: status,
       label: t(TASK_STATUS_MESSAGE_KEYS[status]),
     }));
+  const assignmentOptions: readonly BudoSelectOption[] = [
+    { value: "", label: t("common.unassigned") },
+    ...(owner &&
+    remoteControls &&
+    !remoteControls.members.some((member) => member.id === owner.id)
+      ? [{ value: owner.id, label: owner.name, disabled: true }]
+      : []),
+    ...(remoteControls?.members.map((member) => ({
+      value: member.id,
+      label: member.name + (member.role ? ` · ${member.role}` : ""),
+    })) ?? []),
+  ];
 
   return (
     <div
@@ -268,39 +227,57 @@ export function TaskDrawer({
                         <span>{t("taskDetails.owner")}</span>
                         <strong>{owner?.name ?? t("common.unassigned")}</strong>
                         {owner && <small>{owner.role}</small>}
-                        {remoteControls?.assignment && (
-                          <div className="field-stack task-assignment-select">
-                            <label htmlFor={`drawer-assignment-${task.id}`}>
-                              {t("tasks.actions.assignment")}
-                            </label>
-                            <select
+                        {remoteControls?.assignment &&
+                          (supportsSelectTopLayer() ? (
+                            <BudoSelect
                               id={`drawer-assignment-${task.id}`}
+                              className="field-stack task-assignment-select"
+                              label={t("tasks.actions.assignment")}
                               value={task.ownerId}
+                              options={assignmentOptions}
+                              onChange={(memberId) => {
+                                if (memberId !== task.ownerId)
+                                  remoteControls.onAssign(memberId || null);
+                              }}
                               disabled={disabled}
-                              onChange={(event) =>
-                                remoteControls.onAssign(
-                                  event.target.value || null,
-                                )
-                              }
-                            >
-                              <option value="">{t("common.unassigned")}</option>
-                              {owner &&
-                                !remoteControls.members.some(
-                                  (member) => member.id === owner.id,
-                                ) && (
-                                  <option value={owner.id} disabled>
-                                    {owner.name}
-                                  </option>
-                                )}
-                              {remoteControls.members.map((member) => (
-                                <option key={member.id} value={member.id}>
-                                  {member.name}
-                                  {member.role ? ` · ${member.role}` : ""}
+                              popupLayer="top-layer"
+                              popupMinWidth={300}
+                            />
+                          ) : (
+                            <div className="field-stack task-assignment-select">
+                              <label htmlFor={`drawer-assignment-${task.id}`}>
+                                {t("tasks.actions.assignment")}
+                              </label>
+                              <select
+                                id={`drawer-assignment-${task.id}`}
+                                value={task.ownerId}
+                                disabled={disabled}
+                                onChange={(event) =>
+                                  remoteControls.onAssign(
+                                    event.target.value || null,
+                                  )
+                                }
+                              >
+                                <option value="">
+                                  {t("common.unassigned")}
                                 </option>
-                              ))}
-                            </select>
-                          </div>
-                        )}
+                                {owner &&
+                                  !remoteControls.members.some(
+                                    (member) => member.id === owner.id,
+                                  ) && (
+                                    <option value={owner.id} disabled>
+                                      {owner.name}
+                                    </option>
+                                  )}
+                                {remoteControls.members.map((member) => (
+                                  <option key={member.id} value={member.id}>
+                                    {member.name}
+                                    {member.role ? ` · ${member.role}` : ""}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                          ))}
                       </div>
                     </div>
 
@@ -383,6 +360,7 @@ export function TaskDrawer({
                         id={`drawer-status-${task.id}`}
                         className="field-stack task-status-select"
                         label={t("taskDetails.currentStatus")}
+                        help="statuses"
                         value={task.status}
                         options={statusOptions}
                         disabled={disabled}
@@ -438,7 +416,7 @@ export function TaskDrawer({
                       <div>
                         <span>{t("taskDetails.relationships")}</span>
                         <h3 id="task-relationships-heading">
-                          {t("taskDetails.operationalContext")}
+                          {t("taskDetails.operationalContext")} <ContextHelp topic="taskContext" />
                         </h3>
                       </div>
                     </div>

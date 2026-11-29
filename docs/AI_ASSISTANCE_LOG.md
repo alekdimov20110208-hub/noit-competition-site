@@ -1,6 +1,6 @@
 # AI Assistance Log
 
-## 2026-11-05 — Landing L1.1
+## 2026-11-05 вЂ” Landing L1.1
 
 Codex refined the existing uncommitted L1 with the owner-requested martial arts
 identity and one coherent seminar example. Browser measurements reproduced mobile
@@ -9,7 +9,7 @@ were checked in Chromium at four widths, both languages and both themes.
 See [L1.1 verification](BUDOGRAPH_LANDING_L1.md) and the local evidence under
 tmp/landing-l1-1/. Owner HUMAN review is pending.
 
-## 2026-11-05 — Landing L1
+## 2026-11-05 вЂ” Landing L1
 
 Codex implemented the bilingual public page, shared theme controls, labelled
 product examples and the guest-root branch of the existing auth boundary.
@@ -17,7 +17,7 @@ The local Fastify preview and Chromium verification use controlled HTTP
 fixtures. See [Landing L1](BUDOGRAPH_LANDING_L1.md) for reproduction and
 limits. Owner code review and human acceptance are pending.
 
-## 2026-11-05 — Changes & Plan B C1-A
+## 2026-11-05 вЂ” Changes & Plan B C1-A
 
 Codex added next-action guidance and grouped canonical Task impact to the existing
 Change detail on the requested local branch. The review focused on Organizer and
@@ -31,12 +31,12 @@ accepted Calendar commit. The [K1-A verification record](BUDOGRAPH_KANBAN_K1_A.m
 identifies the synthetic preview and browser scenarios. Owner code review and
 HUMAN acceptance are pending.
 
-## 2026-10-30 — D2.2 local safe staging branch
+## 2026-10-30 вЂ” D2.2 local safe staging branch
 
 Under explicit local-only approval, Codex preserved the uncommitted D2/D2.1
 checkout on `staging/render-free-d2-2`, prepared an isolated Free Render recipe
 and added staging-specific preconnection/checkout identity checks. Immutable
-SQL 0001–0016 and original Production/D2/D2.1 evidence are unchanged. Migration
+SQL 0001вЂ“0016 and original Production/D2/D2.1 evidence are unchanged. Migration
 0015's production-only CHECK requires a separately reviewed future staging-only
 overlay; no SQL or bootstrap was executed. The D2.2 runbook records this gate,
 all owner inputs and a future Vercel prevention procedure before any push.
@@ -45,10 +45,10 @@ Targeted verification and the reviewed file inventory are in
 after successful checks and staged secret review. No push, service/project
 creation, Production SQL/user creation, email, DNS/Vercel mutation or paid
 provisioning is authorized. No subagent or dependency was added. Human code
-review and hosted acceptance remain pending. NOIT 2025–2026 rules require
+review and hosted acceptance remain pending. NOIT 2025вЂ“2026 rules require
 verification for the actual competition year.
 
-## 2026-10-30 — D2.1 Free Render staging preparation
+## 2026-10-30 вЂ” D2.1 Free Render staging preparation
 
 Codex changed only the hosting recipe, local verification tooling and handoff
 documentation for one manual Render Free service with reminders disabled.
@@ -60,11 +60,11 @@ No database connection, Production SQL, migration/verification retry, user
 creation, real mail, hosting provisioning, payment method, commit/push, Vercel or
 DNS change occurred. Human review/code understanding and hosted acceptance are
 pending. No subagent or new dependency was used. The supplied NOIT regulation
-is for 2025–2026 and needs separate verification for the actual competition year.
+is for 2025вЂ“2026 and needs separate verification for the actual competition year.
 
-## 2026-10-30 — D2 production runtime integration
+## 2026-10-30 вЂ” D2 production runtime integration
 
-Codex synchronized immutable R2 migrations 0014–0016 and checked all 16 hashes
+Codex synchronized immutable R2 migrations 0014вЂ“0016 and checked all 16 hashes
 against local baseline and consumed Production verification inputs. It reused
 local BudoGraph auth/operational modules, integrated identity checks, durable
 transactional email/shared limits and a persistent outbox worker, adjusted Render
@@ -76,7 +76,7 @@ DNS change or real mail occurred. Automated evidence is in
 hosting acceptance remain pending. No subagent was used. NOIT year-specific
 requirements remain subject to the actual competition-year regulations.
 
-## 2026-10-18 — Deployment D1
+## 2026-10-18 вЂ” Deployment D1
 
 Codex inspected the accepted source and mandatory project/regulation documents,
 implemented production serving/config/security/release foundations, checked
@@ -84,7 +84,7 @@ provider documentation and ran isolated SQL/TLS/restore/production/LOCKED tests.
 Changes, failures, reruns, evidence and release gates are in
 [D1 report](BUDOGRAPH_DEPLOYMENT_D1.md). New code remains GPL-3.0-only; dependency
 licenses are registered. The owner subsequently authoritatively confirmed
-**D1 HUMAN PASS — 8/8** and authorized only the D1 commit/normal push. This personal
+**D1 HUMAN PASS вЂ” 8/8** and authorized only the D1 commit/normal push. This personal
 acceptance is distinct from automated tests and covers the locally verified
 repository-side scope. The owner did not rerun a live production instance; the
 final review did not take a new shared-DB row snapshot. Synthetic restore does not
@@ -103,9 +103,9 @@ evidence, and found no active secrets in audited source/build/log outputs.
 The staged 26-file inventory, index-blob secret scan and cached diff check passed;
 runtime secrets, CA, backups, build outputs, local evidence and the shortcut are excluded.
 
-## T4.2 owner acceptance and Git checkpoint — 2026-10-18
+## T4.2 owner acceptance and Git checkpoint вЂ” 2026-10-18
 
-The owner authoritatively confirmed **T4.2 HUMAN PASS — 8/8** after personally
+The owner authoritatively confirmed **T4.2 HUMAN PASS вЂ” 8/8** after personally
 checking the full 25-template library, BG/EN content, filters and interaction,
 and applying the first two multi-instructor items once in a new empty Event
 starting 2026-12-20, Europe/Sofia. Review dates were 2026-10-25 / 2026-11-08,
@@ -123,7 +123,7 @@ deployment or real email activation. Previous HUMAN PASS records, B.1, private
 templates, receipts, TLS and LOCKED Event Management remain preserved. The
 unrelated shortcut and ignored diagnostics/credentials/evidence are excluded.
 
-## T4.2 additive curated catalog — 2026-10-17
+## T4.2 additive curated catalog вЂ” 2026-10-17
 
 Codex extended the accepted source-owned catalog with 12 original BG/EN plans
 and 101 Tasks, preserving all 13 accepted blueprints through whole-content hash
@@ -143,16 +143,16 @@ BUDOGRAPH_EVENT_TEMPLATES_T4_2.md, not hidden or called a product fix.
 
 After source, SQL and regression gates, Codex verified development identity,
 unchanged environment/CA and migration history, B.1 historical preservation and
-18 static table hashes, then performed one backend-only restart 33112 → 39920.
+18 static table hashes, then performed one backend-only restart 33112 в†’ 39920.
 Actual application-pool TLS 1.3/readiness and authenticated catalog reads are
 verified. No development migration, live Apply/Save, record editing, commit,
 push or deployment. Vite 27776 remains running. T1/T2/T3/T4.1 HUMAN PASS and
-LOCKED Stages 1–7 are preserved; T4.2 Human Acceptance and human code/content
-review remain PENDING. NOIT 2025–2026 rules require actual-year re-verification.
+LOCKED Stages 1вЂ“7 are preserved; T4.2 Human Acceptance and human code/content
+review remain PENDING. NOIT 2025вЂ“2026 rules require actual-year re-verification.
 
-## T3 owner acceptance and Git checkpoint — 2026-10-17
+## T3 owner acceptance and Git checkpoint вЂ” 2026-10-17
 
-The owner explicitly confirmed **T3 HUMAN PASS — 8/8** after personally performing
+The owner explicitly confirmed **T3 HUMAN PASS вЂ” 8/8** after personally performing
 the live Save and Apply. Codex records that attestation in the authoritative T3
 reports, README, changelog and related guides; no destination identifiers or exact
 operation timestamps are invented. Earlier technical tests, activation checks and
@@ -166,7 +166,7 @@ TypeScript, lint, builds, scoped formatting and whitespace checks. Results are
 recorded in TEST_EVIDENCE.md. No database operation, restart, deployment or T4 is
 part of this checkpoint. Product Human PASS is not a line-by-line human code audit.
 
-## T3 activation continuation — 2026-10-17
+## T3 activation continuation вЂ” 2026-10-17
 
 The owner explicitly explained the separate one-item T2 Apply and authorized
 conditional activation. Codex verified all three Tasks, two receipts and six
@@ -178,7 +178,7 @@ existing table snapshots match; all new private tables remain empty. No personal
 live Save/Apply, new auth session, commit, push or deployment was performed.
 [Historical activation evidence and subsequent owner acceptance](BUDOGRAPH_EVENT_TEMPLATES_T3_ACTIVATION.md).
 
-## Event Templates T3 — 2026-10-17
+## Event Templates T3 вЂ” 2026-10-17
 
 Owner-authorized development from `ff9edd97d06d86543dd5597b1136fae8659033f0`.
 Codex implemented private immutable template storage, reviewed atomic/idempotent
@@ -194,12 +194,12 @@ Development activation stopped before writes/restart on an additional T2 demo
 Task/receipt pending owner clarification. No personal live Save/Apply, commit,
 push or deployment. Human code review and T3 acceptance are pending.
 
-## Accepted TLS/T1/T2 source-control checkpoint — 2026-10-17
+## Accepted TLS/T1/T2 source-control checkpoint вЂ” 2026-10-17
 
 The owner explicitly authorized a reviewed commit and normal push of completed
 TLS, T1 and T2 work, confirming **T1 HUMAN PASS 6/6** and **T2 HUMAN PASS 6/6**.
 These are owner acceptance statements, not newly invented automated or manual
-test results. B.1 HUMAN PASS and Event Management Stages 1–7 remain preserved.
+test results. B.1 HUMAN PASS and Event Management Stages 1вЂ“7 remain preserved.
 
 Codex classified all 61 pending paths: 50 accepted source/test/example files,
 nine documentation files, immutable migration 0011 and one unrelated Windows
@@ -216,13 +216,13 @@ and chronological documentation were updated; runtime implementation and migrati
 bytes were preserved. No service restart, database operation, user/session change,
 T3 implementation or deployment forms part of this source-control checkpoint.
 
-## Verified PostgreSQL TLS source implementation — 2026-10-16
+## Verified PostgreSQL TLS source implementation вЂ” 2026-10-16
 
 The owner explicitly authorized a narrow backend transport patch, focused tests,
 safe examples/documentation and local non-destructive checks. Codex reviewed the
-mandatory master prompt, applicable 2025–2026 regulations, preservation baseline
+mandatory master prompt, applicable 2025вЂ“2026 regulations, preservation baseline
 and installed pg configuration precedence. Those regulations do not confirm the
-2026–2027 competition requirements. No product architecture decision was reopened.
+2026вЂ“2027 competition requirements. No product architecture decision was reopened.
 
 The shared configuration/pool now require verified TLS for every remote or
 production target, with an operator-supplied external CA bundle, Node chain/name
@@ -241,12 +241,12 @@ CODE IMPLEMENTED; unit/type checks TESTED; live application NOT FULLY TESTED;
 RUNTIME NOT ACTIVATED; DEMO PHASE B.1 NOT STARTED. Human review/activation approval
 is pending. Active environment files, running backend/Vite, browser sessions,
 Supabase settings and shared database/migrations are outside this action's scope.
-Stages 1–7 business semantics and LOCK records, including the qualified original
+Stages 1вЂ“7 business semantics and LOCK records, including the qualified original
 88/89 session result, are preserved. No commit, push or deployment is performed.
 
-## Stage 7 author acceptance and documentation-only Final LOCK — 2026-10-15
+## Stage 7 author acceptance and documentation-only Final LOCK вЂ” 2026-10-15
 
-The project author explicitly confirmed **HUMAN PASS — 6/6 on 2026-10-15** for
+The project author explicitly confirmed **HUMAN PASS вЂ” 6/6 on 2026-10-15** for
 Permissions, Confirmation, Clear Operation, Data Retention, Recovery and Security,
 and Usability, and authorized one documentation-only LOCK. Accepted implementation:
 `c83e4a3123e64ea95c9fc95f912c99472e46a09f`
@@ -254,10 +254,10 @@ and Usability, and authorized one documentation-only LOCK. Accepted implementati
 Codex verified that starting main/origin/main, clean tracked tree/index, mandatory
 source continuity, prior LOCK/reference hashes and untouched unrelated shortcut,
 then reconciled only the nine allowed Markdown files. Stage 7 is **TECHNICAL PASS;
-HUMAN PASS — 6/6; LOCKED — YES**. Stages 1–6 remain byte-for-byte preserved; the
+HUMAN PASS вЂ” 6/6; LOCKED вЂ” YES**. Stages 1вЂ“6 remain byte-for-byte preserved; the
 approved seven-stage sequence is closed and no later stage begins.
 
-The original session result remains **88/89 MATCH — PRE-EXISTING DISCREPANCY**,
+The original session result remains **88/89 MATCH вЂ” PRE-EXISTING DISCREPANCY**,
 **CAUSE UNESTABLISHED**, with **NO ADDITIONAL ANOMALIES FOUND**. The distinct fresh
 baseline was captured read-only and preserved **89/89** in the accepted technical
 audit. The new expected Organizer session is consistent with the author's login;
@@ -273,14 +273,14 @@ run. Earlier counts, failed/intermediate runs and PENDING snapshots remain below
 The actual `docs: lock event management stage 7` commit SHA, non-force push and
 remote/clean-tree outcome are reported after publication in the closing report.
 
-## Stage 7 shared continuation — technical acceptance, 2026-10-15
+## Stage 7 shared continuation вЂ” technical acceptance, 2026-10-15
 
 The author authorized exactly one controlled backend-only reload and conditional
 publication, then supplied a narrow session-baseline exception and personal-login
 context. Codex investigated read-only: the new structurally valid session belongs
 to the expected unchanged Organizer, created at 00:05:31 Europe/Kiev. Available
 logs and the original hash-only baseline cannot establish the missing session's
-deletion/expiry/rotation mechanism. Original **88/89 MATCH — PRE-EXISTING
+deletion/expiry/rotation mechanism. Original **88/89 MATCH вЂ” PRE-EXISTING
 DISCREPANCY** remains; no existing session was restored, revoked or altered.
 No additional identity/account/membership/authorization anomalies were found.
 The separately captured fresh 89-session baseline remained unchanged after tests.
@@ -304,7 +304,7 @@ No subagent, credential change, production deployment or later stage occurred.
 Human Acceptance remains PENDING and Stage 7 is NOT LOCKED. The following dated
 preparation record retains its earlier PENDING state and counts.
 
-## Stage 7 Clear All Tasks — implementation and independent verification, 2026-10-14
+## Stage 7 Clear All Tasks вЂ” implementation and independent verification, 2026-10-14
 
 The author authorized Stage 7 only. Codex read the mandatory master/regulations,
 recovered the approved original contract read-only, verified synchronized main
@@ -328,16 +328,16 @@ remain intact. Failed/intermediate runs and owned reminder cleanup remain record
 shared integration and author acceptance remain PENDING. Human authors must review,
 understand and verify the generated SQL, lock order, digest, recovery and retention
 behavior before accepting Stage 7. No invented research or human PASS is reported.
-Supplied NOIT rules remain specific to 2025–2026 pending actual-year verification.
+Supplied NOIT rules remain specific to 2025вЂ“2026 pending actual-year verification.
 
-## Event Management Stage 6 — author acceptance and final LOCK, 2026-10-14
+## Event Management Stage 6 вЂ” author acceptance and final LOCK, 2026-10-14
 
-The project author explicitly confirmed **HUMAN PASS — 6/6** on **2026-10-14**
+The project author explicitly confirmed **HUMAN PASS вЂ” 6/6** on **2026-10-14**
 and authorized one documentation-only final LOCK at accepted implementation
 `2626810e0cb7bc3533f3ec2bdb52484d42390d92`
 (`feat(app): add safe event archiving`). Codex verified repository/main, that
 published local/remote SHA, clean tracked tree/index, mandatory sources unchanged
-from their complete session review, byte-preserved Stage 1–5 LOCKs and the untouched
+from their complete session review, byte-preserved Stage 1вЂ“5 LOCKs and the untouched
 unrelated shortcut. Existing Stage 6 technical/report/publication evidence was read.
 
 Codex adds the final author-confirmed record, reconciles current documentation and
@@ -351,15 +351,15 @@ No product/test code, migration, configuration, dependency, screenshot, ignored
 evidence, credential, account/session, operational data or database change; no
 new automated product/browser/PostgreSQL suite, build/development server,
 database connection or service restart. Earlier reload authorization is consumed.
-Stages 1–5 remain LOCKED; Stage 6 is TECHNICAL PASS, HUMAN PASS — 6/6 and LOCKED;
-Stage 7 remains NOT STARTED. Supplied NOIT 2025–2026 rules retain their historical boundary.
+Stages 1вЂ“5 remain LOCKED; Stage 6 is TECHNICAL PASS, HUMAN PASS вЂ” 6/6 and LOCKED;
+Stage 7 remains NOT STARTED. Supplied NOIT 2025вЂ“2026 rules retain their historical boundary.
 
 The accepted implementation's publication is complete. This entry accompanies
 the dedicated `docs: lock event management stage 6` commit; its actual SHA,
 non-force push/local-remote equality and clean tracked/index outcome are reported
 after publication in the final response, without a guessed self-referential SHA.
 
-## Event Management Stage 6 — implementation and shared verification, 2026-10-13–14
+## Event Management Stage 6 вЂ” implementation and shared verification, 2026-10-13вЂ“14
 
 The author explicitly authorized Archive only. Codex recovered the original
 approved Event Management contract read-only, confirmed synchronized starting SHA
@@ -379,7 +379,7 @@ or Stage 7 work occurred.
 
 Final independent PostgreSQL 157 PASS and original-data preservation were reviewed.
 Main repeats frontend 290 PASS, backend 144 PASS/24 expected skips and quality checks.
-Direct Archive 14/28 + stress, critical Stage 1–5 64/124 and six HTTP boundary groups
+Direct Archive 14/28 + stress, critical Stage 1вЂ“5 64/124 and six HTTP boundary groups
 pass. Original 2528 ActivityEntries and every original/pre-reload row remain; 47 new
 post-reload synthetic ActivityEntries/24 Events are separate and retained. Owned
 sessions/tests/browsers/pools close. One main migration rerun applies 0/9.
@@ -393,7 +393,7 @@ This record is frozen before conditional publication; actual SHA/push equality a
 in Git history and the final response/local publication record. No automated result
 is owner Human PASS; Human Acceptance is PENDING, Stage 6 NOT LOCKED, Stage 7 NOT STARTED.
 
-## Event Management Stages 4 + 5 — author acceptance and LOCK, 2026-10-13
+## Event Management Stages 4 + 5 вЂ” author acceptance and LOCK, 2026-10-13
 
 The project author explicitly confirmed Stage 4 HUMAN PASS, Stage 5 HUMAN PASS
 and combined **6/6 PASS** on **2026-10-13**, and authorized this documentation-only
@@ -401,7 +401,7 @@ final LOCK at accepted implementation `d2b4340a079ebaf7d3ad9149624e0cdca544b762`
 Codex verified `main`, the published subject/SHA, synchronized local/remote HEAD,
 clean tracked tree/index and the preserved unrelated shortcut. Previously fully
 read mandatory master/regulations remain byte-identical to the Stage 1 baseline;
-their 2025–2026 competition-year boundary remains explicit. Original approved
+their 2025вЂ“2026 competition-year boundary remains explicit. Original approved
 contract, previous LOCK records and recorded technical evidence were inspected.
 
 Codex added the final author-confirmed record, reconciled current documentation
@@ -416,11 +416,11 @@ dependency, configuration, infrastructure, database, credentials or sessions cha
 no product/browser/PostgreSQL suites, service restart or screenshot regeneration.
 Documentation diff/format/link/anchor/status/SHA/count and secret/artifact checks
 precede the dedicated `docs: lock event management stages 4 and 5` publication.
-Stage 1–3 LOCK records remain untouched. Stage 4 locks only `EVENT_DUPLICATE`
+Stage 1вЂ“3 LOCK records remain untouched. Stage 4 locks only `EVENT_DUPLICATE`
 receipts; Stage 5 locks the existing four-field metadata-only Organizer workflow.
 Stage 6 Archive Event and Stage 7 Clear All Tasks remain NOT STARTED.
 
-## Event Management Stages 4 + 5 — 2026-10-12
+## Event Management Stages 4 + 5 вЂ” 2026-10-12
 
 The owner authorized combined implementation, focused checkpoints, real verification
 and conditional publication after all technical gates. Codex recovered the original
@@ -445,11 +445,11 @@ same command/environment, Vite PID 26668 preserved. Direct no-bridge Duplicate
 tables match before/after reload and after direct browser cleanup, excluding only
 eight declared new fixture Events. Credentials/sessions/configuration remain intact.
 All technical gates pass; conditional commit/push authorization now applies.
-Human Acceptance PENDING; Stage 4 + 5 NOT LOCKED; Stages 6–7 NOT STARTED.
+Human Acceptance PENDING; Stage 4 + 5 NOT LOCKED; Stages 6вЂ“7 NOT STARTED.
 
-## Event Management Stages 2 + 3 — author acceptance and LOCK, 2026-10-11
+## Event Management Stages 2 + 3 вЂ” author acceptance and LOCK, 2026-10-11
 
-The project author explicitly confirmed Human Acceptance — **6/6 PASS** for both
+The project author explicitly confirmed Human Acceptance вЂ” **6/6 PASS** for both
 stages and authorized documentation-only final LOCK at accepted implementation
 `9372f4974f1746008f1d3f3ec2c2b7b65e4535bc`. Codex verified `main`, synchronized
 local/remote implementation identity and clean tracked tree/index before editing.
@@ -470,9 +470,9 @@ change occurs. Documentation checks cover links, implementation SHA, scopes,
 formatting, whitespace, secret/private-artifact exclusion and protected hashes.
 The dedicated publication subject is `docs: lock event management stages 2 and 3`.
 The unrelated shortcut and ignored private/evidence files remain excluded.
-Stages 4–7 are NOT STARTED. Current-year NOIT verification remains separate.
+Stages 4вЂ“7 are NOT STARTED. Current-year NOIT verification remains separate.
 
-## Event Management Stages 2 + 3 — 2026-10-11
+## Event Management Stages 2 + 3 вЂ” 2026-10-11
 
 The owner explicitly authorized combined implementation, internal Stage 2/3
 checkpoints, final verification and conditional commit/push. Codex inspected the
@@ -482,7 +482,7 @@ existing problem, concept, architecture, security and testing contracts continue
 
 Codex refined the narrow form, added a read-only canonical history query/DTO,
 scoped page and cursor controller, and targeted tests. No schema, dependency,
-credential, historical-data rewrite or Stage 4–7 change was introduced. The only
+credential, historical-data rewrite or Stage 4вЂ“7 change was introduced. The only
 Stage 1 listing compatibility addition is the History row link; original controls,
 permissions, five navigation items, styling and LOCK record are preserved.
 
@@ -506,7 +506,7 @@ rerun passed 8 groups without repeating the completed layout matrix.
 Human source review, understanding and acceptance remain pending. No Human PASS
 or Stage 2 + 3 LOCK is inferred from technical verification.
 
-## Event Management Stage 1 — author acceptance and LOCK, 2026-10-11
+## Event Management Stage 1 вЂ” author acceptance and LOCK, 2026-10-11
 
 The project author explicitly confirmed all six human acceptance checks and
 authorized the final Stage 1 LOCK for accepted implementation
@@ -514,7 +514,7 @@ authorized the final Stage 1 LOCK for accepted implementation
 (`feat(app): add event management listing and navigation`). Technical PASS was
 already independently recorded. Codex updated only existing status/acceptance
 documentation and the [Stage 1 LOCK record](BUDOGRAPH_EVENT_MANAGEMENT_STAGE_1.md#stage-1-lock-record):
-TECHNICAL PASS, HUMAN PASS — 6/6, LOCKED. The record preserves the exact six
+TECHNICAL PASS, HUMAN PASS вЂ” 6/6, LOCKED. The record preserves the exact six
 author-confirmed checks, accepted scope, invariants and existing evidence links.
 
 This task does not repeat human checks or product/browser/database verification;
@@ -525,7 +525,7 @@ database, credentials, environment or infrastructure were changed, and the
 unrelated shortcut remains excluded. Event Management Stage 2 is NOT STARTED.
 Earlier entries below retain their then-current pre-acceptance status.
 
-## Event Management Stage 1 — final evidence reconciliation, 2026-10-11
+## Event Management Stage 1 вЂ” final evidence reconciliation, 2026-10-11
 
 The owner authorized one non-mutating short-sidebar investigation and a conditional
 single complete disposable Profile run. Codex reproduced the original 778/768
@@ -558,7 +558,7 @@ The entries below record earlier stages of verification and their then-current
 status. TEST_EVIDENCE.md's current reconciliation supersedes old blockers without
 erasing their history. Participation-year NOIT rules still require human review.
 
-## Event Management Stage 1 — 2026-10-09
+## Event Management Stage 1 вЂ” 2026-10-09
 
 Final recovery resumes after the owner manually updates the ignored Organizer
 test password and explicitly authorizes the controlled Profile rotation workflow.
@@ -609,7 +609,7 @@ are introduced, and two deliberate interior colour changes are detected. A scope
 verification script and package command make this protection repeatable without
 adding dependencies. Exact bounds and remaining browser blockers are documented.
 
-## Profile & Account Settings V1 — 2026-10-08
+## Profile & Account Settings V1 вЂ” 2026-10-08
 
 Two Task actions attempts timed out at different points. A read-only fresh-page
 probe passed 20 exact-baseline frontend and 20 current cases against the same
@@ -649,12 +649,12 @@ identity is now bounded. Final reruns are documented in TEST_EVIDENCE. Credentia
 cookies, screenshots and temporary reports are excluded from Git. Human code,
 device/screen-reader and P4A real-inbox verification remain required.
 
-## Official Concept 3 brand integration — 2026-10-08
+## Official Concept 3 brand integration вЂ” 2026-10-08
 
 User-authorized integration from
 `17b791f3ffe541ed51111386b8470969a9df99b3`. The pasted request explicitly confirmed
 human approval of the preceding Concept 3 SVG reconstruction. Codex had read the
-complete mandatory master prompt and all 30 supplied 2025–2026 regulations pages.
+complete mandatory master prompt and all 30 supplied 2025вЂ“2026 regulations pages.
 It inspected the shared component, sidebar/mobile/Auth uses, theme/typography,
 favicon, asset conventions and provenance docs. No subagents were used.
 
@@ -675,11 +675,11 @@ exclusive ownership, independently cleared copyright or trademark verification.
 
 No backend/schema, auth, reminders, notification engine, P4A/Resend, dependency,
 PWA or Web Push implementation changes. The P4A human domain/DNS/Resend gate
-remains outstanding. Supplied 2025–2026 competition rules must be checked for
+remains outstanding. Supplied 2025вЂ“2026 competition rules must be checked for
 later participation. Explicit visual approval does not establish the student's
 full code understanding or replace physical-device/screen-reader verification.
 
-## Optional Task due time — 2026-10-08
+## Optional Task due time вЂ” 2026-10-08
 
 User-authorized implementation from `bfc405aafb955ddb9c50bf35bb40a9bb4cc3f9eb`.
 Codex read the complete mandatory master prompt and 30-page supplied regulations,
@@ -691,10 +691,10 @@ No subagents, new dependencies, reminders/notifications or P4A external setup.
 Added boundary/atomicity/conflict/acceptance/live-impact tests and authenticated
 browser verification; retained synthetic browser fixtures are documented. Automated
 review/testing and visual inspection do not replace the student's human code
-understanding/review, which remains pending. Competition rules from 2025–2026 must
+understanding/review, which remains pending. Competition rules from 2025вЂ“2026 must
 be checked for later participation. Executed evidence is in TEST_EVIDENCE.md.
 
-## P4A production email and account safety — 2026-10-06
+## P4A production email and account safety вЂ” 2026-10-06
 
 User-authorized implementation from `4b81543`. Codex read the complete master
 prompt/regulations, inspected pinned Better Auth APIs, existing flows/schema and
@@ -709,7 +709,7 @@ locale in the trusted callback because Better Auth has no HTTP Request there.
 Browser assertions now permit the authorized recovery link; forms have explicit
 submit semantics. No human feedback, inbox result or certification is fabricated.
 
-## P3C Dashboard integration and Change clarity — 2026-10-06
+## P3C Dashboard integration and Change clarity вЂ” 2026-10-06
 
 User-authorized continuation from `51a9b51c9044edd74609c64978a03643ab407cc1`.
 Codex reread the complete master prompt and all 30 regulation pages, inspected the
@@ -735,7 +735,7 @@ passing evidence. The responsibility regression caught automatic Dashboard reent
 refresh clearing the locked Task conflict-recovery state. Codex guarded that
 refresh while a Task awaits explicit recovery and reran the affected checks.
 
-## P3B Decision, Response and Plan B — 2026-10-05
+## P3B Decision, Response and Plan B вЂ” 2026-10-05
 
 User-authorized continuation from `112fe48300082d2963c22da0eb3ec2075cb33d7f`.
 Codex read the complete master prompt and supplied 30-page regulations, inspected
@@ -756,7 +756,7 @@ The initial full integration run caught an outdated four-migration inventory
 assertion. Codex added the fifth immutable migration to that test and its applied
 count, then reran the full suite. The failed attempt is not represented as a pass.
 
-## P3A Change records and impact mapping — 2026-10-05
+## P3A Change records and impact mapping вЂ” 2026-10-05
 
 User-authorized continuation from `3c28c20c36c8c69a75ebe6cbfa9bd3e0cd6abc15`.
 Codex read the complete mandatory master prompt and 30-page supplied regulations,
@@ -776,11 +776,11 @@ Those attempts are not counted as passes. Human review, explanation of generated
 code and product acceptance remain the authors' responsibility; no human review
 or user-validation result is fabricated. Historical prototype models are preserved.
 
-## Auth horizontal-pan investigation — 2026-10-05
+## Auth horizontal-pan investigation вЂ” 2026-10-05
 
 The user authorizes one targeted overflow investigation/fix from
 `ee662e6de0c8a031a5c6f796cc981455a07d9302`. Fetched `main` matches
-`origin/main`; the prior full mandatory master-prompt/2025–2026 regulations review
+`origin/main`; the prior full mandatory master-prompt/2025вЂ“2026 regulations review
 applies. The unrelated shortcut is untouched; locked product designs remain locked
 and P3 is not started.
 
@@ -819,9 +819,9 @@ checks and hardened auth verifier without weakening assertions; all pass.
 See TEST_EVIDENCE.md for exact metrics and final checks. No subagent was used.
 Evidence is ignored; credentials, sessions and bearer URLs are
 not stored/staged. Competition-year requirements remain subject to verification
-for years later than the supplied 2025–2026 rules.
+for years later than the supplied 2025вЂ“2026 rules.
 
-## Authentication experience polish — 2026-10-05
+## Authentication experience polish вЂ” 2026-10-05
 
 The user's pasted implementation request authorizes visual/UX polish from
 `de9951e6b52d44604b23118796acc287c57ea3e4`. Codex read the complete master
@@ -852,11 +852,11 @@ Only test evidence and this assistance log are updated. Screenshots/reports rema
 ignored; credentials, cookies, sessions and bearer URLs are not saved or staged.
 Real browser regression fixtures create disposable development records and retain
 their history; no existing data reset/deletion is performed. Supplied competition
-rules concern 2025–2026: actual-year eligibility, categories, GPLv3 requirements,
+rules concern 2025вЂ“2026: actual-year eligibility, categories, GPLv3 requirements,
 dates, online availability, documentation format and assessment must be verified
 separately. Internal project deadlines are not official competition deadlines.
 
-## P2C Invite member feedback micro-polish — 2026-10-05
+## P2C Invite member feedback micro-polish вЂ” 2026-10-05
 
 At the user's explicit request, Codex measured the existing dialog in Edge before
 editing and added a single scoped CSS margin override. The inherited Team heading
@@ -870,14 +870,14 @@ and all requested frontend checks with 224 passing tests. Synthetic fixtures and
 initial verifier corrections are recorded in TEST_EVIDENCE.md; these results do
 not represent new human acceptance or backend-write testing. The user supplied
 the existing P2C human functional PASS. The unrelated shortcut stays untouched.
-Auth Experience Polish and P3 remain outside scope. Supplied 2025–2026 competition
+Auth Experience Polish and P3 remain outside scope. Supplied 2025вЂ“2026 competition
 requirements must be checked separately for the actual participation year.
 
-## P2C Event invitations and invite-only onboarding — 2026-10-04/05
+## P2C Event invitations and invite-only onboarding вЂ” 2026-10-04/05
 
 Codex implemented the user's attached P2C contract from fetched, synchronized
 `beebb01226eef1e4af8bcb77c19f07229d15192d`. The complete master prompt and all
-30 supplied 2025–2026 regulation pages were reviewed. Existing approvals and the
+30 supplied 2025вЂ“2026 regulation pages were reviewed. Existing approvals and the
 explicit implementation instruction authorize this stage; the core idea, approved
 architecture and locked Dashboard/Tasks/Team remain. No subagent was used.
 
@@ -910,10 +910,10 @@ also fixes a long email squeezing the Revoke label; its width and single rendere
 text line are checked. The student must inspect and understand the implementation
 and evidence; automated checks do not invent human P2C acceptance,
 physical-device coverage or formal production/security/accessibility certification.
-The supplied NOIT requirements remain specific to 2025–2026 and require actual-year
+The supplied NOIT requirements remain specific to 2025вЂ“2026 and require actual-year
 verification. The unrelated shortcut stays untouched.
 
-## P2A Bulgarian sidebar micro-scroll fix — 2026-10-03
+## P2A Bulgarian sidebar micro-scroll fix вЂ” 2026-10-03
 
 Codex handled only the user's confirmed desktop sidebar overflow from synchronized
 baseline `8be4b620da7acc12415474f76dc5ed711cd58a51`. Rendered Edge measurements
@@ -935,7 +935,7 @@ checks, not new human usability results. The user supplied a functional P2A PASS
 Exact commands, observations and the initial tiny raster discrepancy/recheck
 are recorded in TEST_EVIDENCE.md. The unrelated shortcut was left untouched.
 
-## P2A Event authoring and multiple-Event navigation — 2026-10-03
+## P2A Event authoring and multiple-Event navigation вЂ” 2026-10-03
 
 OpenAI Codex implemented the user's attached narrow P2A contract from synchronized
 `24ac5baf1139a20b601cfd63940e1dfe4ea4db80`, a documented P1 fix descendant of
@@ -975,11 +975,11 @@ Human review has not been invented: the student author must inspect and understa
 transaction locking, identity vs Event roles, strict calendar semantics, version/
 409 handling, request revisions, scoped link/history/focus behavior and every
 evidence claim. Agent-run Chromium checks do not establish human usability,
-physical-device coverage or formal certification. The supplied 2025–2026 rules,
+physical-device coverage or formal certification. The supplied 2025вЂ“2026 rules,
 categories, dates, licensing, online period and document format need actual-year
 verification. The internal 15 September 2026 deadline is not an official NOIT rule.
 
-## P1 final-audit closure fixes — 2026-10-03
+## P1 final-audit closure fixes вЂ” 2026-10-03
 
 OpenAI Codex applied the user's explicitly authorized correction of three final
 audit findings from `dfccbe92d3ea851376225dc0ab905e39fd5cf821`: current-assignee
@@ -1002,13 +1002,13 @@ schema/migrations, CSS/components, dependencies and architecture are unchanged.
 No database reset, new authoring feature or Backend P2 work was performed. The
 author still needs to inspect, understand and defend the correction; agent-run
 verification does not claim new human acceptance or production certification.
-The supplied 2025–2026 competition requirements remain year-specific.
+The supplied 2025вЂ“2026 competition requirements remain year-specific.
 
-## P1D.3 real Dashboard and Team — 2026-10-03
+## P1D.3 real Dashboard and Team вЂ” 2026-10-03
 
 Codex implemented the explicitly requested, approved P1 read integration from
 `6566c25b3fd8021963bf6e85a50ecc7921961b7a`. Mandatory master prompt, supplied
-30-page 2025–2026 regulations, approved backend contract and locked UI were read.
+30-page 2025вЂ“2026 regulations, approved backend contract and locked UI were read.
 The regulation remains year-specific; no current-year compliance is inferred.
 
 Help covered the shared existing RemoteWorkspaceService/controller, active versus
@@ -1037,10 +1037,10 @@ No personal author details are recorded here.
 | 2026-08-04 | OpenAI Codex | Assisted with repository inspection and the initial BudoGraph Phase 1 implementation and documentation, including the organizer-workspace structure, typed fictional demonstration data, browser-local persistence approach, responsive interface work, focused automated-test scaffolding, license documentation, scope documentation, and known-limitations documentation. Codex also reviewed the repository master prompt and the historical 2025-2026 NOIT regulation while preparing the work.                                                                                                                                                                                                                                                                                     | The human project author must review every changed file, understand and be able to explain the code and architecture, verify that all demonstration content is fictional, inspect licenses, run the application, and independently run and evaluate formatting, lint, type checking, automated tests, the production build, responsive/accessibility checks, refresh persistence, and personal-data checks before accepting or submitting the work. Any generated code or prose that is unclear, incorrect, unverified, or beyond the author's understanding must be corrected or removed.                                                                                                        |
 | 2026-08-06 | OpenAI Codex | Assisted with the Phase 2A UX foundation, including central typed Bulgarian/English localization, browser-language and preference persistence logic, System/Light/Dark theme handling, semantic theme tokens, operational Dashboard restructuring, task query deep-link primitives, long-content and responsive refinements, focused test cases, and updates to user, architecture, deployment, limitation, and presentation documentation. The work preserved the fictional demo boundary and the existing workspace-storage version.                                                                                                                                                                                                                                                   | The human project author must inspect and understand the localization catalogs, preference lifecycle, early-theme script, Dashboard calculations, History API behavior, invalid-link handling, responsive CSS, and every documentation claim. The author must independently run the complete formatter, lint, strict TypeScript, automated-test, production-build, browser-width, keyboard, contrast, persistence, deep-link refresh/back-forward, privacy, and clean-console checks and retain the real evidence. Unclear code or unsupported claims must be corrected or removed before acceptance.                                                                                             |
 | 2026-08-06 | OpenAI Codex | Assisted with the focused Phase 2A.1 responsive stabilization review. The work traced screenshot regressions to badge wrapping, retained flex basis, desktop row composition, summary flow, safe-area spacing, compact-header sizing, and sidebar copy; updated the affected Dashboard component and CSS; added targeted responsive contract tests; removed the implicit favicon request; and recorded a fresh final-source Chromium matrix across seven widths, both languages, all theme preferences, every primary mobile page, stress data, deep links, focus, keyboard behavior, and the application console.                                                                                                                                                                       | The human project author must inspect the responsive CSS and Workload component structure, confirm that the CSS-contract tests protect intent rather than screenshots, repeat physical-device and non-Chromium checks, review the distinction between application console output and extension/runtime noise, and independently confirm the commit and remote branch before relying on this evidence. Controlled viewport emulation is not a substitute for real-device, accessibility, or performance certification.                                                                                                                                                                             |
-| 2026-08-12 | OpenAI Codex | Assisted with the Phase 2B.1 BudoGraph visual-identity and information-hierarchy refinement. The work defined semantic roles for structure, decisions, time, risk, completion, and active/info states; introduced operational, context, and critical surface concepts; reorganized the Dashboard into EventOverview, OperationalFocus, PreparationTimeline, ChangeImpact, and TeamPressure; clarified task-facing Accepted/Not accepted language while preserving the `Task.acknowledged` field in `budograph.workspace.v1`; kept change acknowledgement distinct; and updated the phase, user, deployment/demo, presentation, limitation, and project documentation. No backend, authentication, new product feature, external asset, font, or dependency was introduced by this scope. | The human project author must inspect and understand every component, style token, localized string, state transition, and documentation claim; confirm that task acceptance is not presented as completion or approval; and independently complete the final formatter, lint, type-check, automated-test, build, browser-width, theme, keyboard, focus, deep-link, persistence, clean-console, contrast, assistive-technology, and offline checks before relying on Phase 2B.1. This refinement is not product-market validation or proof of usability. The historical 2025–2026 NOIT requirements must be reverified for the actual competition year.                                           |
-| 2026-08-12 | OpenAI Codex | Assisted with the focused Phase 2B.1.1 Dashboard visual-hierarchy polish. The work compacted Event Overview and Change Impact, removed redundant persistent explanation, reduced large warning-surface mass, restricted uppercase to structural eyebrows, improved mobile metadata readability, retained the explicit fictional-demo boundary, and preserved the five Phase 2B.1 domain components and existing behavior. The scope did not start Phase 2B.2, redesign another page, add a feature, or change a schema or dependency.                                                                                                                                                                                                                                                    | The human project author must inspect the information retained and removed, semantic color hierarchy, scoped contrast, mobile text sizes, Bulgarian and English copy, exact viewport and other-page regression matrices, task deep-link and focus behavior, and the absence of Phase 2B.2 scope creep. Controlled Chromium checks are not physical-device, cross-browser, screen-reader, formal accessibility, usability, organizer-effectiveness, or product-market validation. The historical 2025–2026 NOIT requirements must be reverified for the actual competition year.                                                                                                                   |
-| 2026-08-15 | OpenAI Codex | Assisted with the focused Phase 2B.2 Tasks workspace redesign. The work introduced a compact operational summary, localized task search and combined status/owner/category filters, deterministic urgency ordering, flat canonical task rows, a grouped primary detail/editing drawer, purpose-built mobile task summaries, pure helper tests, reducer-invariant tests, responsive contracts, and related project documentation. It preserved the approved Dashboard, stable task IDs and routes, `budograph.workspace.v1` schema, fictional local-prototype boundary, dependencies, and asset set.                                                                                                                                                                                      | The human project author must inspect and understand the task filtering and ordering rules, row-link semantics, drawer focus/history behavior, status-versus-Accepted state transitions, responsive CSS, localized copy, and every evidence claim. The author must independently repeat the final formatter, lint, strict TypeScript, automated-test, production-build, browser-width, keyboard, focus, persistence, contrast, physical-device, non-Chromium, screen-reader, privacy, and offline checks before relying on the work. The historical 2025–2026 NOIT requirements must be reverified for the actual competition year.                                                               |
-| 2026-08-15 | OpenAI Codex | Assisted with the focused Phase 2B.2.1 Tasks dropdown and final-polish pass. The work created a dependency-free reusable button/listbox selection control, deterministic value/navigation/collision helpers and tests, collision-aware bounded popups, theme-scoped visual states, drawer Escape integration, a narrow Tasks result-count refinement, and a targeted mobile category-metadata adjustment. It preserved the approved Tasks register and drawer information architecture, locked Dashboard and supporting pages, canonical routes, task schema, both browser-storage keys, dependencies, and fictional-data boundary.                                                                                                                                                      | The human project author must review the button/listbox semantics, roving option focus, click and keyboard selection, Tab and Shift+Tab behavior, two-stage drawer Escape handling, outside-click dismissal, trigger-focus restoration, popup collision and internal scrolling, Light/Dark contrast, narrow-screen layout, Status-versus-Accepted persistence, and locked-page regression evidence. Controlled Chromium checks do not replace physical-device, Safari, Firefox, screen-reader, or formal accessibility review. Visual polish is not proof of usability or organizer effectiveness. The historical 2025–2026 NOIT requirements must be reverified for the actual competition year. |
+| 2026-08-12 | OpenAI Codex | Assisted with the Phase 2B.1 BudoGraph visual-identity and information-hierarchy refinement. The work defined semantic roles for structure, decisions, time, risk, completion, and active/info states; introduced operational, context, and critical surface concepts; reorganized the Dashboard into EventOverview, OperationalFocus, PreparationTimeline, ChangeImpact, and TeamPressure; clarified task-facing Accepted/Not accepted language while preserving the `Task.acknowledged` field in `budograph.workspace.v1`; kept change acknowledgement distinct; and updated the phase, user, deployment/demo, presentation, limitation, and project documentation. No backend, authentication, new product feature, external asset, font, or dependency was introduced by this scope. | The human project author must inspect and understand every component, style token, localized string, state transition, and documentation claim; confirm that task acceptance is not presented as completion or approval; and independently complete the final formatter, lint, type-check, automated-test, build, browser-width, theme, keyboard, focus, deep-link, persistence, clean-console, contrast, assistive-technology, and offline checks before relying on Phase 2B.1. This refinement is not product-market validation or proof of usability. The historical 2025вЂ“2026 NOIT requirements must be reverified for the actual competition year.                                           |
+| 2026-08-12 | OpenAI Codex | Assisted with the focused Phase 2B.1.1 Dashboard visual-hierarchy polish. The work compacted Event Overview and Change Impact, removed redundant persistent explanation, reduced large warning-surface mass, restricted uppercase to structural eyebrows, improved mobile metadata readability, retained the explicit fictional-demo boundary, and preserved the five Phase 2B.1 domain components and existing behavior. The scope did not start Phase 2B.2, redesign another page, add a feature, or change a schema or dependency.                                                                                                                                                                                                                                                    | The human project author must inspect the information retained and removed, semantic color hierarchy, scoped contrast, mobile text sizes, Bulgarian and English copy, exact viewport and other-page regression matrices, task deep-link and focus behavior, and the absence of Phase 2B.2 scope creep. Controlled Chromium checks are not physical-device, cross-browser, screen-reader, formal accessibility, usability, organizer-effectiveness, or product-market validation. The historical 2025вЂ“2026 NOIT requirements must be reverified for the actual competition year.                                                                                                                   |
+| 2026-08-15 | OpenAI Codex | Assisted with the focused Phase 2B.2 Tasks workspace redesign. The work introduced a compact operational summary, localized task search and combined status/owner/category filters, deterministic urgency ordering, flat canonical task rows, a grouped primary detail/editing drawer, purpose-built mobile task summaries, pure helper tests, reducer-invariant tests, responsive contracts, and related project documentation. It preserved the approved Dashboard, stable task IDs and routes, `budograph.workspace.v1` schema, fictional local-prototype boundary, dependencies, and asset set.                                                                                                                                                                                      | The human project author must inspect and understand the task filtering and ordering rules, row-link semantics, drawer focus/history behavior, status-versus-Accepted state transitions, responsive CSS, localized copy, and every evidence claim. The author must independently repeat the final formatter, lint, strict TypeScript, automated-test, production-build, browser-width, keyboard, focus, persistence, contrast, physical-device, non-Chromium, screen-reader, privacy, and offline checks before relying on the work. The historical 2025вЂ“2026 NOIT requirements must be reverified for the actual competition year.                                                               |
+| 2026-08-15 | OpenAI Codex | Assisted with the focused Phase 2B.2.1 Tasks dropdown and final-polish pass. The work created a dependency-free reusable button/listbox selection control, deterministic value/navigation/collision helpers and tests, collision-aware bounded popups, theme-scoped visual states, drawer Escape integration, a narrow Tasks result-count refinement, and a targeted mobile category-metadata adjustment. It preserved the approved Tasks register and drawer information architecture, locked Dashboard and supporting pages, canonical routes, task schema, both browser-storage keys, dependencies, and fictional-data boundary.                                                                                                                                                      | The human project author must review the button/listbox semantics, roving option focus, click and keyboard selection, Tab and Shift+Tab behavior, two-stage drawer Escape handling, outside-click dismissal, trigger-focus restoration, popup collision and internal scrolling, Light/Dark contrast, narrow-screen layout, Status-versus-Accepted persistence, and locked-page regression evidence. Controlled Chromium checks do not replace physical-device, Safari, Firefox, screen-reader, or formal accessibility review. Visual polish is not proof of usability or organizer effectiveness. The historical 2025вЂ“2026 NOIT requirements must be reverified for the actual competition year. |
 
 ## Logging rules for later assistance
 
@@ -1053,12 +1053,12 @@ Add a dated entry for each material AI-assisted task. Record:
 - unresolved concerns or rejected suggestions.
 
 When an assisted task relies on competition rules, record the source year. The
-available 2025–2026 NOIT regulation is historical and must be reverified against
+available 2025вЂ“2026 NOIT regulation is historical and must be reverified against
 the official regulation for the actual participation year.
 
 Do not write `reviewed`, `tested`, or `passed` unless those actions actually occurred and supporting evidence is retained. Do not include prompts, transcripts, credentials, private links, contact details, or personal author information in this log.
 
-## 2026-09-28 — Phase 2B.2.2 task attention and deadline semantics
+## 2026-09-28 вЂ” Phase 2B.2.2 task attention and deadline semantics
 
 OpenAI Codex assisted with the explicitly authorized semantic correction from
 baseline `24795ec6c5551f2091a6bbdb9224279de0693a9f`. Work covered the pure local
@@ -1096,13 +1096,13 @@ is claimed. The human project author still needs to understand and defend the
 calendar, attention, persistence and accessibility decisions.
 
 Confirmed unresolved follow-up: **Demo Freshness / Critique Verification**.
-The fictional 18–20 September 2026 seminar remains stale at the 28 September
+The fictional 18вЂ“20 September 2026 seminar remains stale at the 28 September
 reference date, producing overdue work and outdated milestone narrative. Its
 source dates and milestone statuses were deliberately preserved for the next
 separately scoped task. The mandatory NOIT regulation remains the historical
-**2025–2026** source; later-year competition requirements need verification.
+**2025вЂ“2026** source; later-year competition requirements need verification.
 
-## 2026-09-28 — Phase 2B.2.3B deterministic demo snapshot
+## 2026-09-28 вЂ” Phase 2B.2.3B deterministic demo snapshot
 
 OpenAI Codex assisted with the explicitly authorized demo-only implementation
 from baseline `c87fb9a90ac75494b1d00df09497950ebd1a0639`: one explicit demo-time
@@ -1134,10 +1134,10 @@ Existing valid saved workspaces are not silently re-dated: users explicitly
 reset to adopt the refreshed seed, while language/theme preferences remain.
 The remaining narrow-desktop, sticky-transparency, disclosure-context and Team
 layout critique items remain deferred. The mandatory NOIT source is still the
-historical **2025–2026** regulation and must be reverified for the actual later
+historical **2025вЂ“2026** regulation and must be reverified for the actual later
 competition year. Historical assistance and test entries remain intact.
 
-## 2026-09-28 — Phase 2B.2.3C narrow desktop and sticky surfaces
+## 2026-09-28 вЂ” Phase 2B.2.3C narrow desktop and sticky surfaces
 
 OpenAI Codex assisted with the explicitly authorized focused correction from
 baseline `5c6dfc8609c8afc90fb528f0d5813ab73c1691e8`. It reproduced BG status/arrow
@@ -1172,9 +1172,9 @@ and the limited use of opaque surfaces.
 Disclosure/context corrections, Team 2B.3 and backend/authentication remain
 outside this completed phase. Only two source/test files and these two evidence
 logs changed. Historical entries remain intact. The mandatory NOIT source is
-still the **2025–2026** regulation and requires later-year verification.
+still the **2025вЂ“2026** regulation and requires later-year verification.
 
-## 2026-09-29 — Phase 2B.2.3D Dashboard disclosure and return context
+## 2026-09-29 вЂ” Phase 2B.2.3D Dashboard disclosure and return context
 
 OpenAI Codex assisted with the explicitly authorized correction from baseline
 `729ab3e2a8dd92870fa19a235b84e7e959319ad6`. Work began on 28 September and finished
@@ -1209,16 +1209,16 @@ independent human review, screen-reader or physical-device certification is
 claimed. The human author should understand history-entry ownership, native
 disclosure semantics and focus/scroll fallback decisions. Team 2B.3, backend,
 Plan B and Templates redesign remain outside this phase. Historical logs remain
-intact; the NOIT **2025–2026** regulation needs later-year verification.
+intact; the NOIT **2025вЂ“2026** regulation needs later-year verification.
 
-## 2026-09-30 — Phase 2B.3A deliberate design contract
+## 2026-09-30 вЂ” Phase 2B.3A deliberate design contract
 
 OpenAI Codex assisted with the explicitly requested analysis/specification phase
 from `d230be00670d30e40fb55710c313a71926104bcf`. A successful origin fetch confirmed
 clean `main`, matching HEAD/origin/main and 0/0 ahead/behind. Git ancestry and
 current source/documentation confirmed 2B.2.2 and 2B.2.3B/C/D. The master prompt
 and all 30 regulation pages were read; the Software Applications rubric was
-also rendered and visually inspected. The 2025–2026 rules remain historical and
+also rendered and visually inspected. The 2025вЂ“2026 rules remain historical and
 require verification for the actual competition year.
 
 Codex inspected Team, its model/selectors, localization, semantic CSS tokens,
@@ -1257,7 +1257,7 @@ finalization, commit and push. This supersedes the pending-approval status
 recorded above without changing the historical analysis or the approved design
 decisions. Team 2B.3 remains unimplemented; no implementation testing is claimed.
 
-## Phase 2B.3 — approved Team implementation — 2026-09-30
+## Phase 2B.3 вЂ” approved Team implementation вЂ” 2026-09-30
 
 After explicit human approval of the Team design contract and the separate
 instruction to implement Phase 2B.3, Codex implemented the Team Responsibility
@@ -1301,10 +1301,10 @@ user feedback, physical-device test, Safari/Firefox test, human screen-reader
 session or formal accessibility certification is claimed. Those checks remain
 limitations of the controlled Edge/AX-tree evidence. The author should review
 and understand the final implementation and recorded evidence. Historical
-2025–2026 NOIT requirements still require verification for a later competition
+2025вЂ“2026 NOIT requirements still require verification for a later competition
 year. Backend, Plan B/Templates redesign and the future signature remain deferred.
 
-## Phase 2B.4B — cross-page design-language alignment — 2026-10-01
+## Phase 2B.4B вЂ” cross-page design-language alignment вЂ” 2026-10-01
 
 The human author explicitly requested implementation of the narrow Phase
 2B.4A audit recommendations from `7c585a1e3fec84ae1ffeba426f332f417d803b5e`,
@@ -1346,9 +1346,9 @@ other-browser testing remain unclaimed. Team intentionally retains larger
 person/task typography; Dashboard and Tasks preserve their denser operational
 structure. No backend, authentication, real collaboration, Plan B/Templates
 redesign or Change Consequence Path was started. Competition-year-specific
-2025–2026 NOIT requirements need verification for later years.
+2025вЂ“2026 NOIT requirements need verification for later years.
 
-## Phase 2B.4C — approved de-SaaS design contract — 2026-10-02
+## Phase 2B.4C вЂ” approved de-SaaS design contract вЂ” 2026-10-02
 
 Human visual review identified remaining generic AI/SaaS composition in
 Dashboard and Tasks. Four human-provided screenshots served as the visual
@@ -1362,7 +1362,7 @@ Tasks functional architecture remains protected. No implementation, source,
 CSS, test, dependency or backend changes occurred in this step. The known
 unrelated untracked shortcut was left untouched and is excluded from staging.
 
-## Phase 2B.4C — Dashboard + Tasks implementation — 2026-10-02
+## Phase 2B.4C вЂ” Dashboard + Tasks implementation вЂ” 2026-10-02
 
 Following explicit human authorization, Codex implemented the approved
 Phase 2B.4C contract in three verified groups. The human visual review and
@@ -1394,10 +1394,10 @@ mobile milestone spacing. Harness-only hidden-text/Intl whitespace issues
 and an interrupted preview run were corrected and rerun. Exact scope,
 commands, matrix, findings and limitations are recorded in
 `docs/TEST_EVIDENCE.md`. Automated evidence does not imply human acceptance
-of the final UI or real-user research. Historical 2025–2026 competition
+of the final UI or real-user research. Historical 2025вЂ“2026 competition
 requirements need verification for later competition years.
 
-## Backend foundation architecture contract — 2026-10-03
+## Backend foundation architecture contract вЂ” 2026-10-03
 
 Under explicit human direction, Codex converted the prior read-only backend
 architecture audit, as supplied in the human request, into
@@ -1413,7 +1413,7 @@ or authentication implementation changed. Dashboard, Tasks and Team remain
 functionally and visually locked; Plan B and Templates were not redesigned.
 The known unrelated untracked shortcut remains outside staging and scope.
 
-The master prompt and supplied 2025–2026 regulations were read; year-specific
+The master prompt and supplied 2025вЂ“2026 regulations were read; year-specific
 rules are flagged for verification for a later competition year. Assistance
 was documentation authoring and repository verification only. The contract
 is awaiting human approval, and explicit human approval is still required
@@ -1429,7 +1429,7 @@ change. Baseline verification confirmed `main`, HEAD and freshly fetched
 and no tracked pre-existing changes. The implementing agent reviewed the
 contract against the supplied requirements; no independent agent review is claimed.
 
-## Backend foundation contract — explicit human approval — 2026-10-03
+## Backend foundation contract вЂ” explicit human approval вЂ” 2026-10-03
 
 The human reviewer explicitly approved Backend Foundation Architecture
 Contract v1.0 for Backend P1 implementation. Backend P1 is now authorized to
@@ -1520,7 +1520,7 @@ execution, without claiming real pending-file transaction, checksum, or
 concurrency tests. No source, configuration, package, migration, or frontend
 changes were made; no dependencies were installed, and P1B was not started.
 
-## Backend P1B — auth, schema and authorization foundation — 2026-10-03
+## Backend P1B вЂ” auth, schema and authorization foundation вЂ” 2026-10-03
 
 The human explicitly requested P1B implementation, non-destructive verification
 against the approved development PostgreSQL database, final commit and push.
@@ -1569,7 +1569,7 @@ Frontend/locked UI/demo state are untouched. Task mutation endpoints, authoring,
 Event bootstrap, frontend authentication and the full two-user responsibility
 loop remain P1C. No feature outside P1B was implemented. Current development DB
 owner access is documented; production least-privilege separation/restore/browser
-verification remain later work. Historical 2025–2026 competition rules require
+verification remain later work. Historical 2025вЂ“2026 competition rules require
 verification for the participation year.
 
 The project author still needs to inspect, understand and defend the auth,
@@ -1577,12 +1577,12 @@ generated SQL, scoped authorization, tests and licenses. Agent review and passin
 checks are not human acceptance, user research, legal compliance or formal
 security certification.
 
-## Backend P1C — responsibility workflow — 2026-10-03
+## Backend P1C вЂ” responsibility workflow вЂ” 2026-10-03
 
 The human explicitly authorized the approved backend-only two-user loop,
 development bootstrap, real PostgreSQL/two-session verification, commit and push
 from clean synchronized `221031b`. Codex read the mandatory master prompt,
-historical 2025–2026 regulation, approved architecture and complete P1B code;
+historical 2025вЂ“2026 regulation, approved architecture and complete P1B code;
 P1B offline/schema/auth preflight passed. No subagents were used.
 
 Assistance implemented narrow task routes, strict command/DTO definitions,
@@ -1618,7 +1618,7 @@ The project author still must review, understand and defend the code; this log
 does not fabricate human review, user research or formal security certification.
 Year-specific NOIT requirements remain subject to actual-year verification.
 
-## P1D.1 — Authentication UI and protected shell — 2026-10-03
+## P1D.1 вЂ” Authentication UI and protected shell вЂ” 2026-10-03
 
 Codex implemented the user's explicitly approved auth-only slice from baseline
 `a189a33119766c285cb21e284e191eb8d22bb91f`. Mandatory master/regulations and
@@ -1660,7 +1660,7 @@ must review, understand and defend the implementation; no human review, user
 validation, production deployment or accessibility certification is fabricated.
 Actual-year NOIT rules still require a separate official verification.
 
-## P1D.2A — Remote Tasks read integration — 2026-10-03
+## P1D.2A вЂ” Remote Tasks read integration вЂ” 2026-10-03
 
 Codex implemented the user's explicit Tasks-read-only request from baseline
 `dca54ab5050ba956c4920ff78216b6e44c797145`. Mandatory sources, the approved
@@ -1697,7 +1697,7 @@ new service/API boundaries. Temporary data split, deterministic Event selection,
 fictional Dashboard/Team deep-link limits, read-only task actions and remaining
 deployment/offline/actual-year regulation work are documented. P1D.2B was not begun.
 
-## P1D.2B — Real task responsibility actions — 2026-10-03
+## P1D.2B вЂ” Real task responsibility actions вЂ” 2026-10-03
 
 Codex implemented the user's explicit stage from baseline
 `407c3627c1d7e620e70d92d9ab49931b574d4044` after mandatory source/design/contract
@@ -1839,23 +1839,23 @@ survey or user-feedback result is claimed. The author must review and understand
 the generated changes. No subagent was used. The supplied NOIT rules apply to
 2025-2026 and require verification for the actual competition year.
 
-## 2026-10-08 — Task reminders and in-app notifications
+## 2026-10-08 вЂ” Task reminders and in-app notifications
 
 Codex inspected mandatory master/regulations, locked baseline and canonical Task/authorization contracts, implemented additive schema, backend worker/read APIs, typed BG/EN header/form UI and deterministic tests/browser verification. No new dependencies or external setup. Tests and concrete results are recorded in TEST_EVIDENCE.md; human authors must review and understand the generated SQL/TypeScript, DST behavior and concurrency before competition use. Human review is pending, not claimed complete.
 
-## 2026-10-17 — T4.1 curated library and roadmap
+## 2026-10-17 вЂ” T4.1 curated library and roadmap
 
 Codex authored BG/EN content, server/client validation, receipt migration 0013, the library UI, tests and roadmap under the owner-provided T4.1 request. No external checklist was copied and no dependency was added. Automated evidence and editorial checks are in BUDOGRAPH_EVENT_TEMPLATES_T4_1.md; owner review, code understanding and Human Acceptance are PENDING. No claim of invented research, human review or owner-performed Apply is made.
 
-## 2026-10-17 — T4.1 activation after owner clarification
+## 2026-10-17 вЂ” T4.1 activation after owner clarification
 
 Codex verified the owner-confirmed additional T3 operation, created and validated a restricted DPAPI backup, applied only additive migration 0013, performed one controlled graceful backend restart and checked actual TLS/readiness, 18-table preservation and authenticated read-only UI flows. A single frontend BG/EN duration label was corrected and reverified. No live Apply, account/Task/Event authoring, commit or push was performed. T4.1 Human Acceptance remains pending; see BUDOGRAPH_EVENT_TEMPLATES_T4_1_ACTIVATION.md.
 
-## 2026-10-17 — T4.1 final Human Acceptance and source-control checkpoint
+## 2026-10-17 вЂ” T4.1 final Human Acceptance and source-control checkpoint
 
 The owner authoritatively confirmed **T4.1 HUMAN PASS 8/8**, including a personal Apply of exactly two Tasks with three application History entries in a new empty Event. This is separate from Codex automated/isolated testing. No new test IDs, operation timestamp or screenshot was supplied in the attestation. Codex recorded acceptance, audited the complete T4.1 source/docs/test/migration scope and excluded the unrelated shortcut and ignored diagnostics/evidence. The current request authorizes a descriptive commit and safe normal push after checks. No new feature development, live Apply, database migration or runtime restart is performed in this checkpoint.
 
-## 2026-10-30 — D2.3 staging database activation preparation
+## 2026-10-30 вЂ” D2.3 staging database activation preparation
 
 Codex prepared a target-pinned staging owner CLI, separate bootstrap/0015 identity
 overlay, disposable catalog reference and least-privilege verification. It reuses
@@ -1868,7 +1868,7 @@ read remotely; no remote SQL, accounts, email, push, hosting or paid operations.
 No subagents/dependencies/assets added. Human review/code understanding is PENDING.
 See BUDOGRAPH_STAGING_DATABASE_D2_3.md for the read-only inspect approval boundary.
 
-## 2026-10-30 — D2.4 one-shot staging read-only inspect preflight
+## 2026-10-30 вЂ” D2.4 one-shot staging read-only inspect preflight
 
 The owner authorized exactly one `pnpm staging:db inspect` against
 `jlladwdqdillryyfvndo`, with the proposed UUID used only as a future configuration
@@ -1896,7 +1896,7 @@ requires separate owner approval of the real inspected fingerprint and exact
 package. No source/SQL/dependency changes or subagents were used. Supplied NOIT
 2025-2026 year-specific rules require verification for the actual later year.
 
-## 2026-10-30 — D2.4 resume with owner-supplied Session Pooler and CA
+## 2026-10-30 вЂ” D2.4 resume with owner-supplied Session Pooler and CA
 
 Codex verified the attached public CA file outside the repository: exact file
 SHA-256, X.509 fingerprint/CN, CA flag, self-signature and current validity pass.
@@ -1923,7 +1923,7 @@ the previous BLOCKED evidence is preserved. No live catalog/identity/history,
 endpoint TLS, ROLLBACK or close result is claimed. No staging/Production SQL,
 mutations, activation, migrations, push, merge, deployment or retry occurred.
 
-## 2026-10-30 — D2.4 local credential-helper path verification and repair
+## 2026-10-30 вЂ” D2.4 local credential-helper path verification and repair
 
 The owner reported that Windows PowerShell could not find the previously
 prepared helper. Native Windows PowerShell 5.1 on DESKTOP-MPV1Q5K, user Lenovo,
@@ -1947,7 +1947,7 @@ The user explicitly prohibited inspect for this turn. Sanitized verification is
 in `evidence/D2_4_CREDENTIAL_HELPER_REPAIR_RESULT.json`. No new storage method or
 repository runtime change was introduced.
 
-## 2026-10-30 — D2.4 direct credential-to-inspect launcher integration
+## 2026-10-30 вЂ” D2.4 direct credential-to-inspect launcher integration
 
 The owner identified the missing DPAPI reader and explicitly requested a complete
 Windows PowerShell 5.1 launcher. Codex reviewed the real CLI inputs and prepared
@@ -1980,7 +1980,7 @@ details are in evidence/D2_4_CREDENTIAL_LAUNCHER_RESULT.json. Hosted results and
 actual owner-host execution remain unverified until the owner runs the delivered
 launcher. No new storage mechanism, dependency or subagent was introduced.
 
-## 2026-10-30 — D2.4.1 safe diagnostic fix (local only)
+## 2026-10-30 вЂ” D2.4.1 safe diagnostic fix (local only)
 
 Owner authorized a local diagnostic correction after the first real D2.4 attempt
 returned FAILED_OR_UNKNOWN. Added closed-vocabulary phase/error classification,
@@ -2008,7 +2008,7 @@ This change performed zero real inspect executions, remote SQL, staging writes,
 migrations, overlays, real password prompts, Production changes, retries, push or
 deployment. No dependency, storage mechanism or subagent was added.
 
-## 2026-10-30 — D2.4.3 server identity compatibility (local only)
+## 2026-10-30 вЂ” D2.4.3 server identity compatibility (local only)
 
 Owner supplied a second-attempt SERVER_IDENTITY_MISMATCH with confirmed rollback
 and close. Reviewed the retained files, current pinned code, official PostgreSQL,
@@ -2037,7 +2037,7 @@ A third inspect requires separate owner authorization and was not performed.
 Remote SQL, migrations/bootstrap/overlay, Production changes, real credentials,
 Git push, deployment and retries in this stage are zero. No dependency was added.
 
-## 2026-10-30 — D2.5 authorized staging activation launcher
+## 2026-10-30 вЂ” D2.5 authorized staging activation launcher
 
 Owner explicitly authorized one staging-only activation for project
 jlladwdqdillryyfvndo, fixed environment UUID and exact successful D2.4.3 snapshot.
@@ -2068,7 +2068,7 @@ Owner input is requested only to identify the missing secure-input outcome,
 not to renew the already granted one-apply approval. No passwords are requested
 in chat. Human review/understanding of the new scripts/tests remains pending.
 
-## 2026-10-30 — D2.5 local preflight display; SQL held for owner confirmation
+## 2026-10-30 вЂ” D2.5 local preflight display; SQL held for owner confirmation
 
 Owner clarified that the original password window was closed manually before
 reading its text, with no password entry and no second start. Owner now requires
@@ -2099,7 +2099,7 @@ Original apply launcher, D2.5 historical result, owner-window record and D2.4
 evidence remain unchanged. New facts and hashes are in
 evidence/D2_5_PREFLIGHT_DISPLAY_RESULT.json. No dependency/asset was added.
 
-## 2026-10-31 — D2.5 minimal offline connection classification
+## 2026-10-31 вЂ” D2.5 minimal offline connection classification
 
 Owner authorized local comparison/fix only, without networking, SQL, inspect or
 apply. Compared D2.4.3 and D2.5 connection inputs, URI/password processing,
@@ -2130,7 +2130,7 @@ Historical launcher pins remain unchanged and intentionally reject changed sourc
 a future probe needs its own short entrypoint/current pins and new report path.
 Details: BUDOGRAPH_D2_5_CONNECTION_DIAGNOSTICS.md and its evidence JSON.
 
-## 2026-10-31 — D2.5 one-shot connection-only probe preparation
+## 2026-10-31 вЂ” D2.5 one-shot connection-only probe preparation
 
 Owner approved exactly one staging connection-only probe, manually initiated on
 Windows, with no SQL or retry. Added a small pinned PowerShell launcher and a
@@ -2155,7 +2155,7 @@ Historical D2.4/D2.5 evidence and escrow, common runtime sources and 16 migratio
 were preserved. No new dependencies, push, deployment or Production access.
 Manual command, launcher hash and limits are in BUDOGRAPH_D2_5_CONNECTION_PROBE.md.
 
-## 2026-10-31 — D2.5 fresh read-only preactivation inspect preparation
+## 2026-10-31 вЂ” D2.5 fresh read-only preactivation inspect preparation
 
 Observed the owner's real connection probe PASS report (CONNECTED in 1023 ms,
 verified client TLS, close confirmed, zero SQL). Owner then authorized exactly
@@ -2181,7 +2181,7 @@ access, push or deployment was performed. Procedure and exact manual command:
 BUDOGRAPH_D2_5_PREACTIVATION_INSPECT.md; local readiness evidence:
 evidence/D2_5_PREACTIVATION_INSPECT_READY.json.
 
-## 2026-10-31 — D2.5 separately authorized activation attempt 2 preparation
+## 2026-10-31 вЂ” D2.5 separately authorized activation attempt 2 preparation
 
 Owner's real fresh inspect report and final receipt are PASS with confirmed
 ROLLBACK/close. Independently recomputed the approved f626b9d5...4c53 fingerprint
@@ -2208,7 +2208,7 @@ No remote SQL, apply, Production access, push or deployment was performed.
 Procedure: BUDOGRAPH_D2_5_ACTIVATION_ATTEMPT_2.md. Readiness evidence:
 evidence/D2_5_ACTIVATION_ATTEMPT_2_READY.json. Hosted runtime login is not claimed.
 
-## 2026-10-31 — D2.5 confirmed runtime role permission fix, offline only
+## 2026-10-31 вЂ” D2.5 confirmed runtime role permission fix, offline only
 
 Owner supplied the exact hosted SQLSTATE 42501 and rejected SET LOCAL ROLE
 budograph_runtime statement, plus an empty BudoGraph catalog. The failure is
@@ -2237,7 +2237,7 @@ Another activation requires separate owner approval, new artifacts/current pins,
 and a live exact fingerprint check. Details: BUDOGRAPH_D2_5_RUNTIME_ROLE_FIX.md;
 evidence/D2_5_RUNTIME_ROLE_FIX_RESULT.json.
 
-## 2026-10-31 — D2.5 Attempt 3 manual activation preparation
+## 2026-10-31 вЂ” D2.5 Attempt 3 manual activation preparation
 
 Owner approved exactly one new staging-only attempt using the confirmed PG17
 runtime SET membership fix and corrected failure-phase reporting. Created a new
@@ -2259,7 +2259,7 @@ SQL, apply, Production access, push or deployment was performed.
 Exact manual command and SHA-256: BUDOGRAPH_D2_5_ACTIVATION_ATTEMPT_3.md;
 evidence/D2_5_ACTIVATION_ATTEMPT_3_READY.json.
 
-## 2026-10-31 — D2.5 catalog primary-error preservation, offline only
+## 2026-10-31 вЂ” D2.5 catalog primary-error preservation, offline only
 
 Applied the requested minimal source fix: fixed catalog operation IDs, validated
 SQLSTATE and first-failure phase are captured before cleanup. Search-path restore
@@ -2281,7 +2281,7 @@ logs may identify it without another activation; no remote logs were accessed.
 Details: BUDOGRAPH_D2_5_PRIMARY_ERROR_FIX.md;
 evidence/D2_5_PRIMARY_ERROR_FIX_RESULT.json.
 
-## 2026-10-31 — D2.5 targeted initial catalog review, no execution
+## 2026-10-31 вЂ” D2.5 targeted initial catalog review, no execution
 
 Reviewed only initialSnapshot/applicationCatalog and the inspectStaging call path.
 Documented all 25 snapshot SQL operations plus the caller's server witness,
@@ -2298,7 +2298,7 @@ No database connection, remote SQL, probe, apply, Attempt 4, Production access,
 Git push or deployment. Owner approval for real probe execution remains required.
 Details: BUDOGRAPH_D2_5_TARGETED_CATALOG_DIAGNOSIS.md.
 
-## 2026-10-31 — one manual D2.5 catalog diagnostic probe prepared
+## 2026-10-31 вЂ” one manual D2.5 catalog diagnostic probe prepared
 
 Owner explicitly approved one staging-only read-only catalog diagnostic and asked
 for manual execution. Created an independent launcher from the prior inspect
@@ -2318,7 +2318,7 @@ No apply, Attempt 4, Production access, push or deployment. Prior suites were no
 rerun. Manual command/hash: BUDOGRAPH_D2_5_CATALOG_DIAGNOSTIC_PROBE.md;
 evidence/D2_5_CATALOG_DIAGNOSTIC_PROBE_READY.json.
 
-## 2026-10-31 — D2.5 Attempt 4 manual activation preparation
+## 2026-10-31 вЂ” D2.5 Attempt 4 manual activation preparation
 
 Owner approved exactly one new staging-only activation, to be started manually.
 Validated the successful catalog diagnostic receipt/report/claim and recomputed
@@ -2344,7 +2344,7 @@ or deployment was performed. Historical launcher pins were not changed.
 Command/hash: BUDOGRAPH_D2_5_ACTIVATION_ATTEMPT_4.md;
 evidence/D2_5_ACTIVATION_ATTEMPT_4_READY.json.
 
-## 2026-10-31 — D3 separate Render Free staging preparation
+## 2026-10-31 вЂ” D3 separate Render Free staging preparation
 
 D2.5 is complete. Reviewed only deployment entrypoints/build/start/environment
 contracts and runtime authentication requirements. Prepared render.staging-d3.yaml
@@ -2379,7 +2379,7 @@ guard was weakened to bypass initial account creation.
 Details and narrow publish allowlist: BUDOGRAPH_D3_RENDER_FREE.md;
 evidence/D3_RENDER_FREE_PREPARATION.json.
 
-## 2026-10-31 — approved D3 runtime LOGIN probe, local verification only
+## 2026-10-31 вЂ” approved D3 runtime LOGIN probe, local verification only
 
 Owner approved exactly one runtime-role staging LOGIN probe, manually triggered.
 Reused the existing launcher without source changes. Verified 11 source pins,
@@ -2394,7 +2394,7 @@ Production, user creation, push, Render/Vercel deployment or budograph.com chang
 was performed. The manual command uses the existing -RunApproved flag under this
 owner approval. Safe readiness record: evidence/D3_RUNTIME_LOGIN_READY.json.
 
-## 2026-10-31 — D3 minimal Render staging release preparation
+## 2026-10-31 вЂ” D3 minimal Render staging release preparation
 
 Read the owner's real RUNTIME_LOGIN_PASS report without repeating DB login or
 SQL. Prepared an eight-file release allowlist, exact staging commit/push commands
@@ -2425,7 +2425,7 @@ deployment, new dependencies installation, private secret transfer and test-acco
 provisioning remain pending owner action/approval. No remote database operation,
 email, Render/Vercel deployment, Production modification or credential output.
 
-## 2026-10-31 — D4 private first staging account preparation
+## 2026-10-31 вЂ” D4 private first staging account preparation
 
 Added a local-only one-shot Windows launcher, stdin-only Node CLI and private
 Better Auth registration module. Native password hashing and user/account creation
@@ -2448,7 +2448,7 @@ escrow, connect to a database, send email or create a real account/claim. No pus
 deployment, Production modification or change to previous evidence was performed.
 Real creation remains subject to separate owner approval.
 
-## 2026-10-31 — D5-B0 local authentication security baseline
+## 2026-10-31 вЂ” D5-B0 local authentication security baseline
 
 Following the D5-A audit and explicit owner authorization, separated auth HTTP
 responses from durable provider dispatch; removed native verification resend
@@ -2474,7 +2474,7 @@ Prior unsaved changes were preserved. Local technical verification does not
 replace owner code review or approved staging E2E. Supplied NOIT 2025-2026 rules
 require actual-year verification.
 
-## 2026-11-01 — D5-B0-F1 security findings remediation (local only)
+## 2026-11-01 вЂ” D5-B0-F1 security findings remediation (local only)
 
 Implemented only the three confirmed D5-B0-R findings: canonical reset token
 resolution with mandatory account gate; generic mail responses after rolled-back
@@ -2495,7 +2495,7 @@ operation, commit, push or deployment occurred. Prior modified/untracked files
 and historical evidence are preserved. Ready for a new independent local review;
 D5-B1 remains separately authorized work.
 
-## 2026-11-01 — D5-B1 public registration, local implementation
+## 2026-11-01 вЂ” D5-B1 public registration, local implementation
 
 Codex implemented the explicitly authorized gated signup flow using pinned Better Auth 1.7.7, the existing owned transaction adapter, durable outbox and B0 controls. Added a narrow field-whitelisted HTTP command, local DB witness, OFF-by-default gate with production veto, BG/EN signup form and verification continuation. Empty-account Dashboard now has a direct Create Event link. Existing account credentials, Event authority and private invitation contracts are preserved. No new dependency or asset was added.
 
@@ -2503,7 +2503,7 @@ Validation: 230 server unit tests, 329 existing frontend tests, 2 new client tes
 
 No actual environment file/secret was read or changed, no cloud access or staging/production writes occurred, no real account/email/invitation was created, no new application migration/role/grant was added, and no commit/push/deployment/public activation occurred. Fresh test fixtures reproduced only accepted migrations/permissions with synthetic credentials. Historical evidence and unrelated initial modifications were preserved.
 
-## 2026-11-01 — D5-B1-F1 registration final remediation (local only)
+## 2026-11-01 вЂ” D5-B1-F1 registration final remediation (local only)
 
 Codex resolved only the two D5-B1-R findings. Explicit staging/production
 labels now require production runtime security and unknown labels are rejected;
@@ -2532,7 +2532,7 @@ staging-only strategy is documented, not implemented. Focused independent
 review is next. See BUDOGRAPH_D5_B1_F1_REMEDIATION.md and the unique task evidence
 directory recorded there. No human acceptance is claimed.
 
-## 2026-11-09 — Mobile account menu, local bug fix
+## 2026-11-09 вЂ” Mobile account menu, local bug fix
 
 Codex investigated only mobile Profile/Logout on release
 `7617b2942d166d78d316c0bf32e789914e2993a9`, in the authorized isolated
@@ -2570,18 +2570,40 @@ Optional `BUDOGRAPH_DEPENDENCY_ROOT` selects an existing project dependency root
 `BUDOGRAPH_PLAYWRIGHT_MODULE` selects an installed Playwright module file;
 `BUDOGRAPH_BROWSER_EXECUTABLE` selects an installed Chromium executable. No
 installation, real auth client, account, credential, token, cookie or database
-is needed. The required master prompt and 2025–2026 regulations were read;
+is needed. The required master prompt and 2025вЂ“2026 regulations were read;
 year-specific competition rules require verification for later participation.
 
 Owner and technical review are pending. No commit, push, merge, deployment,
 dependency installation, database operation or hosted change was performed.
 
-## Landing Stage 1.1 — 2026-11-26
+## Landing Stage 1.1 вЂ” 2026-11-26
 
-Codex confirmed the actual live Render STAGING deploy through read-only tools in the owner-confirmed workspace, then created an isolated successor from `1199382616a34ee978b713e4393590e91eb62b22`. The owner explicitly authorized the narrow six-module interactive showcase. Codex added accessible selection, a 180ms reduced-motion-aware image transition, failure/retry behavior and mobile image reveal; captured 24 actual approved-application renders with Stage 1 synthetic records; optimized WebP variants; and prepared browser verification, evidence and a draft publication/rollback package. The supplied master prompt and 2025–2026 regulations were reviewed; current-year rules still require separate verification. No new dependencies, real accounts, database calls, backend/application edits, Phase 14 integration, video integration, commit, push or deployment. Technical evidence is in `BUDOGRAPH_LANDING_STAGE_1_1.md`; owner visual acceptance and human review of this AI-assisted code are pending.
+Codex confirmed the actual live Render STAGING deploy through read-only tools in the owner-confirmed workspace, then created an isolated successor from `1199382616a34ee978b713e4393590e91eb62b22`. The owner explicitly authorized the narrow six-module interactive showcase. Codex added accessible selection, a 180ms reduced-motion-aware image transition, failure/retry behavior and mobile image reveal; captured 24 actual approved-application renders with Stage 1 synthetic records; optimized WebP variants; and prepared browser verification, evidence and a draft publication/rollback package. The supplied master prompt and 2025вЂ“2026 regulations were reviewed; current-year rules still require separate verification. No new dependencies, real accounts, database calls, backend/application edits, Phase 14 integration, video integration, commit, push or deployment. Technical evidence is in `BUDOGRAPH_LANDING_STAGE_1_1.md`; owner visual acceptance and human review of this AI-assisted code are pending.
 
-## Landing Stage 1.1 owner acceptance and final RC1 — 2026-11-26
+## Landing Stage 1.1 owner acceptance and final RC1 вЂ” 2026-11-26
 
-The owner explicitly reported **Human Visual Acceptance: PASS — 10/10**, with all ten checks completed successfully, and authorized recording acceptance, freezing the implementation and preparing the final local release candidate. This supersedes the visual-acceptance-pending status in the earlier Stage 1.1 entry; no individual checklist detail or separate source-code audit is inferred. The 79 accepted implementation/asset/review files match the delivered review manifest byte for byte and are frozen with aggregate SHA-256 `40df4d8a3af4b653354b456e3f87d758005778823fce54f96ab61e3173e28308`. Codex updated release documentation and packaging tooling only, completed the full binary patch including new files, and verified forward application and rollback in an isolated local baseline export. Existing passing technical evidence is bound to the frozen files. Render read-only verification still reports Stage 1 commit `1199382616a34ee978b713e4393590e91eb62b22` live. Publication authorization remains separate. No visual/functional adjustment, screenshot recapture, backend change, Phase 14 integration, promotional video integration, commit, push, merge or deployment is authorized or performed.
+The owner explicitly reported **Human Visual Acceptance: PASS вЂ” 10/10**, with all ten checks completed successfully, and authorized recording acceptance, freezing the implementation and preparing the final local release candidate. This supersedes the visual-acceptance-pending status in the earlier Stage 1.1 entry; no individual checklist detail or separate source-code audit is inferred. The 79 accepted implementation/asset/review files match the delivered review manifest byte for byte and are frozen with aggregate SHA-256 `40df4d8a3af4b653354b456e3f87d758005778823fce54f96ab61e3173e28308`. Codex updated release documentation and packaging tooling only, completed the full binary patch including new files, and verified forward application and rollback in an isolated local baseline export. Existing passing technical evidence is bound to the frozen files. Render read-only verification still reports Stage 1 commit `1199382616a34ee978b713e4393590e91eb62b22` live. Publication authorization remains separate. No visual/functional adjustment, screenshot recapture, backend change, Phase 14 integration, promotional video integration, commit, push, merge or deployment is authorized or performed.
 
 The owner added two targeted RC1 checks and a separate Google Drive-ready promotional archive. A read-only 1440px EN Light/Dark replay investigated the original six strict `visible:false` records: they reflect vertical viewport clipping, with 16px below the fold in ordinary interaction, while every selected image remains correct and ordinary scrolling/full-size links reveal all six cases. The accepted design was not changed. RC1 tests the complete 84-path binary patch and inverse with explicit isolated `core.autocrlf=false` / `core.eol=lf`, recording raw and canonical text hashes separately. A separate ZIP preserves and verifies all 24 original PNGs; it was not uploaded or shared.
+
+## Unified RC2 corrections вЂ” 2026-11-28
+
+Owner-authorized isolated successor from accepted RC1 archive `666d5533873894758fd85b24d1978975e5f777ae50bec58f4420e61c34c4eaf5`. Codex reproduced the local-host Kanban HTTP 500 and supplied the missing in-memory task port using existing parsers, HTTP/session boundaries, role/version checks and history. Production TaskBoard/task service were not rewritten. Codex reused BudoSelect, added grouped/compact desktop navigation and a mobile More sheet, linked authenticated wordmarks to current-event Dashboard, and fixed latest-request authorization return ordering. Tests and actual browser inspection corrected focus/scroll/short-height integration issues. A hidden production Vite manifest omitted by the RC1 review packager was restored only in the RC2 regression copy and package selection; original archives and workspaces remain unchanged. No dependency upgrades, STAGING/Production HTTP/database/readiness probes, configuration change, commit, push, merge or deployment. Human code/design acceptance for RC2 remains PENDING; educational walkthroughs remain DEFERRED. Exact executed results and limitations are in RC2 reports.
+
+
+## 2026-11-28 — Unified RC3 local sidebar restoration
+
+Owner RC2 human QA: 6 PASS, 2 PARTIAL, 1 FAIL after clarification; sidebar rejected, other listed areas accepted. Codex created an isolated successor, restored original desktop tokens/layout and bounded grouped/rail navigation, preserved mobile/engines/auth, and captured actual local browser/regression/diagnostic evidence. Anonymous focus checks explain repeated /api/me 401s; listener-message origin remains unverified. Owner acceptance PENDING; educational walkthroughs DEFERRED. No commit, publication, live database or readiness request. See RC3_FINAL_REPORT.md and current execution evidence.
+
+
+## 2026-11-28 — RC3.1 focused sidebar correction
+
+Owner RC3 human QA: 6 PASS / 1 FAIL; restored design approved. Isolated successor moves the compact toggle into the header, replaces the inline desktop organization list with a side flyout, and measures fit without hiding scrolling. Actual frontend, focused navigation, native 200% zoom, mobile image comparisons and unified workflow checks recorded. Domain/crypto/server source preserved by hashes. Human acceptance PENDING; education DEFERRED. No Git publication, database access or deployment.
+
+## PS01 local implementation — 2026-11-28
+
+Codex implemented the explicitly authorized PS01 successor, ported the accepted Node domain kernels with UUID/provenance/timezone admission, added three additive local migrations, persistent API/React workflows, and executed local PostgreSQL/browser/regression QA. Exact source/evidence delta is in PS01_FILE_INVENTORY.json. AI-generated changes still require author review and understanding. Human acceptance PENDING; educational walkthroughs DEFERRED; no fabricated user research. No live database/provider changes, commits, merges or publication.
+
+## PS01.1 — 2026-11-28
+
+Codex реализира разрешения локален UX обхват по `_ps011/OWNER_REQUEST.txt`, провери помощните текстове срещу приетия код и изпълни описаните реални тестове. Собственикът приема PS01 с 12/12 PASS според предоставеното изявление; човешкото приемане на PS01.1 остава PENDING. Не са измисляни потребителски отзиви. Образователни walkthrough материали: DEFERRED.

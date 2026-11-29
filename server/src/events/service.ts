@@ -1,3 +1,4 @@
+import {initializeSeminar} from '../seminar/service.ts';
 import type { AuthenticatedUser } from "../auth/session.ts";
 import { UnauthorizedError } from "../auth/session.ts";
 import type {
@@ -141,6 +142,7 @@ async function insertEvent(
      VALUES ($1, $2, $3, 'ORGANIZER', '', TRUE)`,
     [memberId, eventId, userId],
   );
+  if(fields.eventType==="seminar")await initializeSeminar(transaction,eventId);
   await recordEventActivity(
     transaction,
     userId,

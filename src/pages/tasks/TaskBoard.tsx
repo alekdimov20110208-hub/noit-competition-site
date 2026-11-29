@@ -23,6 +23,7 @@ import { isTaskOverdue } from "../../domain/workspace.ts";
 import { useI18n } from "../../i18n/index.ts";
 import { tasksHref } from "../../routes.ts";
 import { getTaskStatusTone } from "../../utils/statusTone.ts";
+import { getInitials } from "../../utils/format.ts";
 import { groupTasksByStatus } from "./helpers.ts";
 import {
   boardCollision,
@@ -59,6 +60,7 @@ function BoardColumn({
     <section
       ref={setNodeRef}
       className="task-board__column"
+      data-status={status}
       aria-labelledby={`task-board-${status}`}
       data-drop-target={(isOver && activeStatus !== status) || undefined}
     >
@@ -97,6 +99,8 @@ function BoardCard({
       data-selected={selected || undefined}
       data-dragging={isDragging || undefined}
       data-movable={canMove || undefined}
+      data-status={task.status}
+      data-priority={task.priority}
     >
       {children}
       {canMove && (
@@ -267,6 +271,14 @@ export function TaskBoard({
                       canMove={movableTaskIds.has(task.id)}
                       moveDisabled={moveDisabled}
                     >
+                      <div className="task-board__classification">
+                        <span>{task.category}</span>
+                        <span
+                          className={`task-priority task-priority--${task.priority}`}
+                        >
+                          {t(TASK_PRIORITY_MESSAGE_KEYS[task.priority])}
+                        </span>
+                      </div>
                       <AppLink
                         className="task-board__link"
                         href={tasksHref(eventId, task.id, "board")}
@@ -280,12 +292,7 @@ export function TaskBoard({
                       >
                         {task.title}
                       </AppLink>
-                      <div className="task-board__meta">
-                        <span
-                          className={`task-priority task-priority--${task.priority}`}
-                        >
-                          {t(TASK_PRIORITY_MESSAGE_KEYS[task.priority])}
-                        </span>
+                      <div className="task-board__meta task-board__deadline">
                         <time dateTime={task.deadline}>
                           {formatTaskDeadline(task.deadline, task.deadlineTime)}
                         </time>
@@ -295,8 +302,16 @@ export function TaskBoard({
                           </span>
                         )}
                       </div>
-                      <div className="task-board__meta">
-                        <span>
+                      <div className="task-board__meta task-board__responsibility">
+                        <span className="task-board__owner">
+                          <span
+                            className="avatar avatar--tiny"
+                            aria-hidden="true"
+                          >
+                            {memberById.has(task.ownerId)
+                              ? getInitials(memberById.get(task.ownerId)!.name)
+                              : "—"}
+                          </span>
                           {memberById.get(task.ownerId)?.name ??
                             t("common.unassigned")}
                         </span>

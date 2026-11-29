@@ -1,8 +1,10 @@
+import { ContextHelp } from "../../components/ContextHelp.tsx";
 import { ArrowRight } from "lucide-react";
 import type { Event } from "../../domain/types.ts";
 import type { OverviewEvent } from "../../services/workspaceViews.ts";
 import type { ReadinessSummary, TaskCounts } from "../../domain/workspace.ts";
 import { useI18n, type MessageKey } from "../../i18n/index.ts";
+import { EventDateStamp } from "./EventDateStamp.tsx";
 
 const EVENT_STATUS_MESSAGE_KEYS = {
   planning: "status.event.planning",
@@ -30,6 +32,7 @@ export function EventOverview({
   return (
     <section className="event-overview" aria-labelledby="event-overview-title">
       <header className="event-overview__header">
+        <EventDateStamp date={event.startDate} />
         <div className="event-overview__identity">
           <h1 id="event-overview-title">{event.name}</h1>
           <div className="event-overview__supporting">
@@ -51,6 +54,18 @@ export function EventOverview({
               </span>
             </div>
           </div>
+          <div className="event-overview__facts">
+            <span>{formatDateRange(event.startDate, event.endDate)}</span>
+            <span>
+              {event.location ?? t("workspace.event.locationUnavailable")}
+            </span>
+            <span>
+              {plural(teamCount, {
+                one: "dashboard.teamCount.one",
+                other: "dashboard.teamCount.other",
+              })}
+            </span>
+          </div>
         </div>
         <button
           className="text-button event-overview__task-link"
@@ -61,19 +76,6 @@ export function EventOverview({
           <ArrowRight size={15} aria-hidden="true" />
         </button>
       </header>
-
-      <div className="event-overview__facts">
-        <span>{formatDateRange(event.startDate, event.endDate)}</span>
-        <span>
-          {event.location ?? t("workspace.event.locationUnavailable")}
-        </span>
-        <span>
-          {plural(teamCount, {
-            one: "dashboard.teamCount.one",
-            other: "dashboard.teamCount.other",
-          })}
-        </span>
-      </div>
 
       <div className="event-overview__operations">
         <div className="event-overview__progress">
@@ -88,7 +90,7 @@ export function EventOverview({
             </div>
           </dl>
           <span className="event-overview__progress-value">
-            {t("dashboard.readiness.title")} {formatPercent(readiness.percent)}
+            {t("dashboard.readiness.title")} {formatPercent(readiness.percent)} <ContextHelp topic="progress" />
           </span>
           <div
             className="event-overview__progress-track"
@@ -106,7 +108,7 @@ export function EventOverview({
         </div>
         <dl className="event-overview__metrics">
           <div className="event-overview__metric--active">
-            <dt>{t("dashboard.summary.active")}</dt>
+            <dt>{t("dashboard.summary.active")} <ContextHelp topic="metrics" /></dt>
             <dd>{formatNumber(counts.active)}</dd>
           </div>
           <div className="event-overview__metric--blocked">

@@ -1,9 +1,13 @@
+import { ContextHelp } from "../components/ContextHelp.tsx";
 import {
   Check,
   ChevronRight,
   Circle,
+  Columns3,
   Layers3,
+  List,
   ListFilter,
+  Plus,
   RotateCcw,
   Search,
   Tag,
@@ -46,6 +50,7 @@ import {
   type TaskFilters,
 } from "./tasks/helpers.ts";
 import { TaskBoard } from "./tasks/TaskBoard.tsx";
+import "./tasks/tasks-workspace.css";
 
 interface TasksPageProps {
   now: Date;
@@ -113,6 +118,7 @@ function TaskList({
           <div
             className={`task-row ${overdue ? "task-row--overdue" : ""}`}
             data-status={task.status}
+            data-priority={task.priority}
             data-selected={selected || undefined}
             role="row"
             key={task.id}
@@ -414,44 +420,60 @@ export function TasksPage({
       className="page page--tasks"
       aria-busy={readState?.status === "loading" || undefined}
     >
-      <PageHeader
-        title={t("tasks.title")}
-        description={
-          event
-            ? t("tasks.description", { event: event.name })
-            : t("tasks.remote.context")
-        }
-        actions={
-          canAuthor && (
-            <button
-              type="button"
-              className="button button--quiet"
-              disabled={Boolean(mutation?.pending || mutation?.needsRefresh)}
-              onClick={() => startAuthoring("create")}
-            >
-              {t("tasks.authoring.create")}
-            </button>
-          )
-        }
-      />
-      <dl className="tasks-overview" aria-label={t("tasks.summary.label")}>
-        <div>
-          <dt>{t("tasks.summary.total")}</dt>
-          <dd>{dataReady ? formatNumber(counts.total) : "—"}</dd>
-        </div>
-        <div>
-          <dt>{t("tasks.summary.active")}</dt>
-          <dd>{dataReady ? formatNumber(counts.active) : "—"}</dd>
-        </div>
-        <div>
-          <dt>{t("tasks.summary.blocked")}</dt>
-          <dd>{dataReady ? formatNumber(counts.blocked) : "—"}</dd>
-        </div>
-        <div className="tasks-overview__risk">
-          <dt>{t("tasks.summary.overdue")}</dt>
-          <dd>{dataReady ? formatNumber(counts.overdue) : "—"}</dd>
-        </div>
-      </dl>
+      <div className="tasks-brief">
+        {remoteWorkspace?.events[0] && (
+          <p className="tasks-access">
+            <span>{t("events.accessRole")}</span>
+            <strong>
+              {t(
+                remoteWorkspace.events[0].membership.accessRole === "ORGANIZER"
+                  ? "events.role.organizer"
+                  : "events.role.member",
+              )}
+            </strong>
+          </p>
+        )}
+        <PageHeader
+          title={t("tasks.title")}
+          help="statuses"
+          description={
+            event
+              ? t("tasks.description", { event: event.name })
+              : t("tasks.remote.context")
+          }
+          actions={
+            canAuthor && (
+              <button
+                type="button"
+                className="button button--primary"
+                disabled={Boolean(mutation?.pending || mutation?.needsRefresh)}
+                onClick={() => startAuthoring("create")}
+              >
+                <Plus size={18} aria-hidden="true" />
+                {t("tasks.authoring.create")}
+              </button>
+            )
+          }
+        />
+        <dl className="tasks-overview" aria-label={t("tasks.summary.label")}>
+          <div>
+            <dt>{t("tasks.summary.total")}</dt>
+            <dd>{dataReady ? formatNumber(counts.total) : "—"}</dd>
+          </div>
+          <div>
+            <dt>{t("tasks.summary.active")}</dt>
+            <dd>{dataReady ? formatNumber(counts.active) : "—"}</dd>
+          </div>
+          <div>
+            <dt>{t("tasks.summary.blocked")}</dt>
+            <dd>{dataReady ? formatNumber(counts.blocked) : "—"}</dd>
+          </div>
+          <div className="tasks-overview__risk">
+            <dt>{t("tasks.summary.overdue")}</dt>
+            <dd>{dataReady ? formatNumber(counts.overdue) : "—"}</dd>
+          </div>
+        </dl>
+      </div>
 
       {invalidTaskId && (
         <RemovedTaskNotice
@@ -479,36 +501,48 @@ export function TasksPage({
       )}
 
       <div className="task-workspace">
-        <div className="task-views" role="group" aria-label={t("tasks.views")}>
-          {(["list", "board"] as const).map((option) => (
-            <button
-              key={option}
-              type="button"
-              className={`button button--${view === option ? "primary" : "secondary"}`}
-              aria-pressed={view === option}
-              aria-controls="task-results"
-              onClick={() => {
-                if (view !== option) onViewChange(option);
-              }}
-            >
-              {t(`tasks.view.${option}`)}
-            </button>
-          ))}
-        </div>
         <section className="task-filters" aria-label={t("tasks.filters.label")}>
-          <div className="task-search">
-            <Search size={17} aria-hidden="true" />
-            <label className="sr-only" htmlFor="task-search">
-              {t("tasks.filters.search")}
-            </label>
-            <input
-              id="task-search"
-              type="search"
-              value={searchQuery}
-              placeholder={t("tasks.filters.searchPlaceholder")}
-              autoComplete="off"
-              onChange={(event) => setSearchQuery(event.target.value)}
-            />
+          <div className="task-toolbar">
+            <div
+              className="task-views"
+              role="group"
+              aria-label={t("tasks.views")}
+            >
+              {(["list", "board"] as const).map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  className={`button button--${view === option ? "primary" : "secondary"}`}
+                  aria-pressed={view === option}
+                  aria-controls="task-results"
+                  onClick={() => {
+                    if (view !== option) onViewChange(option);
+                  }}
+                >
+                  {option === "list" ? (
+                    <List size={17} aria-hidden="true" />
+                  ) : (
+                    <Columns3 size={17} aria-hidden="true" />
+                  )}
+                  {t(`tasks.view.${option}`)}
+                </button>
+              ))}
+            </div>
+            <ContextHelp topic="kanban" />
+            <div className="task-search">
+              <Search size={17} aria-hidden="true" />
+              <label className="sr-only" htmlFor="task-search">
+                {t("tasks.filters.search")}
+              </label>
+              <input
+                id="task-search"
+                type="search"
+                value={searchQuery}
+                placeholder={t("tasks.filters.searchPlaceholder")}
+                autoComplete="off"
+                onChange={(event) => setSearchQuery(event.target.value)}
+              />
+            </div>
           </div>
 
           <div className="task-filter-controls">

@@ -1,3 +1,6 @@
+import { ContextHelp } from "../components/ContextHelp.tsx";
+import {BudoSelect} from "../components/BudoSelect.tsx";
+import {seminarRequest} from "../features/seminar/persistent/api.ts";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { PageHeader } from "../components/PageHeader.tsx";
 import { revealFocusTarget } from "../navigationFocus.ts";
@@ -74,7 +77,9 @@ export function EventFormPage({
   onCancel,
   onManage,
 }: EventFormPageProps) {
-  const { t } = useI18n();
+  const { t,language } = useI18n();
+  const c=(bg:string,en:string)=>language==="bg"?bg:en;
+  const [enableError,setEnableError]=useState(false);
   const [attempt, setAttempt] = useState(() =>
     duplicateSource
       ? readDuplicateAttempt(identityId, duplicateSource.id)
@@ -371,6 +376,8 @@ export function EventFormPage({
           <legend className="event-form__legend">{t("events.details")}</legend>
           <p className="event-form__context">{t("events.required")}</p>
           {input("name")}
+          {!event&&!duplicateSource&&<BudoSelect id="event-type" label={c("Вид на събитието","Event type")} value={fields.eventType??"general"} onChange={value=>setFields(f=>({...f,eventType:value as "general"|"seminar"}))} options={[{value:"general",label:c("Общо събитие","General event")},{value:"seminar",label:c("Семинар по бойни изкуства","Martial arts seminar")}]}/>}
+          {event&&<div className="event-form__context"><button className="button button--secondary" type="button" disabled={pending} onClick={()=>{setPending(true);setEnableError(false);void seminarRequest(event.id,"/enable",{}).then(()=>{window.dispatchEvent(new Event("budograph-seminar-enabled"));onSuccess(event);}).catch(()=>setEnableError(true)).finally(()=>setPending(false));}}>{c("Активирай Семинарни операции за това събитие","Enable Seminar Operations for this event")}</button>{enableError&&<p role="alert">{c("Семинарът не е активиран. Проверете достъпа и датите.","Seminar activation failed. Check access and dates.")}</p>}</div>}
           <h2 className="event-form__section">{t("events.schedule")}</h2>
           <p className="event-field__help" id="event-dates-help">
             {t(
@@ -382,7 +389,7 @@ export function EventFormPage({
             {input("endDate")}
           </div>
           <div className="event-field">
-            <label htmlFor="event-timezone">{t("events.timezone")}</label>
+            <div className="help-label"><label htmlFor="event-timezone">{t("events.timezone")}</label><ContextHelp topic="timezone" /></div>
             <input
               id="event-timezone"
               name="timezone"

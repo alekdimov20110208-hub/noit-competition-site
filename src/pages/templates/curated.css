@@ -31,6 +31,19 @@
   font-weight: 600;
   min-width: 0;
 }
+.curated-library__difficulty {
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.curated-library__difficulty .budo-select__label {
+  margin-bottom: 8px;
+  color: var(--ink);
+  font: inherit;
+}
+.curated-library__difficulty .budo-select__trigger {
+  min-height: 44px;
+}
 .curated-library__filters input,
 .curated-library__filters select {
   width: 100%;

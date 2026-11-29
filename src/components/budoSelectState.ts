@@ -3,6 +3,7 @@ export type ListboxDismissal = "cancel" | "commit";
 
 export interface SelectOptionValue {
   value: string;
+  disabled?: boolean;
 }
 
 export interface PopupGeometryInput {
@@ -41,30 +42,81 @@ export function getNavigatedOptionIndex(
   optionCount: number,
   currentIndex: number,
   navigation: ListboxNavigation,
+  disabledIndices: readonly number[] = [],
 ): number {
   if (optionCount <= 0) return -1;
 
+  const enabled = Array.from(
+    { length: optionCount },
+    (_, index) => index,
+  ).filter((index) => !disabledIndices.includes(index));
+  if (!enabled.length) return -1;
   const safeIndex = Math.min(Math.max(currentIndex, 0), optionCount - 1);
 
   switch (navigation) {
     case "first":
-      return 0;
+      return enabled[0];
     case "last":
-      return optionCount - 1;
+      return enabled[enabled.length - 1];
     case "next":
-      return Math.min(safeIndex + 1, optionCount - 1);
+      return (
+        enabled.find((index) => index > safeIndex) ??
+        enabled[enabled.length - 1]
+      );
     case "previous":
-      return Math.max(safeIndex - 1, 0);
+      return (
+        [...enabled].reverse().find((index) => index < safeIndex) ?? enabled[0]
+      );
   }
 }
 
+// Initial keyboard focus is not selection. In particular, a missing controlled
+// value must never acquire the first option's label or emit its value on open.
+export function getEnabledOptionIndex(
+  options: readonly SelectOptionValue[],
+  preferredValue: string | null,
+): number {
+  const matched = options.findIndex(
+    (option) => option.value === preferredValue && !option.disabled,
+  );
+  return matched >= 0
+    ? matched
+    : options.findIndex((option) => !option.disabled);
+}
+
+export function getTypeaheadOptionIndex(
+  options: readonly (SelectOptionValue & { label: string })[],
+  currentIndex: number,
+  query: string,
+  locale?: string,
+): number {
+  const normalized = query.toLocaleLowerCase(locale);
+  if (!normalized) return currentIndex;
+  const repeated = [...normalized].every(
+    (character) => character === normalized[0],
+  );
+  const prefix = repeated ? normalized[0] : normalized;
+  const start = repeated ? currentIndex + 1 : Math.max(0, currentIndex);
+  for (let offset = 0; offset < options.length; offset++) {
+    const index = (start + offset) % options.length;
+    const option = options[index];
+    if (
+      !option.disabled &&
+      option.label.trimStart().toLocaleLowerCase(locale).startsWith(prefix)
+    )
+      return index;
+  }
+  return currentIndex;
+}
+
 export function resolveListboxValue<Value extends string>(
-  options: readonly { value: Value }[],
+  options: readonly { value: Value; disabled?: boolean }[],
   selectedValue: Value,
   activeIndex: number,
   dismissal: ListboxDismissal,
 ): Value {
-  if (dismissal === "cancel") return selectedValue;
+  if (dismissal === "cancel" || options[activeIndex]?.disabled)
+    return selectedValue;
 
   return options[activeIndex]?.value ?? selectedValue;
 }

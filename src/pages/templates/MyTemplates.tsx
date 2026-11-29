@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FocusEvent } from "react";
+import { BudoSelect } from "../../components/BudoSelect.tsx";
 import { useI18n } from "../../i18n/index.ts";
 import type { TaskEvent } from "../../services/RemoteWorkspaceService.ts";
 import {
@@ -17,6 +18,17 @@ import { resolveTemplateDeadline } from "../../domain/templateDates.ts";
 import { TemplateApplicationPanel } from "./TemplateApplicationPanel.tsx";
 import "./personal.css";
 const service = new PersonalTemplateService();
+function keepPriorityPointerFocusStable(event: FocusEvent<HTMLDivElement>) {
+  // The listbox owns option scrolling; trigger keyboard focus still uses the
+  // existing page reveal behavior, as with the migrated difficulty filter.
+  if (
+    event.target instanceof HTMLElement &&
+    (event.target.getAttribute("role") === "option" ||
+      (event.target instanceof HTMLButtonElement &&
+        !event.target.matches(":focus-visible")))
+  )
+    event.stopPropagation();
+}
 export function MyTemplates({
   userId,
   event,
@@ -193,15 +205,23 @@ export function MyTemplates({
       aria-labelledby="my-templates-heading"
       aria-busy={busy}
     >
-      <h2 id="my-templates-heading" ref={heading} tabIndex={-1}>
-        {t("templates.t3.mine")}
-      </h2>
-      {event && (
-        <p>
-          <strong>{event.name}</strong> · {event.startDate} · {event.timezone}
-        </p>
-      )}
-      <p>{t("templates.t3.private")}</p>
+      <header className="personal-templates__heading">
+        <div>
+          <h2 id="my-templates-heading" ref={heading} tabIndex={-1}>
+            {t("templates.t3.mine")}
+          </h2>
+          <p>{t("templates.t3.private")}</p>
+        </div>
+        {event && (
+          <div className="personal-templates__event">
+            <p className="eyebrow">{t("templates.t1.event")}</p>
+            <strong>{event.name}</strong>
+            <p>
+              {event.startDate} · {event.timezone}
+            </p>
+          </div>
+        )}
+      </header>
       {busy && <p role="status">{t("templates.t3.loading")}</p>}
       {error && (
         <p role="alert">{t(`templates.t3.error.${error as "unavailable"}`)}</p>
@@ -304,13 +324,19 @@ export function MyTemplates({
             <>
               <p className="notice">{t("templates.t3.sensitive")}</p>
               {!reviewing ? (
-                <fieldset>
+                <fieldset className="personal-templates__source">
                   <legend>{t("templates.t3.source")}</legend>
                   {!source.items.length && <p>{t("templates.t3.noTasks")}</p>}
                   {source.items.map((item) => (
-                    <label className="personal-templates__choice" key={item.id}>
+                    <label
+                      className="personal-templates__choice"
+                      key={item.id}
+                      data-selected={draft.some(
+                        (d) => d.sourceTaskId === item.id,
+                      )}
+                    >
                       <input
-                        type="checkbox"
+                        type="checkbox" className="budo-checkbox"
                         checked={draft.some((d) => d.sourceTaskId === item.id)}
                         disabled={
                           busy ||
@@ -363,88 +389,105 @@ export function MyTemplates({
                 </fieldset>
               ) : (
                 <form
+                  className="personal-templates__editor"
                   onSubmit={(e) => {
                     e.preventDefault();
                     void save();
                   }}
                 >
-                  <label>
-                    {t("templates.t3.name")}
-                    <input
-                      required
-                      maxLength={200}
-                      value={name}
-                      onChange={(e) => {
-                        setConfirmed(false);
-                        setName(e.target.value);
-                      }}
-                    />
-                  </label>
-                  <label>
-                    {t("templates.t3.description")}
-                    <textarea
-                      aria-label={t("templates.t3.description")}
-                      maxLength={2000}
-                      value={description}
-                      onChange={(e) => {
-                        setConfirmed(false);
-                        setDescription(e.target.value);
-                      }}
-                    />
-                  </label>
-                  {draft.map((item) => {
+                  <fieldset className="personal-templates__identity">
+                    <legend>{t("templates.t3.review")}</legend>
+                    <label>
+                      {t("templates.t3.name")}
+                      <input
+                        required
+                        maxLength={200}
+                        value={name}
+                        onChange={(e) => {
+                          setConfirmed(false);
+                          setName(e.target.value);
+                        }}
+                      />
+                    </label>
+                    <label>
+                      {t("templates.t3.description")}
+                      <textarea
+                        aria-label={t("templates.t3.description")}
+                        maxLength={2000}
+                        value={description}
+                        onChange={(e) => {
+                          setConfirmed(false);
+                          setDescription(e.target.value);
+                        }}
+                      />
+                    </label>
+                  </fieldset>
+                  {draft.map((item, index) => {
                     const original = source.items.find(
                       (i) => i.id === item.sourceTaskId,
                     )!;
                     return (
-                      <fieldset key={item.sourceTaskId}>
-                        <legend>{item.title}</legend>
-                        <label>
-                          {t("templates.t3.title")}
-                          <input
-                            required
-                            maxLength={200}
-                            value={item.title}
-                            onChange={(e) =>
-                              change(item.sourceTaskId, {
-                                title: e.target.value,
-                              })
-                            }
-                          />
-                        </label>
-                        <label>
-                          {t("templates.t3.category")}
-                          <input
-                            maxLength={100}
-                            value={item.category}
-                            onChange={(e) =>
-                              change(item.sourceTaskId, {
-                                category: e.target.value,
-                              })
-                            }
-                          />
-                        </label>
-                        <label>
-                          {t("templates.t3.priority")}
-                          <select
-                            value={item.priority}
-                            onChange={(e) =>
-                              change(item.sourceTaskId, {
-                                priority: e.target
-                                  .value as SaveItem["priority"],
-                              })
-                            }
+                      <fieldset
+                        className="personal-templates__draft"
+                        key={item.sourceTaskId}
+                      >
+                        <legend>
+                          <span
+                            className="personal-templates__ordinal"
+                            aria-hidden="true"
                           >
-                            {(["normal", "important", "critical"] as const).map(
-                              (p) => (
-                                <option value={p} key={p}>
-                                  {t(`priority.${p}`)}
-                                </option>
-                              ),
-                            )}
-                          </select>
-                        </label>
-                        <p>
+                            {index + 1}
+                          </span>
+                          {item.title}
+                        </legend>
+                        <div className="personal-templates__fields">
+                          <label className="personal-templates__title-field">
+                            {t("templates.t3.title")}
+                            <input
+                              required
+                              maxLength={200}
+                              value={item.title}
+                              onChange={(e) =>
+                                change(item.sourceTaskId, {
+                                  title: e.target.value,
+                                })
+                              }
+                            />
+                          </label>
+                          <label>
+                            {t("templates.t3.category")}
+                            <input
+                              maxLength={100}
+                              value={item.category}
+                              onChange={(e) =>
+                                change(item.sourceTaskId, {
+                                  category: e.target.value,
+                                })
+                              }
+                            />
+                          </label>
+                          <div
+                            className="personal-templates__priority"
+                            onFocus={keepPriorityPointerFocusStable}
+                          >
+                            <BudoSelect
+                              id={`personal-template-priority-${item.sourceTaskId}`}
+                              label={t("templates.t3.priority")}
+                              value={item.priority}
+                              options={(
+                                ["normal", "important", "critical"] as const
+                              ).map((value) => ({
+                                value,
+                                label: t(`priority.${value}`),
+                              }))}
+                              onChange={(priority) => {
+                                if (priority !== item.priority)
+                                  change(item.sourceTaskId, { priority });
+                              }}
+                            />
+                          </div>
+                        </div>
+                        <p className="personal-templates__timing">
                           {t("templates.t3.offset", {
                             days:
                               original.dayOffset ??
@@ -454,7 +497,7 @@ export function MyTemplates({
                               t("templates.t1.dateOnly"),
                           })}
                         </p>
-                        <details>
+                        <details className="personal-templates__original">
                           <summary>{t("templates.t3.original")}</summary>
                           <p className="personal-templates__context">
                             {original.originalContext}
@@ -488,7 +531,7 @@ export function MyTemplates({
                         </label>
                         <label className="personal-templates__choice">
                           <input
-                            type="checkbox"
+                            type="checkbox" className="budo-checkbox"
                             checked={item.contextReviewed}
                             onChange={(e) =>
                               change(item.sourceTaskId, {
@@ -501,41 +544,47 @@ export function MyTemplates({
                       </fieldset>
                     );
                   })}
-                  <label className="personal-templates__choice">
-                    <input
-                      type="checkbox"
-                      checked={confirmed}
-                      onChange={(e) => setConfirmed(e.target.checked)}
-                    />
-                    {t("templates.t3.confirm")}
-                  </label>
-                  <button
-                    className="button button--primary"
-                    type="submit"
-                    disabled={
-                      busy ||
-                      !confirmed ||
-                      !name.trim() ||
-                      draft.some((i) => i.context.trim() && !i.contextReviewed)
-                    }
-                  >
-                    {t(busy ? "templates.t3.saving" : "templates.t3.save")}
-                  </button>
+                  <div className="personal-templates__save">
+                    <label className="personal-templates__choice">
+                      <input
+                        type="checkbox" className="budo-checkbox"
+                        checked={confirmed}
+                        onChange={(e) => setConfirmed(e.target.checked)}
+                      />
+                      {t("templates.t3.confirm")}
+                    </label>
+                    <button
+                      className="button button--primary"
+                      type="submit"
+                      disabled={
+                        busy ||
+                        !confirmed ||
+                        !name.trim() ||
+                        draft.some(
+                          (i) => i.context.trim() && !i.contextReviewed,
+                        )
+                      }
+                    >
+                      {t(busy ? "templates.t3.saving" : "templates.t3.save")}
+                    </button>
+                  </div>
                 </form>
               )}
             </>
           )}
           {detail && (
             <>
-              <h3>{detail.name}</h3>
-              <p>{detail.description}</p>
-              <p>
-                {t("templates.t3.count", {
-                  count: detail.items.length,
-                  version: detail.version,
-                })}
-              </p>
-              <fieldset>
+              <div className="personal-templates__detail-identity">
+                <h3>{detail.name}</h3>
+                <p>{detail.description}</p>
+                <p>
+                  {t("templates.t3.count", {
+                    count: detail.items.length,
+                    version: detail.version,
+                  })}
+                </p>
+              </div>
+              <fieldset className="personal-templates__detail-items">
                 <legend>{t("templates.t3.select")}</legend>
                 {detail.items.map((item) => {
                   let due = "";
@@ -555,7 +604,7 @@ export function MyTemplates({
                     <article key={item.id}>
                       <label className="personal-templates__choice">
                         <input
-                          type="checkbox"
+                          type="checkbox" className="budo-checkbox"
                           checked={selected.includes(item.id)}
                           onChange={(e) =>
                             setSelected((ids) =>

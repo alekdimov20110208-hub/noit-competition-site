@@ -2,9 +2,13 @@ import { useI18n } from "../i18n/index.ts";
 
 interface BrandWordmarkProps {
   compact?: boolean;
+  tagline?: string;
 }
 
-export function BrandWordmark({ compact = false }: BrandWordmarkProps) {
+export function BrandWordmark({
+  compact = false,
+  tagline,
+}: BrandWordmarkProps) {
   const { t } = useI18n();
 
   return (
@@ -12,7 +16,7 @@ export function BrandWordmark({ compact = false }: BrandWordmarkProps) {
       className="brand-wordmark"
       role="img"
       aria-label="BudoGraph"
-      aria-description={compact ? undefined : t("brand.tagline")}
+      aria-description={compact ? undefined : (tagline ?? t("brand.tagline"))}
     >
       <span className="brand-wordmark__mark" aria-hidden="true">
         <img
@@ -36,7 +40,9 @@ export function BrandWordmark({ compact = false }: BrandWordmarkProps) {
       </span>
       <span className="brand-wordmark__text">BudoGraph</span>
       {!compact && (
-        <span className="brand-wordmark__tag">{t("brand.tagline")}</span>
+        <span className="brand-wordmark__tag">
+          {tagline ?? t("brand.tagline")}
+        </span>
       )}
     </div>
   );

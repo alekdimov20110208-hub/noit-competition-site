@@ -1,5 +1,11 @@
-import { CalendarDays, MapPin } from "lucide-react";
-import type { ReactNode } from "react";
+import {
+  ChevronDown,
+  CalendarDays,
+  MapPin,
+  PanelLeftClose,
+  PanelLeftOpen,
+} from "lucide-react";
+import { useRef, useState, type ReactNode } from "react";
 import { DEMO_REFERENCE_DATE } from "../data/demoTime.ts";
 import type { Event } from "../domain/types.ts";
 import { useI18n, type MessageKey } from "../i18n/index.ts";
@@ -12,6 +18,14 @@ import { BrandWordmark } from "./BrandWordmark.tsx";
 import { PreferencesControls } from "./PreferencesControls.tsx";
 import { AccountControl } from "../auth/AccountControl.tsx";
 import { NotificationCenter } from "./NotificationCenter.tsx";
+import "./member-shell.css";
+import "./shell-experience.css";
+import {
+  WorkspaceNavigation,
+  NavigationDialog,
+} from "./WorkspaceNavigation.tsx";
+import "./workspace-navigation.css";
+import "./sidebar-restoration.css";
 
 type PersistenceError = "read" | "write" | null;
 
@@ -29,12 +43,14 @@ const PREFERENCE_ERROR_KEYS = {
 } as const satisfies Record<"read" | "write", MessageKey>;
 
 interface AppShellProps {
+  seminarPreviewAvailable?: boolean;
   currentPath: AppPath;
   event:
     | (Pick<Event, "name" | "startDate" | "endDate"> & {
         location?: string;
         id?: string;
         archived?: boolean;
+        membership?: TaskEvent["membership"];
       })
     | null;
   persistenceError: PersistenceError;
@@ -54,6 +70,7 @@ interface AppShellProps {
 }
 
 export function AppShell({
+  seminarPreviewAvailable = false,
   currentPath,
   event,
   persistenceError,
@@ -67,17 +84,75 @@ export function AppShell({
 }: AppShellProps) {
   const { t, formatDate, formatDateRange } = useI18n();
   const { storageError: preferenceStorageError } = usePreferences();
+  const isMember = event?.membership?.accessRole === "MEMBER";
+  const [collapsed, setCollapsed] = useState(false),
+    [eventOpen, setEventOpen] = useState(false);
+  const eventTrigger = useRef<HTMLButtonElement>(null);
+  const dashboardHref = event?.id ? eventHref(event.id) : "/events";
 
   return (
-    <div className="app-shell">
+    <div
+      data-seminar-available={seminarPreviewAvailable}
+      data-sidebar-collapsed={collapsed}
+      className={`app-shell app-shell--experience${isMember ? " app-shell--member" : ""}`}
+    >
       <a className="skip-link" href="#main-content">
         {t("shell.skipToContent")}
       </a>
 
-      <aside className="sidebar" aria-label={t("nav.primary")}>
+      <aside
+        id="workspace-sidebar"
+        className="sidebar"
+        aria-label={t("nav.primary")}
+      >
         <div className="sidebar__brand">
-          <BrandWordmark />
+          <AppLink
+            href={dashboardHref}
+            onNavigate={onNavigate}
+            className="workspace-brand-link"
+            aria-label={t("nav.dashboard")}
+            title={t("nav.dashboard")}
+          >
+            <BrandWordmark
+              tagline={isMember ? t("member.workspace") : undefined}
+            />
+          </AppLink>
+          <button
+            type="button"
+            className="sidebar-toggle"
+            aria-label={t(
+              collapsed ? "nav.expandSidebar" : "nav.collapseSidebar",
+            )}
+            title={t(collapsed ? "nav.expandSidebar" : "nav.collapseSidebar")}
+            aria-controls="workspace-sidebar"
+            aria-expanded={!collapsed}
+            onClick={() => setCollapsed((x) => !x)}
+          >
+            {collapsed ? (
+              <PanelLeftOpen size={19} />
+            ) : (
+              <PanelLeftClose size={19} />
+            )}
+          </button>
         </div>
+        <button
+          type="button"
+          ref={eventTrigger}
+          className="sidebar-event-trigger"
+          onClick={() => setEventOpen(true)}
+          aria-label={`${t("shell.currentEvent")}: ${event?.name ?? t("events.choose")}`}
+          title={event?.name ?? t("events.choose")}
+        >
+          <CalendarDays size={21} aria-hidden="true" />
+          <span className="sidebar-event-trigger__name">
+            {event?.name ?? t("events.choose")}
+          </span>
+          <ChevronDown
+            className="sidebar-event-trigger__chevron"
+            size={15}
+            aria-hidden="true"
+          />
+        </button>
 
         <div className="sidebar__event" aria-label={t("shell.currentEvent")}>
           <div className="sidebar__event-label">{t("shell.currentEvent")}</div>
@@ -93,7 +168,9 @@ export function AppShell({
             <strong>{event?.name ?? t("tasks.remote.context")}</strong>
           )}
           {event && (
-            <span>{formatDateRange(event.startDate, event.endDate)}</span>
+            <span className="sidebar__event-date">
+              {formatDateRange(event.startDate, event.endDate)}
+            </span>
           )}
           {event?.location && (
             <span>
@@ -102,41 +179,64 @@ export function AppShell({
           )}
         </div>
 
-        <nav className="sidebar__nav">
-          <p>{t("shell.organizer")}</p>
-          {APP_ROUTES.map((route) => {
-            const Icon = route.icon;
-            const label = t(route.labelKey);
-            return (
-              <AppLink
-                key={route.path}
-                href={
-                  onSwitchEvent && event?.id
-                    ? eventHref(event.id, route.path)
-                    : route.path
-                }
-                onNavigate={onNavigate}
-                className="sidebar__link"
-                aria-current={currentPath === route.path ? "page" : undefined}
-                aria-label={label}
-              >
-                <Icon size={19} strokeWidth={1.9} aria-hidden="true" />
-                <span>{label}</span>
-              </AppLink>
-            );
-          })}
-        </nav>
+        <WorkspaceNavigation
+          collapsed={collapsed}
+          roleLabel={t(isMember ? "events.role.member" : "shell.organizer")}
+          currentPath={currentPath}
+          eventId={event?.id}
+          seminarAvailable={seminarPreviewAvailable}
+          onNavigate={onNavigate}
+        />
 
         <AccountControl onNavigate={onNavigate} />
-        <div className="sidebar__footer">
+        <div
+          className="sidebar__footer"
+          data-source-state={
+            eventsStatus === "error" || persistenceError === "read"
+              ? "error"
+              : eventsStatus === "loading"
+                ? "loading"
+                : dataMode === "demo"
+                  ? "demo"
+                  : "ready"
+          }
+        >
           <span className="demo-dot" aria-hidden="true" />
-          {t(dataMode === "demo" ? "shell.demoNotice" : "workspace.notice")}
+          {t(
+            eventsStatus === "error" || persistenceError === "read"
+              ? "workspace.error"
+              : eventsStatus === "loading"
+                ? "events.loading"
+                : dataMode === "demo"
+                  ? "shell.demoNotice"
+                  : "workspace.notice",
+          )}
         </div>
       </aside>
 
       <header className="app-header">
+        <div className="app-header__orientation">
+          <span>{t(isMember ? "events.role.member" : "shell.organizer")}</span>
+          <strong>
+            {t(
+              APP_ROUTES.find((route) => route.path === currentPath)
+                ?.labelKey ??
+                (currentPath === "/account"
+                  ? "profile.title"
+                  : "shell.currentEvent"),
+            )}
+          </strong>
+        </div>
         <div className="app-header__mobile-context">
-          <AccountControl mobile onNavigate={onNavigate} />
+          <AppLink
+            href={dashboardHref}
+            onNavigate={onNavigate}
+            className="workspace-mobile-brand"
+            aria-label={t("nav.dashboard")}
+            title={t("nav.dashboard")}
+          >
+            <BrandWordmark compact />
+          </AppLink>
           <div className="app-header__event">
             <CalendarDays size={15} aria-hidden="true" />
             <span>{event?.name ?? t("tasks.remote.context")}</span>
@@ -196,29 +296,46 @@ export function AppShell({
         {children}
       </main>
 
-      <nav className="mobile-nav" aria-label={t("nav.primary")}>
-        {APP_ROUTES.map((route) => {
-          const Icon = route.icon;
-          const label = t(route.labelKey);
-          return (
-            <AppLink
-              key={route.path}
-              href={
-                onSwitchEvent && event?.id
-                  ? eventHref(event.id, route.path)
-                  : route.path
-              }
-              onNavigate={onNavigate}
-              className="mobile-nav__link"
-              aria-current={currentPath === route.path ? "page" : undefined}
-              aria-label={label}
-            >
-              <Icon size={19} strokeWidth={2} aria-hidden="true" />
-              <span>{t(route.mobileLabelKey)}</span>
-            </AppLink>
-          );
-        })}
-      </nav>
+      <WorkspaceNavigation
+        mobile
+        currentPath={currentPath}
+        eventId={event?.id}
+        seminarAvailable={seminarPreviewAvailable}
+        onNavigate={onNavigate}
+      />
+      {eventOpen && (
+        <NavigationDialog
+          context
+          title={t("shell.currentEvent")}
+          onClose={() => setEventOpen(false)}
+          returnFocus={eventTrigger.current}
+        >
+          {event && (
+            <p className="secondary-copy">
+              {formatDateRange(event.startDate, event.endDate)}
+              {event.location ? ` · ${event.location}` : ""}
+            </p>
+          )}
+          {onSwitchEvent ? (
+            <EventSwitcher
+              controlId="rail-event-switcher"
+              events={events}
+              currentEventId={event?.id}
+              onSwitch={(id) => {
+                setEventOpen(false);
+                onSwitchEvent(id);
+              }}
+              onNavigate={(href) => {
+                setEventOpen(false);
+                onNavigate(href);
+              }}
+              status={eventsStatus}
+            />
+          ) : (
+            <p>{event?.name ?? t("events.choose")}</p>
+          )}
+        </NavigationDialog>
+      )}
     </div>
   );
 }

@@ -12,6 +12,7 @@ import { StatusBadge } from "../../components/StatusBadge.tsx";
 import { getTaskStatusTone } from "../../utils/statusTone.ts";
 import { calendarDateLabel, weekdayLabels } from "./month.ts";
 import { groupAgenda, weekDates } from "./views.ts";
+import { EventDateStamp } from "../dashboard/EventDateStamp.tsx";
 
 export function CalendarAgenda({
   view,
@@ -48,7 +49,13 @@ export function CalendarAgenda({
         const assignee = people.get(task.ownerId);
         return (
           <li key={task.id}>
-            <button type="button" onClick={() => onOpen(task.id)}>
+            <button
+              type="button"
+              data-task-id={task.id}
+              data-priority={task.priority}
+              data-status={task.status}
+              onClick={() => onOpen(task.id)}
+            >
               <span className="calendar-page__task-title">{task.title}</span>
               <span className="calendar-agenda__meta">
                 {day && task.deadlineTime ? (
@@ -105,10 +112,21 @@ export function CalendarAgenda({
             key={day ?? index}
             className="calendar-agenda__day"
             data-event-day={inEvent || undefined}
+            data-reference-date={day === date || undefined}
+            data-today={day === today || undefined}
             aria-labelledby={`calendar-day-${index}`}
           >
             <h3 id={`calendar-day-${index}`}>
-              {week && <span>{weekdays[index]!.full}</span>}
+              {day && (
+                <span className="calendar-agenda__date-mark" aria-hidden="true">
+                  <EventDateStamp date={day} />
+                </span>
+              )}
+              {week && (
+                <span className="calendar-agenda__weekday">
+                  {weekdays[index]!.full}
+                </span>
+              )}
               {day && (
                 <time
                   dateTime={day}

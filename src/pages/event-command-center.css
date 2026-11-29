@@ -1,0 +1,18 @@
+/* Phase 14 dashboard tokens. Landing Stage 1.1 owns its newer independent CSS. */
+.page--dashboard {
+  --event-navy: #0f2a44;
+  --event-coral: #f0766b;
+  --event-accent: #943f36;
+  --event-paper: #fffdf8;
+  --event-wash: #f7f2e9;
+  --event-display: "Trebuchet MS", "Segoe UI", ui-sans-serif, sans-serif;
+  --accent: var(--event-accent);
+  --decision: var(--event-accent);
+}
+
+:root[data-theme="dark"] .page--dashboard {
+  --event-accent: #f5a99f;
+  --event-paper: #122538;
+  --event-wash: #0c1b2a;
+}
+

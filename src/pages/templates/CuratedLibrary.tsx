@@ -1,5 +1,7 @@
+import { supportsSelectTopLayer } from "../../components/budoSelectOverlay.ts";
 import { useEffect, useRef, useState, type FocusEvent } from "react";
 import { BookOpen, CalendarDays, Search } from "lucide-react";
+import { BudoSelect } from "../../components/BudoSelect.tsx";
 import {
   curatedCategories,
   curatedDifficulties,
@@ -27,10 +29,23 @@ type Props = {
   onNavigate: (href: string) => void;
 };
 function keepPointerFocusStable(event: FocusEvent<HTMLElement>) {
-  // The page reveals keyboard focus by scrolling. Pointer focus must not move
-  // a button between pointer-down and click, especially above mobile navigation.
+  // The existing top-layer select owns option focus and its internal scrolling.
+  // Page-level focus revelation would scroll its anchor and dismiss the popup.
   if (
-    event.target instanceof HTMLButtonElement &&
+    event.target instanceof HTMLElement &&
+    event.target.getAttribute("role") === "option" &&
+    event.target.closest('[role="listbox"][popover]')
+  ) {
+    event.stopPropagation();
+    return;
+  }
+  // The page reveals keyboard focus by scrolling. Pointer focus must not move
+  // a button/option between pointer-down and click, especially above mobile navigation.
+  if (
+    event.target instanceof HTMLElement &&
+    (event.target instanceof HTMLButtonElement ||
+      (event.target.getAttribute("role") === "option" &&
+        event.target.closest(".curated-library__difficulty"))) &&
     !event.target.matches(":focus-visible")
   )
     event.stopPropagation();
@@ -64,7 +79,9 @@ function CuratedDetail({
             {template.name[language]}
           </h2>
           <p>{template.description[language]}</p>
-          <p>{template.audience[language]}</p>
+          <p className="templates-experience__audience">
+            {template.audience[language]}
+          </p>
         </div>
       </section>
       <p className="notice">{t("templates.t4.preparation")}</p>
@@ -194,7 +211,7 @@ function CuratedDetail({
                 <div className="templates-t1__task">
                   <label className="templates-t1__choice">
                     <input
-                      type="checkbox"
+                      type="checkbox" className="budo-checkbox"
                       checked={checked}
                       aria-describedby={`curated-${item.id}-context`}
                       onChange={() =>
@@ -319,7 +336,8 @@ export function CuratedLibrary(props: Props) {
   }, [props.userId, retry]);
   if (error)
     return (
-      <div role="alert">
+      <div className="templates-experience__state" role="alert">
+        <BookOpen size={28} aria-hidden="true" />
         <p>{t("templates.t4.error")}</p>
         <button
           type="button"
@@ -330,7 +348,12 @@ export function CuratedLibrary(props: Props) {
         </button>
       </div>
     );
-  if (!templates) return <p role="status">{t("templates.t4.loading")}</p>;
+  if (!templates)
+    return (
+      <p className="templates-experience__state" role="status">
+        {t("templates.t4.loading")}
+      </p>
+    );
   const template = templates.find((entry) => entry.id === opened);
   if (template)
     return (
@@ -375,7 +398,7 @@ export function CuratedLibrary(props: Props) {
       aria-labelledby="curated-library-title"
       onFocus={keepPointerFocusStable}
     >
-      <div>
+      <div className="templates-experience__section-heading">
         <h2 id="curated-library-title">{t("templates.t4.library")}</h2>
         <p id="curated-library-scope">{t("templates.t5.scope")}</p>
       </div>
@@ -395,38 +418,43 @@ export function CuratedLibrary(props: Props) {
             />
           </span>
         </label>
-        <label>
-          {t("templates.t4.category")}
-          <select
-            aria-label={t("templates.t4.category")}
-            aria-controls="curated-library-results"
-            value={category}
-            onChange={(event) => setCategory(event.target.value)}
-          >
-            <option value="">{t("templates.t4.anyCategory")}</option>
-            {curatedCategories.map((value) => (
-              <option key={value} value={value}>
-                {t(`templates.t4.${value}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          {t("templates.t4.difficulty")}
-          <select
-            aria-label={t("templates.t4.difficulty")}
-            aria-controls="curated-library-results"
+        <BudoSelect
+          id="curated-library-category"
+          label={t("templates.t4.category")}
+          value={category}
+          onChange={setCategory}
+          popupLayer={supportsSelectTopLayer() ? "top-layer" : "inline"}
+          options={[
+            { value: "", label: t("templates.t4.anyCategory") },
+            ...curatedCategories.map((value) => ({
+              value,
+              label: t(`templates.t4.${value}`),
+            })),
+          ]}
+        />
+
+        <div
+          className="curated-library__difficulty"
+          role="group"
+          aria-labelledby="curated-library-difficulty-label"
+          aria-controls="curated-library-results"
+        >
+          <BudoSelect
+            id="curated-library-difficulty"
+            label={t("templates.t4.difficulty")}
             value={difficulty}
-            onChange={(event) => setDifficulty(event.target.value)}
-          >
-            <option value="">{t("templates.t4.anyDifficulty")}</option>
-            {curatedDifficulties.map((value) => (
-              <option key={value} value={value}>
-                {t(`templates.t4.${value}`)}
-              </option>
-            ))}
-          </select>
-        </label>
+            options={[
+              { value: "", label: t("templates.t4.anyDifficulty") },
+              ...curatedDifficulties.map((value) => ({
+                value,
+                label: t(`templates.t4.${value}`),
+              })),
+            ]}
+            onChange={(value) => {
+              if (value !== difficulty) setDifficulty(value);
+            }}
+          />
+        </div>
       </div>
       <div className="curated-library__results-bar">
         <p role="status" aria-live="polite" aria-atomic="true">
@@ -446,7 +474,9 @@ export function CuratedLibrary(props: Props) {
       </div>
       <div id="curated-library-results">
         {!templates.length ? (
-          <p>{t("templates.t4.empty")}</p>
+          <p className="templates-experience__state">
+            {t("templates.t4.empty")}
+          </p>
         ) : !filtered.length ? (
           <div className="curated-library__empty">
             <p>{t("templates.t4.noResults")}</p>
@@ -466,6 +496,9 @@ export function CuratedLibrary(props: Props) {
               >
                 <div className="curated-library__name">
                   <h3>{entry.name[language]}</h3>
+                  <p className="curated-library__description">
+                    {entry.description[language]}
+                  </p>
                   <p className="curated-library__meta">
                     <span>{t(`templates.t4.${entry.difficulty}`)}</span>
                     <span>v{formatNumber(entry.version)}</span>
@@ -488,6 +521,9 @@ export function CuratedLibrary(props: Props) {
                     </dd>
                   </div>
                 </dl>
+                <p className="curated-library__audience">
+                  {entry.audience[language]}
+                </p>
                 <button
                   type="button"
                   className="button button--secondary"

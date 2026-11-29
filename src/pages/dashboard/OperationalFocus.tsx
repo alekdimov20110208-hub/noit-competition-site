@@ -1,3 +1,4 @@
+import { ContextHelp } from "../../components/ContextHelp.tsx";
 import { useId, useLayoutEffect, useRef } from "react";
 import { AppLink } from "../../components/AppLink.tsx";
 import { EmptyState } from "../../components/EmptyState.tsx";
@@ -14,6 +15,7 @@ import { revealFocusTarget } from "../../navigationFocus.ts";
 import { getAttentionActionKey, getAttentionReason } from "./helpers.ts";
 
 interface OperationalFocusProps {
+  memberContext?: { id: string; archived: boolean };
   tasks: Task[];
   coordination: ChangeAttentionItem[];
   changesAvailable: boolean;
@@ -28,6 +30,7 @@ interface OperationalFocusProps {
 }
 
 export function OperationalFocus({
+  memberContext,
   tasks,
   coordination,
   changesAvailable,
@@ -58,7 +61,17 @@ export function OperationalFocus({
     <section className="operational-focus" aria-labelledby="focus-title">
       <header className="dashboard-section-heading">
         <div>
-          <h2 id="focus-title">{t("dashboard.attention.title")}</h2>
+          <h2 id="focus-title">
+            {t(
+              memberContext ? "member.priorities" : "dashboard.attention.title",
+            )}
+            <ContextHelp topic="attention" />
+          </h2>
+          {memberContext && (
+            <p className="member-priorities-help">
+              {t("member.prioritiesHelp")}
+            </p>
+          )}
         </div>
       </header>
 
@@ -86,7 +99,11 @@ export function OperationalFocus({
                     <span className="focus-item__body">
                       <strong>{change.title}</strong>
                       <span className="focus-item__action">
-                        {t(`change.attention.${reason}`)}
+                        {t(
+                          memberContext
+                            ? "member.reviewChange"
+                            : `change.attention.${reason}`,
+                        )}
                       </span>
                       <span className="focus-item__reason">
                         {t(`change.attention.${reason}.help`)}
@@ -114,9 +131,27 @@ export function OperationalFocus({
                   data-task-focus-key={`focus:${task.id}`}
                 >
                   <span className="focus-item__body">
+                    {memberContext && (
+                      <span
+                        className="member-task-scope"
+                        data-own={task.ownerId === memberContext.id}
+                      >
+                        {t(
+                          task.ownerId === memberContext.id
+                            ? "member.own"
+                            : "member.other",
+                        )}
+                      </span>
+                    )}
                     <strong>{task.title}</strong>
                     <span className="focus-item__action">
-                      {t(getAttentionActionKey(task, overdue))}
+                      {t(
+                        memberContext &&
+                          (task.ownerId !== memberContext.id ||
+                            memberContext.archived)
+                          ? "member.reviewTask"
+                          : getAttentionActionKey(task, overdue),
+                      )}
                     </span>
                     <span className="focus-item__reason">
                       {getAttentionReason(task, now, i18n)}

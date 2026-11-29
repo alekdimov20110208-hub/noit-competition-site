@@ -108,6 +108,7 @@ export function EventHistoryPage({
     >
       <PageHeader
         title={t("history.title")}
+        help="history"
         description={event.name}
         actions={
           <>

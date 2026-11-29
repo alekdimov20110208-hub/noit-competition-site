@@ -1,4 +1,4 @@
-import { CalendarDays, ClipboardList, Info } from "lucide-react";
+import { BookOpen, CalendarDays, ClipboardList, Info } from "lucide-react";
 import { useState } from "react";
 import { PageHeader } from "../components/PageHeader.tsx";
 import { AIKIDO_SEMINAR_STARTER } from "../domain/eventTemplates.ts";
@@ -14,6 +14,7 @@ import "./templates/templates.css";
 import { TemplateApplicationPanel } from "./templates/TemplateApplicationPanel.tsx";
 import { MyTemplates } from "./templates/MyTemplates.tsx";
 import { CuratedLibrary } from "./templates/CuratedLibrary.tsx";
+import "./templates/templates-experience.css";
 
 export function StarterTemplatesPage({
   readState,
@@ -57,19 +58,27 @@ export function StarterTemplatesPage({
       className="page page--templates-t1"
       onFocus={(e) => revealFocusTarget(e.target)}
     >
-      <PageHeader
-        eyebrow={t(
-          section === "curated"
-            ? "templates.t4.eyebrow"
-            : "templates.t1.eyebrow",
-        )}
-        title={t("templates.title")}
-        description={t(
-          section === "curated"
-            ? "templates.t4.description"
-            : "templates.t1.description",
-        )}
-      />
+      <div className="templates-experience__masthead">
+        <BookOpen
+          className="templates-experience__mark"
+          size={32}
+          aria-hidden="true"
+        />
+        <PageHeader
+          eyebrow={t(
+            section === "curated"
+              ? "templates.t4.eyebrow"
+              : "templates.t1.eyebrow",
+          )}
+          title={t("templates.title")}
+          help="templates"
+          description={t(
+            section === "curated"
+              ? "templates.t4.description"
+              : "templates.t1.description",
+          )}
+        />
+      </div>
       <div
         className="templates-library-tabs"
         role="group"
@@ -239,7 +248,7 @@ export function StarterTemplatesPage({
                     <div className="templates-t1__task">
                       <label className="templates-t1__choice">
                         <input
-                          type="checkbox"
+                          type="checkbox" className="budo-checkbox"
                           checked={checked}
                           aria-describedby={contextId}
                           onChange={() =>

@@ -1,6 +1,7 @@
 import type { AccessRole } from "../authorization/events.ts";
 
 export interface EventFields {
+  eventType?:"general"|"seminar";
   name: string;
   startDate: string;
   endDate: string;
@@ -93,10 +94,12 @@ export function parseEventCommand(
     "startDate",
     "endDate",
     "timezone",
+    ...(!editing?["eventType"]:[]),
     ...(editing ? ["expectedVersion"] : []),
   ];
   if (Object.keys(body).some((key) => !allowed.includes(key)))
     throw new EventCommandError(400, "INVALID_EVENT_COMMAND");
+  if(body.eventType!==undefined&&!["general","seminar"].includes(String(body.eventType)))throw new EventCommandError(400,"INVALID_EVENT_COMMAND");
   const fields: EventFieldErrors = {};
   const name = typeof body.name === "string" ? body.name.trim() : "";
   // In Unicode mode valid surrogate pairs are single astral code points; this
@@ -127,9 +130,11 @@ export function parseEventCommand(
         (editing === "duplicate" ? 2147483648 : 2147483647))
   )
     fields.expectedVersion = "INVALID_VERSION";
+  if(body.eventType==="seminar"&&!fields.startDate&&!fields.endDate&&(Date.parse(String(body.endDate))-Date.parse(String(body.startDate)))/86400000>=100)fields.endDate="SEMINAR_DATE_LIMIT";
   if (Object.keys(fields).length)
     throw new EventCommandError(400, "INVALID_EVENT_COMMAND", fields);
   return {
+    ...(body.eventType?{eventType:body.eventType as "general"|"seminar"}:{}),
     name,
     startDate: body.startDate as string,
     endDate: body.endDate as string,

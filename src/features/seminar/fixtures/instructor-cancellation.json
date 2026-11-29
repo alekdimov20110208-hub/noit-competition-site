@@ -1,0 +1,11 @@
+{
+  "id": "CH1",
+  "eventId": "EV-SYN-01",
+  "kind": "instructor_unavailable",
+  "instructorId": "I1",
+  "interval": {
+    "startAt": "2027-02-13T08:00:00+02:00",
+    "endAt": "2027-02-14T18:00:00+02:00"
+  },
+  "recordedRevision": "1"
+}

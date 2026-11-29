@@ -2,7 +2,8 @@
   min-width: 0;
   width: 100%;
 }
-.event-switcher select {
+.event-switcher select,
+.event-switcher .budo-select__trigger {
   width: 100%;
   min-width: 0;
   min-height: 44px;
@@ -13,6 +14,28 @@
   background: var(--nav-raised);
   font-size: 0.85rem;
   text-overflow: ellipsis;
+}
+.event-switcher .budo-select__trigger {
+  padding: 8px;
+}
+.event-switcher .budo-select {
+  min-width: 0;
+}
+.event-switcher .budo-select__value,
+.event-switcher .budo-select__option > span {
+  display: block;
+  color: inherit;
+  font: inherit;
+}
+.sidebar .event-switcher .budo-select {
+  --ink: var(--nav-text);
+  --ink-soft: var(--nav-muted);
+  --control-border: var(--nav-border);
+  --surface-raised: var(--nav-raised);
+  --surface-subtle: var(--nav-hover);
+  --focus-ring: #f5a99f;
+  --budo-select-accent: #f5a99f;
+  --budo-select-selection: #342b2c;
 }
 .event-switcher__actions {
   display: flex;
@@ -46,9 +69,13 @@
     align-items: center;
     gap: 8px;
   }
-  .event-switcher--mobile select {
+  .event-switcher--mobile select,
+  .event-switcher--mobile .budo-select {
     flex: 1;
     width: 0;
+  }
+  .event-switcher--mobile select,
+  .event-switcher--mobile .budo-select__trigger {
     border-color: var(--control-border);
     background: var(--surface);
     color: var(--ink);

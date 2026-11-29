@@ -1,0 +1,603 @@
+/* Phase 9 owns only Changes presentation. No global tokens, shared controls,
+   routes, TaskDrawer, Tasks/Kanban or protected Team overrides. */
+.page.page--changes {
+  --change-navy: #0f2a44;
+  --change-coral: #f0766b;
+  --change-paper: #fffdf8;
+  --change-wash: #f7f2e9;
+  --change-accent: #943f36;
+  --change-display: "Trebuchet MS", "Segoe UI", ui-sans-serif, sans-serif;
+  --accent: var(--change-accent);
+  color: var(--ink);
+}
+:root[data-theme="dark"] .page--changes {
+  --change-paper: #122538;
+  --change-wash: #0c1b2a;
+  --change-accent: #f5a99f;
+}
+.page--changes .page-header {
+  align-items: start;
+  gap: 24px;
+  margin: 0 0 28px;
+}
+.page--changes .page-header > div:first-child {
+  max-width: 76ch;
+  min-width: 0;
+}
+.page--changes .page-header .eyebrow {
+  margin: 0 0 12px;
+  color: var(--change-accent);
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.6;
+}
+.page--changes .page-header h1 {
+  font-family: var(--change-display);
+  font-size: clamp(2rem, 3vw, 2.75rem);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  margin-bottom: 12px;
+}
+.page--changes .page-header__description {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+.page--changes .page-header__actions {
+  flex: 0 1 auto;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.page--changes .button {
+  font-size: 0.875rem;
+}
+.page--changes .button--primary {
+  color: var(--change-navy);
+  background: var(--change-coral);
+  border: 1px solid var(--change-coral);
+  box-shadow: none;
+  padding: 12px 18px;
+}
+.page--changes .change-back {
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 0.875rem;
+  text-underline-offset: 4px;
+}
+.page--changes .change-register {
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--change-paper);
+}
+.page--changes .change-register > li {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(150px, 0.55fr);
+  gap: 28px;
+  padding: 28px;
+}
+.page--changes .change-register > li:last-child {
+  border-bottom: 0;
+}
+.page--changes .change-register__main h2 {
+  margin: 0 0 6px;
+}
+.page--changes .change-register__title {
+  font-family: var(--change-display);
+  font-size: 1.3rem;
+  line-height: 1.35;
+}
+.page--changes .change-register__main > p {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  margin: 10px 0;
+}
+.page--changes .change-register__main .change-register__state {
+  display: block;
+  color: var(--change-accent);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  margin-top: 16px;
+}
+.page--changes .change-register__main time {
+  font-size: 0.8125rem;
+}
+.page--changes .change-register__coordination {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  padding-left: 22px;
+  border-left: 1px solid var(--line);
+}
+.page--changes .change-register__coordination > div > span {
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+.page--changes .change-register__coordination > div > p {
+  margin: 6px 0 0;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.page--changes .change-register__coordination > div[data-recorded="false"] > p {
+  color: var(--ink-soft);
+}
+.page--changes .change-register__fallback {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+.page--changes .change-register__fallback span {
+  font-weight: 700;
+}
+.page--changes .change-register__impact {
+  gap: 20px;
+}
+.page--changes .change-register__impact dd {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  font-weight: 650;
+}
+.page--changes .change-register__impact dt {
+  font-size: 0.8125rem;
+}
+.page--changes .change-detail__state {
+  display: inline-block;
+  margin: 0 0 24px;
+  padding: 7px 0;
+  border-bottom: 2px solid var(--change-coral);
+  color: var(--change-accent);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.page--changes h2 {
+  font-family: var(--change-display);
+  font-size: 1.4rem;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+.page--changes h3 {
+  line-height: 1.4;
+}
+.page--changes .change-narrative {
+  padding-bottom: 28px;
+  gap: 0;
+}
+.page--changes .change-narrative > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 0 40px;
+}
+.page--changes .change-narrative h2 {
+  grid-column: 1 / -1;
+  margin-bottom: 14px;
+  font-size: 1.1rem;
+}
+.page--changes .change-context {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.75;
+}
+.page--changes .change-narrative .change-metadata {
+  gap: 12px 24px;
+  align-content: start;
+}
+.page--changes dt {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.page--changes dd {
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.page--changes .change-coordination {
+  padding: 0;
+  margin-top: 28px;
+  border: 0;
+}
+.page--changes .change-coordination__heading {
+  margin-bottom: 24px;
+}
+.page--changes .change-coordination__heading h2 {
+  margin-bottom: 8px;
+}
+.page--changes .change-help {
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+.page--changes .change-primary-response {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 28px 32px;
+  align-items: start;
+  margin-top: 0;
+}
+.page--changes .change-decision-record {
+  padding: 28px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--change-paper);
+}
+.page--changes .change-decision-record[data-recorded="true"] {
+  --ink: #fffdf8;
+  --ink-soft: #c4cfdb;
+  color: var(--ink);
+  border-color: var(--change-navy);
+  background: var(--change-navy);
+}
+.page--changes .change-decision-record h3 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+}
+.page--changes .change-decision-record[data-recorded="true"] h3 {
+  color: #ffc1b8;
+}
+.page--changes .change-decision-record > .change-help {
+  margin: 0 0 18px;
+}
+.page--changes .change-decision-record > .change-authored-text {
+  margin: 20px 0 24px;
+  font-family: var(--change-display);
+  font-size: clamp(1.15rem, 1.65vw, 1.45rem);
+  line-height: 1.5;
+}
+.page--changes .change-decision-record .change-metadata {
+  padding-top: 18px;
+  border-top: 1px solid #ffffff30;
+  gap: 12px 28px;
+}
+.page--changes .change-decision-record .change-metadata :is(dt, dd, time) {
+  color: inherit;
+}
+.page--changes .change-decision-record .change-metadata dt {
+  color: var(--ink-soft);
+}
+.page--changes .change-routing {
+  min-width: 0;
+  padding: 4px 0;
+}
+.page--changes .change-response {
+  padding: 0;
+  border: 0;
+  margin: 0 0 22px;
+}
+.page--changes .change-response h3 {
+  margin: 0 0 8px;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+.page--changes .change-response__name {
+  margin: 0 0 10px;
+  font-family: var(--change-display);
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+.page--changes .change-response p:last-child {
+  margin: 0;
+  font-size: 0.875rem;
+}
+.page--changes .change-next {
+  padding: 16px 0 0 18px;
+  border-top: 1px solid var(--line);
+  border-left: 2px solid var(--change-coral);
+  background: transparent;
+  margin: 0;
+}
+.page--changes .change-next h3 {
+  margin: 0;
+  font-size: 0.875rem;
+}
+.page--changes .change-next p {
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+.page--changes .change-next .change-help {
+  font-size: 0.875rem;
+}
+.page--changes .change-recorded-response {
+  padding: 0 2px;
+}
+.page--changes .change-recorded-response h3 {
+  margin: 0 0 8px;
+  font-family: var(--change-display);
+  font-size: 1.2rem;
+}
+.page--changes .change-authored-text {
+  font-size: 1rem;
+  line-height: 1.75;
+}
+.page--changes .change-fallback {
+  min-width: 0;
+  margin: 0;
+  padding: 24px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 10px;
+  background: var(--change-wash);
+}
+.page--changes .change-fallback h3 {
+  margin: 0 0 8px;
+  font-family: var(--change-display);
+  font-size: 1.2rem;
+}
+.page--changes .change-fallback .change-help {
+  margin: 0 0 16px;
+}
+.page--changes .change-fallback .change-fallback__state {
+  margin-bottom: 12px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.page--changes .change-fallback .change-authored-text {
+  margin: 0;
+}
+.page--changes .change-impact {
+  margin-top: 36px;
+  border-top: 1px solid var(--line-strong);
+  padding-top: 28px;
+}
+.page--changes .change-impact h2 {
+  margin-bottom: 8px;
+}
+.page--changes .change-impact-summary {
+  grid-template-columns: minmax(0, 0.5fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  padding-block: 20px;
+  margin: 24px 0;
+}
+.page--changes .change-impact-count {
+  font-size: 1.3rem;
+  font-variant-numeric: tabular-nums;
+}
+.page--changes .change-impact-summary ul {
+  gap: 6px;
+}
+.page--changes .change-impact-breakdown {
+  gap: 18px;
+  margin-bottom: 18px;
+}
+.page--changes .change-impact-breakdown > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 2px solid var(--line-strong);
+}
+.page--changes .change-impact-breakdown dt {
+  margin: 0;
+}
+.page--changes .change-impact-group {
+  margin-top: 28px;
+}
+.page--changes .change-impact-group h4 {
+  margin: 0;
+  font-size: 1rem;
+}
+.page--changes .change-impact-task {
+  padding: 18px 0;
+}
+.page--changes .change-task-title {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.page--changes .change-impact-task dl {
+  gap: 18px;
+  margin: 10px 0 0;
+}
+.page--changes .change-task-status .status-badge {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.page--changes [aria-labelledby="change-impact-blocked"] {
+  border-left: 2px solid var(--risk);
+  padding-left: 18px;
+}
+.page--changes [aria-labelledby="change-impact-overdue"] {
+  border-left: 2px solid var(--warning);
+  padding-left: 18px;
+}
+.page--changes .change-form {
+  max-width: 1020px;
+  padding: 32px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--change-paper);
+}
+.page--changes .change-form > h2 {
+  margin-bottom: 28px;
+}
+.page--changes .change-field {
+  margin-bottom: 24px;
+}
+.page--changes .change-field :is(label, small) {
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.page--changes .change-field textarea {
+  font-size: 1rem;
+  line-height: 1.65;
+}
+.page--changes .change-form .change-coordination-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 24px;
+  margin: 24px 0 8px;
+  padding-top: 12px;
+}
+.page--changes .change-coordination-form :is(legend, .change-help) {
+  grid-column: 1 / -1;
+}
+.page--changes .change-coordination-form legend {
+  padding-top: 12px;
+  font-family: var(--change-display);
+  font-size: 1.2rem;
+}
+.page--changes .change-coordination-form .change-field:has(#change-decision) {
+  grid-column: 1 / -1;
+}
+.page--changes .change-selection legend {
+  font-family: var(--change-display);
+  font-size: 1.2rem;
+}
+.page--changes .change-choice {
+  padding: 18px 0;
+}
+.page--changes .change-choice strong {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.page--changes .change-choice__context {
+  font-size: 0.875rem;
+}
+.page--changes .notice {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+.page--changes[data-read-state="loading"] > [role="status"] {
+  padding: 28px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--change-paper);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+.page--changes .empty-state {
+  min-height: 280px;
+  border-style: solid;
+  background: var(--change-paper);
+}
+@media (max-width: 1100px) {
+  .page--changes .change-register > li {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 20px 28px;
+  }
+  .page--changes .change-register__impact {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 36px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .page--changes .change-primary-response {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+@media (max-width: 768px) {
+  .page--changes .change-narrative > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .page--changes .change-narrative h2 {
+    margin: 0;
+  }
+  .page--changes .page-header {
+    flex-direction: column;
+    gap: 18px;
+  }
+  .page--changes .page-header__actions {
+    justify-content: start;
+  }
+  .page--changes .change-primary-response {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page--changes .change-response {
+    margin-bottom: 20px;
+  }
+  .page--changes .change-impact-summary {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .page--changes .change-impact-summary > div:first-child {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .page--changes .change-impact-summary > div:first-child dt {
+    margin: 0;
+  }
+}
+@media (max-width: 600px) {
+  .page--changes .page-header__actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .page--changes .page-header__actions .button {
+    padding-inline: 12px;
+  }
+  .page--changes .change-register > li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding: 22px 18px;
+  }
+  .page--changes .change-register__coordination {
+    padding: 16px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .page--changes .change-register__impact {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 18px;
+  }
+  .page--changes .change-register__title {
+    font-size: 1.2rem;
+  }
+  .page--changes .change-detail__state {
+    margin-bottom: 20px;
+  }
+  .page--changes .change-coordination {
+    margin-top: 24px;
+  }
+  .page--changes .change-decision-record,
+  .page--changes .change-fallback {
+    padding: 22px 18px;
+  }
+  .page--changes .change-decision-record > .change-authored-text {
+    font-size: 1.2rem;
+  }
+  .page--changes .change-impact-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page--changes .change-impact-summary > div:first-child {
+    grid-column: auto;
+  }
+  .page--changes .change-impact-breakdown {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+  }
+  .page--changes .change-impact-task dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .page--changes .change-form {
+    padding: 24px 18px;
+  }
+  .page--changes .change-form .change-coordination-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page--changes .change-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page.page--changes *,
+  .page.page--changes *::before,
+  .page.page--changes *::after {
+    animation: none;
+    transition: none;
+    scroll-behavior: auto;
+  }
+}

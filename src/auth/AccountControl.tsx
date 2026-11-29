@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { LogOut, UserRound } from "lucide-react";
+import { ChevronDown, LogOut, UserRound } from "lucide-react";
 import { AppLink } from "../components/AppLink.tsx";
 import { avatarInitials } from "./profile.ts";
 import { BrandWordmark } from "../components/BrandWordmark.tsx";
@@ -76,6 +76,7 @@ export function AccountControl({
           if (menu.current) menu.current.open = false;
           onNavigate(href);
         }}
+        title={t("profile.title")}
         className="account-control__profile"
         aria-current={
           window.location.pathname === "/account" ? "page" : undefined
@@ -86,6 +87,7 @@ export function AccountControl({
       </AppLink>
       <button
         type="button"
+        title={t("auth.logout")}
         onClick={logout}
         disabled={busy || state.accountBusy}
       >
@@ -113,6 +115,11 @@ export function AccountControl({
     >
       <summary aria-label={t("auth.account")}>
         <BrandWordmark compact />
+        <ChevronDown
+          className="account-control__disclosure"
+          size={16}
+          aria-hidden="true"
+        />
       </summary>
       <div className="account-control__menu">{controls}</div>
     </details>

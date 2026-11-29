@@ -1,0 +1,311 @@
+/* Shell chrome only. Page/Team tokens and shared overlay behavior stay owned
+   by their existing surfaces. The Event selector retains its top-layer/fallback. */
+.app-shell--experience > .sidebar {
+  --nav: #0f2a44;
+  --nav-text: #f6f8fb;
+  --nav-muted: #bccbd9;
+  --nav-link: #d3deea;
+  --nav-border: #3e556c;
+  --nav-raised: #18364f;
+  --nav-hover: #203e58;
+  --nav-active: #f6f3ef;
+  --nav-accent: #f0766b;
+  --nav-gold: #ffb6ab;
+  --nav-section: #bccbd9;
+  --nav-footer: #bccbd9;
+  --focus-ring: #ffb6ab;
+  padding-inline: 16px;
+  border-right-color: #304b64;
+}
+.app-shell--experience .sidebar__brand {
+  padding: 4px 8px 24px;
+}
+.app-shell--experience .sidebar .brand-wordmark__tag {
+  margin-top: 9px;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  letter-spacing: 0.025em;
+  text-transform: none;
+}
+.app-shell--experience .sidebar__event {
+  gap: 12px;
+  padding: 18px 12px;
+  border-left: 3px solid #f0766b;
+  border-block-color: #3e556c;
+  background: #142f48;
+}
+.app-shell--experience .sidebar__event-label {
+  color: #ffb6ab;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  letter-spacing: 0.07em;
+}
+.app-shell--experience .sidebar__event > strong {
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.app-shell--experience .sidebar__event > span {
+  align-items: flex-start;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.app-shell--experience .sidebar__event > span > svg {
+  flex: 0 0 auto;
+  margin-top: 3px;
+}
+.app-shell--experience .sidebar .event-switcher .budo-select {
+  --surface-subtle: #203e58;
+  --budo-select-accent: #ffb6ab;
+  --budo-select-selection: #244158;
+}
+.app-shell--experience .sidebar .event-switcher__actions a {
+  font-size: 0.8rem;
+  text-underline-offset: 4px;
+}
+.app-shell--experience .sidebar__nav {
+  flex-shrink: 0;
+  gap: 5px;
+  margin-block: 24px;
+}
+.app-shell--experience .sidebar__nav > p {
+  margin: 0 12px 8px;
+  color: #bccbd9;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+}
+.app-shell--experience .sidebar__link {
+  min-height: 46px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.app-shell--experience .sidebar__link > span {
+  overflow-wrap: anywhere;
+}
+.app-shell--experience .sidebar__link[aria-current="page"] {
+  color: #0f2a44;
+  background: #f6f3ef;
+  box-shadow: inset 3px 0 0 #f0766b;
+}
+.app-shell--experience .sidebar__link[aria-current="page"] svg:first-child {
+  color: #943f36;
+}
+.app-shell--experience .sidebar__footer {
+  align-items: flex-start;
+  padding: 16px 8px 4px;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+.app-shell--experience .sidebar__footer .demo-dot {
+  flex: 0 0 auto;
+  margin-top: 5px;
+  background: #f0766b;
+  box-shadow: none;
+}
+.app-shell--experience .account-control--desktop {
+  margin: auto 4px 0;
+  padding-top: 16px;
+}
+.app-shell--experience .account-control__identity {
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.app-shell--experience .account-control--desktop .account-avatar {
+  width: 34px;
+  height: 34px;
+  color: #0f2a44;
+  background: #f5c6bf;
+  font-size: 0.8rem;
+}
+.app-shell--experience .account-control__name {
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+.app-shell--experience .account-control--desktop .account-control__profile,
+.app-shell--experience .account-control--desktop > button {
+  display: flex;
+  width: 100%;
+  gap: 10px;
+  margin: 0;
+  padding: 10px;
+  border-radius: 5px;
+  font-size: 0.85rem;
+}
+.app-shell--experience
+  .account-control--desktop
+  .account-control__profile:hover,
+.app-shell--experience .account-control--desktop > button:hover {
+  background: #203e58;
+}
+.app-shell--experience .account-control__profile[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-color: #f0766b;
+  text-underline-offset: 5px;
+}
+.app-shell--experience > .app-header {
+  gap: 14px;
+  background: var(--canvas);
+  backdrop-filter: none;
+}
+.app-shell--experience .app-header__orientation {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: baseline;
+  gap: 12px;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.app-shell--experience .app-header__orientation strong {
+  color: var(--ink);
+  font-weight: 650;
+}
+.app-shell--experience .app-header > .preference-controls .preference-button {
+  min-height: 34px;
+  min-width: 34px;
+  font-size: 0.75rem;
+}
+.app-shell--experience
+  .app-header
+  > .preference-controls
+  .preference-button[aria-pressed="true"] {
+  color: var(--ink);
+  box-shadow: inset 0 -2px #f0766b;
+}
+.app-shell--experience .account-control__disclosure {
+  flex: 0 0 auto;
+  color: var(--ink-soft);
+}
+.app-shell--experience .account-control--mobile summary {
+  gap: 8px;
+}
+.app-shell--experience .account-control__menu {
+  z-index: 2;
+  border-top: 3px solid #f0766b;
+  border-radius: 6px;
+  padding: 18px;
+}
+.app-shell--experience .account-control__menu .account-control__profile,
+.app-shell--experience .account-control__menu button {
+  display: flex;
+  width: 100%;
+  padding: 10px 8px;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.app-shell--experience .account-control__menu .account-control__profile:hover,
+.app-shell--experience .account-control__menu button:hover {
+  background: var(--surface-soft);
+}
+.app-shell--experience .sidebar :is(a, button, select):focus-visible,
+.app-shell--experience
+  .app-header
+  :is(a, button, select, summary):focus-visible,
+.app-shell--experience .mobile-nav a:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+@media (min-width: 961px) and (max-height: 768px) {
+  .app-shell--experience .sidebar__brand {
+    padding-block: 0 16px;
+  }
+  .app-shell--experience .sidebar__nav {
+    margin-block: 18px;
+  }
+  .app-shell--experience .sidebar__event {
+    padding-block: 12px;
+    gap: 8px;
+  }
+}
+@media (max-width: 960px) {
+  .app-shell--experience .app-header__orientation {
+    display: none;
+  }
+  .app-shell--experience > .app-header {
+    gap: 8px;
+  }
+  .app-shell--experience .app-header .brand-wordmark {
+    margin-right: 0;
+  }
+  .app-shell--experience .app-header > .preference-controls {
+    margin-left: auto;
+  }
+  .app-shell--experience .app-header > .event-switcher--mobile {
+    padding-top: 6px;
+    border-top: 1px solid var(--line);
+  }
+  .app-shell--experience .event-switcher--mobile .budo-select__trigger,
+  .app-shell--experience .event-switcher--mobile select {
+    font-size: 0.9rem;
+  }
+  .app-shell--experience .mobile-nav {
+    gap: 2px;
+    box-shadow: none;
+    border-top: 2px solid var(--line-strong);
+  }
+  .app-shell--experience .mobile-nav__link {
+    gap: 5px;
+    padding: 6px 1px;
+    border-radius: 4px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+  .app-shell--experience .mobile-nav__link[aria-current="page"] {
+    color: #f6f8fb;
+    background: #0f2a44;
+    box-shadow: inset 0 3px #f0766b;
+  }
+}
+@media (max-width: 520px) {
+  .app-shell--experience .app-header > .preference-controls .preference-button {
+    min-width: 29px;
+    min-height: 36px;
+    padding-inline: 5px;
+  }
+  .app-shell--experience .app-header .brand-wordmark__text {
+    display: none;
+  }
+  .app-shell--experience .app-header .brand-wordmark {
+    grid-template-columns: 26px;
+  }
+  .app-shell--experience .app-header .brand-wordmark__mark {
+    width: 26px;
+    height: 26px;
+  }
+  .app-shell--experience .mobile-nav__link {
+    font-size: 0.66rem;
+  }
+}
+@media (max-width: 360px) {
+  .app-shell--experience .mobile-nav {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .app-shell--experience .mobile-nav__link {
+    min-height: 44px;
+    flex-direction: row;
+    gap: 6px;
+    padding-inline: 4px;
+    font-size: 0.75rem;
+  }
+  .app-shell--experience .mobile-nav__link > svg {
+    flex: 0 0 auto;
+  }
+  .app-shell--experience > .app-main {
+    padding-bottom: calc(144px + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (forced-colors: active) {
+  .app-shell--experience .sidebar__link[aria-current="page"],
+  .app-shell--experience .mobile-nav__link[aria-current="page"] {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+}

@@ -1,0 +1,22 @@
+/* Opt-in only. The node stays in its logical DOM/focus owner; the browser
+   promotes its paint box beyond clipping ancestors. No portal or z-index fix. */
+.budo-select .budo-select__listbox[popover="manual"] {
+  position: fixed;
+  inset: auto;
+  z-index: auto;
+  margin: 0;
+}
+
+.budo-select .budo-select__listbox[popover="manual"]::backdrop {
+  background: transparent;
+  pointer-events: none;
+}
+
+.budo-select
+  .budo-select__listbox[popover="manual"]
+  .budo-select__option
+  > span {
+  display: block;
+  color: inherit;
+  font: inherit;
+}

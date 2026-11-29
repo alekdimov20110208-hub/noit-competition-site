@@ -331,3 +331,11 @@ Owner clarified the additional T3 application. Preserved all five Tasks and thre
 - Added BG/EN signup, safe verification continuation and direct Create Event from the empty Dashboard.
 - Public signup remains OFF by default; hosted activation is blocked pending separate approval and independent review.
 - Added isolated security/SQL/browser tests and [implementation evidence](docs/BUDOGRAPH_D5_B1_PUBLIC_REGISTRATION.md). No deployment or new migration/dependency.
+
+## PS01 — 2026-11-28 (local review only)
+
+Added persistent seminar configuration/entities/sessions, authoritative domain integration, actual task links, Organizer-recorded consent, exact approval, atomic PostgreSQL application, durable receipts and event/relationship guards. Added local PostgreSQL/bootstrap/account workflows, two real browser seminar scenarios and security/concurrency/migration evidence. Preserved RC3.1 and predecessors; no commits or publication. Human acceptance pending.
+
+## PS01.1 — 2026-11-28
+
+39 локализирани теми за контекстна помощ; конкретни заглавия и подредба на семинарните форми според ширината на диалога; общ стил на native отметките; изрични локализирани дати и 24-часов вход за семинарни часове. Без промени по сървърна бизнес логика, алгоритми, миграции или зависимости.

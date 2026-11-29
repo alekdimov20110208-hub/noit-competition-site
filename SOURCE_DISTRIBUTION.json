@@ -2,6 +2,5 @@
   "schemaVersion": 1,
   "kind": "unpublished-source-candidate",
   "baseCommit": "fd3977c13c5cb61ac87748a841fdb4032ba49cbf",
-  "recoveryOnly": true,
-  "notice": "Historical ordinary-event recovery; exact19 only; never primary2.0"
+  "notice": "Local PUB02.2 operational candidate, based on accepted PUB01.1. Verify the exact eventual published commit; no publication has occurred."
 }

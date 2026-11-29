@@ -161,6 +161,16 @@ export async function runMigrations(
   directory: string,
 ): Promise<{ applied: number; alreadyApplied: number }> {
   const migrations = await discoverMigrations(directory);
+  return runMigrationFiles(pool, migrations);
+}
+
+// Explicit inventories share the same lock/transaction/checksum runner. The
+// historical fresh-only activator uses the immutable 0001-0016 subset; current
+// production always supplies the full reviewed canonical directory.
+export async function runMigrationFiles(
+  pool: MigrationPool,
+  migrations: MigrationFile[],
+): Promise<{ applied: number; alreadyApplied: number }> {
   let client: MigrationClient;
   try {
     client = await pool.connect();

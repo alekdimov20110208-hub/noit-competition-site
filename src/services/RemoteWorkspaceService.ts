@@ -303,6 +303,7 @@ export interface TasksReadService {
 }
 
 export interface EventFields {
+  eventType?:"general"|"seminar";
   name: string;
   startDate: string;
   endDate: string;
@@ -830,6 +831,7 @@ export class RemoteWorkspaceService
       startDate: fields.startDate,
       endDate: fields.endDate,
       timezone: fields.timezone,
+      ...(!update&&fields.eventType?{eventType:fields.eventType}:{}),
       ...(update ? { expectedVersion: update.expectedVersion } : {}),
     };
     let response: Response;
@@ -880,6 +882,7 @@ export class RemoteWorkspaceService
         try {
           const raw = record(record(await response.json()).fields);
           const safeCodes: Record<keyof EventFieldErrors, readonly string[]> = {
+            eventType: ["INVALID_EVENT_TYPE"],
             name: ["INVALID_NAME"],
             startDate: ["INVALID_DATE"],
             endDate: ["INVALID_DATE", "END_BEFORE_START"],

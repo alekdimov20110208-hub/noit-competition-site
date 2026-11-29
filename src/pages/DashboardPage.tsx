@@ -21,7 +21,11 @@ import {
 import { OperationalFocus } from "./dashboard/OperationalFocus.tsx";
 import { PreparationTimeline } from "./dashboard/PreparationTimeline.tsx";
 import { TeamPressure } from "./dashboard/TeamPressure.tsx";
+import { MemberEventFrame } from "./dashboard/MemberEventFrame.tsx";
 import "./dashboard/integration.css";
+import "./event-command-center.css";
+import "./dashboard/event-command-center.css";
+import "./dashboard/member-dashboard.css";
 
 interface DashboardPageProps {
   now: Date;
@@ -94,19 +98,46 @@ export function DashboardPage({
       first.id.localeCompare(second.id),
   );
   const timeline = buildPreparationTimeline(eventTasks, milestones, now);
+  const isMember = currentEvent.membership.accessRole === "MEMBER";
+  const overview = (
+    <EventOverview
+      event={event}
+      readiness={readiness}
+      counts={counts}
+      teamCount={state.teamMembers.length}
+      onNavigate={onNavigate}
+    />
+  );
 
   return (
-    <div className="page page--dashboard">
-      <EventOverview
-        event={event}
-        readiness={readiness}
-        counts={counts}
-        teamCount={state.teamMembers.length}
-        onNavigate={onNavigate}
-      />
+    <div
+      className={
+        isMember
+          ? "page page--dashboard member-dashboard"
+          : "page page--dashboard"
+      }
+    >
+      {isMember ? (
+        <MemberEventFrame
+          member={members.get(currentEvent.membership.id)}
+          archived={currentEvent.archived}
+        >
+          {overview}
+        </MemberEventFrame>
+      ) : (
+        overview
+      )}
 
       <div className="dashboard-command-grid">
         <OperationalFocus
+          memberContext={
+            isMember
+              ? {
+                  id: currentEvent.membership.id,
+                  archived: currentEvent.archived,
+                }
+              : undefined
+          }
           expanded={focusExpanded}
           onExpandedChange={onFocusExpandedChange}
           tasks={attention}
@@ -119,6 +150,16 @@ export function DashboardPage({
           now={now}
           onOpenTask={onOpenTask}
         />
+        <ChangeImpact
+          memberView={isMember}
+          changes={eventChanges}
+          error={changeReadError}
+          event={currentEvent}
+          onRefresh={onRefresh}
+          now={now}
+          onNavigate={onNavigate}
+          onOpenTask={onOpenTask}
+        />
         <PreparationTimeline
           entries={timeline}
           members={members}
@@ -126,16 +167,6 @@ export function DashboardPage({
           onOpenTask={onOpenTask}
         />
       </div>
-
-      <ChangeImpact
-        changes={eventChanges}
-        error={changeReadError}
-        event={currentEvent}
-        onRefresh={onRefresh}
-        now={now}
-        onNavigate={onNavigate}
-        onOpenTask={onOpenTask}
-      />
 
       <TeamPressure workloads={workloads} onNavigate={onNavigate} />
     </div>

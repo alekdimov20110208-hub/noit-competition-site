@@ -1,0 +1,4143 @@
+{
+  "schemaVersion": "budograph.seminar-foundation.v1",
+  "synthetic": true,
+  "revision": "1",
+  "event": {
+    "id": "EV-SYN-01",
+    "label": "Synthetic two-day aikido seminar",
+    "discipline": "aikido",
+    "startDate": "2027-02-13",
+    "endDate": "2027-02-14",
+    "timeZone": "Europe/Sofia",
+    "organizerRefId": "M1",
+    "venueId": "VENUE-SYN-01",
+    "operatingWindows": [
+      {
+        "date": "2027-02-13",
+        "startTime": "09:00",
+        "endTime": "12:00"
+      },
+      {
+        "date": "2027-02-14",
+        "startTime": "09:00",
+        "endTime": "12:00"
+      }
+    ]
+  },
+  "policy": {
+    "id": "SYN-SEMINAR-OPS",
+    "version": "1",
+    "ownerMemberRefId": "M1",
+    "policyOrigin": "synthetic-organizer-configuration",
+    "groupMembershipAssumption": "disjoint",
+    "requiredLeadCount": 1,
+    "setupMinutes": 0,
+    "instructorBreakMinutes": 15,
+    "groupBreakMinutes": 15,
+    "zoneTurnaroundMinutes": 15,
+    "equipmentTurnaroundMinutes": 15,
+    "equipmentRequirements": [
+      {
+        "practiceType": "jo",
+        "equipmentType": "jo",
+        "unitsPerParticipant": 1
+      },
+      {
+        "practiceType": "bokken",
+        "equipmentType": "bokken",
+        "unitsPerParticipant": 1
+      }
+    ]
+  },
+  "membershipReferences": [
+    {
+      "id": "M1",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "label": "Synthetic organizer reference",
+      "declaredRole": "ORGANIZER"
+    },
+    {
+      "id": "M2",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "label": "Synthetic helper reference",
+      "declaredRole": "MEMBER"
+    }
+  ],
+  "instructors": [
+    {
+      "id": "I1",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "label": "Instructor Alpha",
+      "discipline": "aikido",
+      "capabilities": [
+        {
+          "practiceType": "tai-jutsu",
+          "allowedGroupIds": [
+            "G1",
+            "G2"
+          ],
+          "evidenceState": "synthetic-confirmed",
+          "verifiedByMemberRefId": "M1"
+        },
+        {
+          "practiceType": "jo",
+          "allowedGroupIds": [
+            "G1",
+            "G2"
+          ],
+          "evidenceState": "synthetic-confirmed",
+          "verifiedByMemberRefId": "M1"
+        },
+        {
+          "practiceType": "bokken",
+          "allowedGroupIds": [
+            "G1",
+            "G2"
+          ],
+          "evidenceState": "synthetic-confirmed",
+          "verifiedByMemberRefId": "M1"
+        }
+      ],
+      "availability": [
+        {
+          "interval": {
+            "startAt": "2027-02-13T08:30:00+02:00",
+            "endAt": "2027-02-13T12:00:00+02:00"
+          },
+          "state": "available"
+        },
+        {
+          "interval": {
+            "startAt": "2027-02-14T08:30:00+02:00",
+            "endAt": "2027-02-14T12:00:00+02:00"
+          },
+          "state": "available"
+        }
+      ]
+    },
+    {
+      "id": "I2",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "label": "Instructor Beta",
+      "discipline": "aikido",
+      "capabilities": [
+        {
+          "practiceType": "tai-jutsu",
+          "allowedGroupIds": [
+            "G1",
+            "G2"
+          ],
+          "evidenceState": "synthetic-confirmed",
+          "verifiedByMemberRefId": "M1"
+        },
+        {
+          "practiceType": "jo",
+          "allowedGroupIds": [
+            "G1",
+            "G2"
+          ],
+          "evidenceState": "synthetic-confirmed",
+          "verifiedByMemberRefId": "M1"
+        },
+        {
+          "practiceType": "bokken",
+          "allowedGroupIds": [
+            "G1",
+            "G2"
+          ],
+          "evidenceState": "synthetic-confirmed",
+          "verifiedByMemberRefId": "M1"
+        }
+      ],
+      "availability": [
+        {
+          "interval": {
+            "startAt": "2027-02-13T08:30:00+02:00",
+            "endAt": "2027-02-13T12:00:00+02:00"
+          },
+          "state": "available"
+        },
+        {
+          "interval": {
+            "startAt": "2027-02-14T08:30:00+02:00",
+            "endAt": "2027-02-14T12:00:00+02:00"
+          },
+          "state": "available"
+        }
+      ]
+    },
+    {
+      "id": "I3",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "label": "Instructor Gamma",
+      "discipline": "aikido",
+      "capabilities": [
+        {
+          "practiceType": "tai-jutsu",
+          "allowedGroupIds": [
+            "G1",
+            "G2"
+          ],
+          "evidenceState": "synthetic-confirmed",
+          "verifiedByMemberRefId": "M1"
+        },
+        {
+          "practiceType": "jo",
+          "allowedGroupIds": [
+            "G1",
+            "G2"
+          ],
+          "evidenceState": "synthetic-confirmed",
+          "verifiedByMemberRefId": "M1"
+        },
+        {
+          "practiceType": "bokken",
+          "allowedGroupIds": [
+            "G1",
+            "G2"
+          ],
+          "evidenceState": "synthetic-confirmed",
+          "verifiedByMemberRefId": "M1"
+        }
+      ],
+      "availability": [
+        {
+          "interval": {
+            "startAt": "2027-02-13T08:30:00+02:00",
+            "endAt": "2027-02-13T12:00:00+02:00"
+          },
+          "state": "available"
+        },
+        {
+          "interval": {
+            "startAt": "2027-02-14T08:30:00+02:00",
+            "endAt": "2027-02-14T12:00:00+02:00"
+          },
+          "state": "available"
+        }
+      ]
+    }
+  ],
+  "clubs": [
+    {
+      "id": "C1",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "label": "Club Alpha",
+      "confirmation": "confirmed"
+    },
+    {
+      "id": "C2",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "label": "Club Beta",
+      "confirmation": "confirmed"
+    }
+  ],
+  "groups": [
+    {
+      "id": "G1",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "label": "Fundamentals group",
+      "expectedHeadcount": 12,
+      "discipline": "aikido",
+      "rankScope": "foundation",
+      "compositionConfirmed": true
+    },
+    {
+      "id": "G2",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "label": "Continuing group",
+      "expectedHeadcount": 10,
+      "discipline": "aikido",
+      "rankScope": "continuing",
+      "compositionConfirmed": true
+    }
+  ],
+  "physicalSegments": [
+    {
+      "id": "A",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "label": "Physical segment A"
+    },
+    {
+      "id": "B",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "label": "Physical segment B"
+    }
+  ],
+  "zones": [
+    {
+      "id": "Z1",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "label": "Tatami Alpha",
+      "configuredCapacity": 24,
+      "usableAreaM2": 100,
+      "availability": [
+        {
+          "startAt": "2027-02-13T08:30:00+02:00",
+          "endAt": "2027-02-13T12:00:00+02:00"
+        },
+        {
+          "startAt": "2027-02-14T08:30:00+02:00",
+          "endAt": "2027-02-14T12:00:00+02:00"
+        }
+      ]
+    },
+    {
+      "id": "Z2",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "label": "Tatami Beta",
+      "configuredCapacity": 16,
+      "usableAreaM2": 64,
+      "availability": [
+        {
+          "startAt": "2027-02-13T08:30:00+02:00",
+          "endAt": "2027-02-13T12:00:00+02:00"
+        },
+        {
+          "startAt": "2027-02-14T08:30:00+02:00",
+          "endAt": "2027-02-14T12:00:00+02:00"
+        }
+      ]
+    }
+  ],
+  "equipmentPools": [
+    {
+      "id": "P-JO",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "label": "Jo equipment pool",
+      "equipmentType": "jo",
+      "totalUnits": 18,
+      "unavailableUnits": 0,
+      "venueId": "VENUE-SYN-01"
+    },
+    {
+      "id": "P-BOK",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "label": "Bokken equipment pool",
+      "equipmentType": "bokken",
+      "totalUnits": 16,
+      "unavailableUnits": 0,
+      "venueId": "VENUE-SYN-01"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "S1",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "G1 tai-jutsu session",
+      "practiceType": "tai-jutsu",
+      "interval": {
+        "startAt": "2027-02-13T09:00:00+02:00",
+        "endAt": "2027-02-13T10:00:00+02:00"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "S2",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "G2 tai-jutsu session",
+      "practiceType": "tai-jutsu",
+      "interval": {
+        "startAt": "2027-02-13T09:00:00+02:00",
+        "endAt": "2027-02-13T10:00:00+02:00"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "S3",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "G2 jo session",
+      "practiceType": "jo",
+      "interval": {
+        "startAt": "2027-02-13T10:15:00+02:00",
+        "endAt": "2027-02-13T11:15:00+02:00"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "S4",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "G1 bokken session",
+      "practiceType": "bokken",
+      "interval": {
+        "startAt": "2027-02-13T10:15:00+02:00",
+        "endAt": "2027-02-13T11:15:00+02:00"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "S5",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "G1 bokken session",
+      "practiceType": "bokken",
+      "interval": {
+        "startAt": "2027-02-14T09:00:00+02:00",
+        "endAt": "2027-02-14T10:00:00+02:00"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "S6",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "G2 jo session",
+      "practiceType": "jo",
+      "interval": {
+        "startAt": "2027-02-14T09:00:00+02:00",
+        "endAt": "2027-02-14T10:00:00+02:00"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "S7",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "G1 jo session",
+      "practiceType": "jo",
+      "interval": {
+        "startAt": "2027-02-14T10:15:00+02:00",
+        "endAt": "2027-02-14T11:15:00+02:00"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "S8",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "G2 bokken session",
+      "practiceType": "bokken",
+      "interval": {
+        "startAt": "2027-02-14T10:15:00+02:00",
+        "endAt": "2027-02-14T11:15:00+02:00"
+      },
+      "status": "planned"
+    }
+  ],
+  "taskReferences": [
+    {
+      "id": "T1",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Review teaching roster",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T2",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Review G1 briefing",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M2",
+      "status": "completed"
+    },
+    {
+      "id": "T3",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Review G2 weapons briefing",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M2",
+      "status": "completed"
+    },
+    {
+      "id": "T4",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Publish final program",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T5",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Prepare zone Z2",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M2",
+      "status": "completed"
+    },
+    {
+      "id": "T6",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Arrange refreshments",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M2",
+      "status": "completed"
+    },
+    {
+      "id": "T100",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 0",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T101",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 1",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T102",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 2",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T103",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 3",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T104",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 4",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T105",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 5",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T106",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 6",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T107",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 7",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T108",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 8",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T109",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 9",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T110",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 10",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T111",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 11",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T112",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 12",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T113",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 13",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T114",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 14",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T115",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 15",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T116",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 16",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T117",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 17",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T118",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 18",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T119",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 19",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T120",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 20",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T121",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 21",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T122",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 22",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T123",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 23",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T124",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 24",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T125",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 25",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T126",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 26",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T127",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 27",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T128",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 28",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T129",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 29",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T130",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 30",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T131",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 31",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T132",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 32",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T133",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 33",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T134",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 34",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T135",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 35",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T136",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 36",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T137",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 37",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T138",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 38",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T139",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 39",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T140",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 40",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T141",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 41",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T142",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 42",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T143",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 43",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T144",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 44",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T145",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 45",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T146",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 46",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T147",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 47",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T148",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 48",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T149",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 49",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T150",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 50",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T151",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 51",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T152",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 52",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T153",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 53",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T154",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 54",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T155",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 55",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T156",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 56",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T157",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 57",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T158",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 58",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T159",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 59",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T160",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 60",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T161",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 61",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T162",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 62",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T163",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 63",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T164",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 64",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T165",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 65",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T166",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 66",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T167",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 67",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T168",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 68",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T169",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 69",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T170",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 70",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T171",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 71",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T172",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 72",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T173",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 73",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T174",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 74",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T175",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 75",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T176",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 76",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T177",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 77",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T178",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 78",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T179",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 79",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T180",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 80",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T181",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 81",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T182",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 82",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T183",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 83",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T184",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 84",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T185",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 85",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T186",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 86",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T187",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 87",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T188",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 88",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T189",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 89",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T190",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 90",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T191",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 91",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T192",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 92",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T193",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 93",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T194",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 94",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T195",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 95",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T196",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 96",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T197",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 97",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T198",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 98",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T199",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 99",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T200",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 100",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T201",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 101",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T202",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 102",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T203",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 103",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T204",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 104",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T205",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 105",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T206",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 106",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T207",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 107",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T208",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 108",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T209",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 109",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T210",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 110",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T211",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 111",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T212",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 112",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T213",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 113",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T214",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 114",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T215",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 115",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T216",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 116",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T217",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 117",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T218",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 118",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T219",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 119",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T220",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 120",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T221",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 121",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T222",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 122",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T223",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 123",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T224",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 124",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T225",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 125",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T226",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 126",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T227",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 127",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T228",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 128",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T229",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 129",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T230",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 130",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T231",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 131",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T232",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 132",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T233",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 133",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T234",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 134",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T235",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 135",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T236",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 136",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T237",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 137",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T238",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 138",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T239",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 139",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T240",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 140",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T241",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 141",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T242",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 142",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T243",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 143",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T244",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 144",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T245",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 145",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T246",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 146",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T247",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 147",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T248",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 148",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T249",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 149",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T250",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 150",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T251",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 151",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T252",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 152",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T253",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 153",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T254",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 154",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T255",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 155",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T256",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 156",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T257",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 157",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T258",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 158",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T259",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 159",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T260",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 160",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T261",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 161",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T262",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 162",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T263",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 163",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T264",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 164",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T265",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 165",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T266",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 166",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T267",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 167",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T268",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 168",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T269",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 169",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T270",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 170",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T271",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 171",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T272",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 172",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T273",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 173",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T274",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 174",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T275",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 175",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T276",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 176",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T277",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 177",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T278",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 178",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T279",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 179",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T280",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 180",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T281",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 181",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T282",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 182",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T283",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 183",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T284",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 184",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T285",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 185",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T286",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 186",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T287",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 187",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T288",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 188",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T289",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 189",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T290",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 190",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T291",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 191",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T292",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 192",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    },
+    {
+      "id": "T293",
+      "eventId": "EV-SYN-01",
+      "version": 1,
+      "title": "Synthetic chain 193",
+      "deadline": "2027-02-12",
+      "deadlineTime": "17:00",
+      "assignedMemberRefId": "M1",
+      "status": "completed"
+    }
+  ],
+  "relationships": [
+    {
+      "kind": "teaching_assignment",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S1",
+      "instructorId": "I1",
+      "role": "lead",
+      "confirmation": "confirmed",
+      "sourceRevision": "1"
+    },
+    {
+      "kind": "session_group",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S1",
+      "groupId": "G1"
+    },
+    {
+      "kind": "session_zone_allocation",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S1",
+      "zoneId": "Z1",
+      "mode": "exclusive"
+    },
+    {
+      "kind": "teaching_assignment",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S2",
+      "instructorId": "I2",
+      "role": "lead",
+      "confirmation": "confirmed",
+      "sourceRevision": "1"
+    },
+    {
+      "kind": "session_group",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S2",
+      "groupId": "G2"
+    },
+    {
+      "kind": "session_zone_allocation",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S2",
+      "zoneId": "Z2",
+      "mode": "exclusive"
+    },
+    {
+      "kind": "teaching_assignment",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S3",
+      "instructorId": "I1",
+      "role": "lead",
+      "confirmation": "confirmed",
+      "sourceRevision": "1"
+    },
+    {
+      "kind": "session_group",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S3",
+      "groupId": "G2"
+    },
+    {
+      "kind": "session_zone_allocation",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S3",
+      "zoneId": "Z1",
+      "mode": "exclusive"
+    },
+    {
+      "kind": "equipment_reservation",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S3",
+      "poolId": "P-JO",
+      "quantity": 10
+    },
+    {
+      "kind": "teaching_assignment",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S4",
+      "instructorId": "I3",
+      "role": "lead",
+      "confirmation": "confirmed",
+      "sourceRevision": "1"
+    },
+    {
+      "kind": "session_group",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S4",
+      "groupId": "G1"
+    },
+    {
+      "kind": "session_zone_allocation",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S4",
+      "zoneId": "Z2",
+      "mode": "exclusive"
+    },
+    {
+      "kind": "equipment_reservation",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S4",
+      "poolId": "P-BOK",
+      "quantity": 12
+    },
+    {
+      "kind": "teaching_assignment",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S5",
+      "instructorId": "I1",
+      "role": "lead",
+      "confirmation": "confirmed",
+      "sourceRevision": "1"
+    },
+    {
+      "kind": "session_group",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S5",
+      "groupId": "G1"
+    },
+    {
+      "kind": "session_zone_allocation",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S5",
+      "zoneId": "Z1",
+      "mode": "exclusive"
+    },
+    {
+      "kind": "equipment_reservation",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S5",
+      "poolId": "P-BOK",
+      "quantity": 12
+    },
+    {
+      "kind": "teaching_assignment",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S6",
+      "instructorId": "I2",
+      "role": "lead",
+      "confirmation": "confirmed",
+      "sourceRevision": "1"
+    },
+    {
+      "kind": "session_group",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S6",
+      "groupId": "G2"
+    },
+    {
+      "kind": "session_zone_allocation",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S6",
+      "zoneId": "Z2",
+      "mode": "exclusive"
+    },
+    {
+      "kind": "equipment_reservation",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S6",
+      "poolId": "P-JO",
+      "quantity": 10
+    },
+    {
+      "kind": "teaching_assignment",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S7",
+      "instructorId": "I3",
+      "role": "lead",
+      "confirmation": "confirmed",
+      "sourceRevision": "1"
+    },
+    {
+      "kind": "session_group",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S7",
+      "groupId": "G1"
+    },
+    {
+      "kind": "session_zone_allocation",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S7",
+      "zoneId": "Z1",
+      "mode": "exclusive"
+    },
+    {
+      "kind": "equipment_reservation",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S7",
+      "poolId": "P-JO",
+      "quantity": 12
+    },
+    {
+      "kind": "teaching_assignment",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S8",
+      "instructorId": "I2",
+      "role": "lead",
+      "confirmation": "confirmed",
+      "sourceRevision": "1"
+    },
+    {
+      "kind": "session_group",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S8",
+      "groupId": "G2"
+    },
+    {
+      "kind": "session_zone_allocation",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S8",
+      "zoneId": "Z2",
+      "mode": "exclusive"
+    },
+    {
+      "kind": "equipment_reservation",
+      "eventId": "EV-SYN-01",
+      "sessionId": "S8",
+      "poolId": "P-BOK",
+      "quantity": 10
+    },
+    {
+      "kind": "group_club_contribution",
+      "eventId": "EV-SYN-01",
+      "groupId": "G1",
+      "clubId": "C1",
+      "expectedCount": 8
+    },
+    {
+      "kind": "group_club_contribution",
+      "eventId": "EV-SYN-01",
+      "groupId": "G1",
+      "clubId": "C2",
+      "expectedCount": 4
+    },
+    {
+      "kind": "group_club_contribution",
+      "eventId": "EV-SYN-01",
+      "groupId": "G2",
+      "clubId": "C1",
+      "expectedCount": 4
+    },
+    {
+      "kind": "group_club_contribution",
+      "eventId": "EV-SYN-01",
+      "groupId": "G2",
+      "clubId": "C2",
+      "expectedCount": 6
+    },
+    {
+      "kind": "zone_segment",
+      "eventId": "EV-SYN-01",
+      "zoneId": "Z1",
+      "segmentId": "A"
+    },
+    {
+      "kind": "zone_segment",
+      "eventId": "EV-SYN-01",
+      "zoneId": "Z2",
+      "segmentId": "B"
+    },
+    {
+      "kind": "task_session_link",
+      "eventId": "EV-SYN-01",
+      "taskId": "T1",
+      "sessionId": "S1",
+      "relation": "review_on_change",
+      "version": 1
+    },
+    {
+      "kind": "task_session_link",
+      "eventId": "EV-SYN-01",
+      "taskId": "T1",
+      "sessionId": "S3",
+      "relation": "review_on_change",
+      "version": 1
+    },
+    {
+      "kind": "task_session_link",
+      "eventId": "EV-SYN-01",
+      "taskId": "T1",
+      "sessionId": "S5",
+      "relation": "review_on_change",
+      "version": 1
+    },
+    {
+      "kind": "task_session_link",
+      "eventId": "EV-SYN-01",
+      "taskId": "T2",
+      "sessionId": "S1",
+      "relation": "review_on_change",
+      "version": 1
+    },
+    {
+      "kind": "task_session_link",
+      "eventId": "EV-SYN-01",
+      "taskId": "T2",
+      "sessionId": "S5",
+      "relation": "review_on_change",
+      "version": 1
+    },
+    {
+      "kind": "task_session_link",
+      "eventId": "EV-SYN-01",
+      "taskId": "T3",
+      "sessionId": "S3",
+      "relation": "review_on_change",
+      "version": 1
+    },
+    {
+      "kind": "task_session_link",
+      "eventId": "EV-SYN-01",
+      "taskId": "T5",
+      "sessionId": "S2",
+      "relation": "review_on_change",
+      "version": 1
+    },
+    {
+      "kind": "task_session_link",
+      "eventId": "EV-SYN-01",
+      "taskId": "T5",
+      "sessionId": "S4",
+      "relation": "review_on_change",
+      "version": 1
+    },
+    {
+      "kind": "task_session_link",
+      "eventId": "EV-SYN-01",
+      "taskId": "T5",
+      "sessionId": "S6",
+      "relation": "review_on_change",
+      "version": 1
+    },
+    {
+      "kind": "task_session_link",
+      "eventId": "EV-SYN-01",
+      "taskId": "T5",
+      "sessionId": "S8",
+      "relation": "review_on_change",
+      "version": 1
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T1",
+      "dependentTaskId": "T4",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T1",
+      "dependentTaskId": "T100",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T100",
+      "dependentTaskId": "T101",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T101",
+      "dependentTaskId": "T102",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T102",
+      "dependentTaskId": "T103",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T103",
+      "dependentTaskId": "T104",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T104",
+      "dependentTaskId": "T105",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T105",
+      "dependentTaskId": "T106",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T106",
+      "dependentTaskId": "T107",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T107",
+      "dependentTaskId": "T108",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T108",
+      "dependentTaskId": "T109",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T109",
+      "dependentTaskId": "T110",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T110",
+      "dependentTaskId": "T111",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T111",
+      "dependentTaskId": "T112",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T112",
+      "dependentTaskId": "T113",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T113",
+      "dependentTaskId": "T114",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T114",
+      "dependentTaskId": "T115",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T115",
+      "dependentTaskId": "T116",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T116",
+      "dependentTaskId": "T117",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T117",
+      "dependentTaskId": "T118",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T118",
+      "dependentTaskId": "T119",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T119",
+      "dependentTaskId": "T120",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T120",
+      "dependentTaskId": "T121",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T121",
+      "dependentTaskId": "T122",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T122",
+      "dependentTaskId": "T123",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T123",
+      "dependentTaskId": "T124",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T124",
+      "dependentTaskId": "T125",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T125",
+      "dependentTaskId": "T126",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T126",
+      "dependentTaskId": "T127",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T127",
+      "dependentTaskId": "T128",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T128",
+      "dependentTaskId": "T129",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T129",
+      "dependentTaskId": "T130",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T130",
+      "dependentTaskId": "T131",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T131",
+      "dependentTaskId": "T132",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T132",
+      "dependentTaskId": "T133",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T133",
+      "dependentTaskId": "T134",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T134",
+      "dependentTaskId": "T135",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T135",
+      "dependentTaskId": "T136",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T136",
+      "dependentTaskId": "T137",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T137",
+      "dependentTaskId": "T138",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T138",
+      "dependentTaskId": "T139",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T139",
+      "dependentTaskId": "T140",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T140",
+      "dependentTaskId": "T141",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T141",
+      "dependentTaskId": "T142",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T142",
+      "dependentTaskId": "T143",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T143",
+      "dependentTaskId": "T144",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T144",
+      "dependentTaskId": "T145",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T145",
+      "dependentTaskId": "T146",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T146",
+      "dependentTaskId": "T147",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T147",
+      "dependentTaskId": "T148",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T148",
+      "dependentTaskId": "T149",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T149",
+      "dependentTaskId": "T150",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T150",
+      "dependentTaskId": "T151",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T151",
+      "dependentTaskId": "T152",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T152",
+      "dependentTaskId": "T153",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T153",
+      "dependentTaskId": "T154",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T154",
+      "dependentTaskId": "T155",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T155",
+      "dependentTaskId": "T156",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T156",
+      "dependentTaskId": "T157",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T157",
+      "dependentTaskId": "T158",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T158",
+      "dependentTaskId": "T159",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T159",
+      "dependentTaskId": "T160",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T160",
+      "dependentTaskId": "T161",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T161",
+      "dependentTaskId": "T162",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T162",
+      "dependentTaskId": "T163",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T163",
+      "dependentTaskId": "T164",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T164",
+      "dependentTaskId": "T165",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T165",
+      "dependentTaskId": "T166",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T166",
+      "dependentTaskId": "T167",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T167",
+      "dependentTaskId": "T168",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T168",
+      "dependentTaskId": "T169",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T169",
+      "dependentTaskId": "T170",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T170",
+      "dependentTaskId": "T171",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T171",
+      "dependentTaskId": "T172",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T172",
+      "dependentTaskId": "T173",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T173",
+      "dependentTaskId": "T174",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T174",
+      "dependentTaskId": "T175",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T175",
+      "dependentTaskId": "T176",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T176",
+      "dependentTaskId": "T177",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T177",
+      "dependentTaskId": "T178",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T178",
+      "dependentTaskId": "T179",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T179",
+      "dependentTaskId": "T180",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T180",
+      "dependentTaskId": "T181",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T181",
+      "dependentTaskId": "T182",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T182",
+      "dependentTaskId": "T183",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T183",
+      "dependentTaskId": "T184",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T184",
+      "dependentTaskId": "T185",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T185",
+      "dependentTaskId": "T186",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T186",
+      "dependentTaskId": "T187",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T187",
+      "dependentTaskId": "T188",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T188",
+      "dependentTaskId": "T189",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T189",
+      "dependentTaskId": "T190",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T190",
+      "dependentTaskId": "T191",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T191",
+      "dependentTaskId": "T192",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T192",
+      "dependentTaskId": "T193",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T193",
+      "dependentTaskId": "T194",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T194",
+      "dependentTaskId": "T195",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T195",
+      "dependentTaskId": "T196",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T196",
+      "dependentTaskId": "T197",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T197",
+      "dependentTaskId": "T198",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T198",
+      "dependentTaskId": "T199",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T199",
+      "dependentTaskId": "T200",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T200",
+      "dependentTaskId": "T201",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T201",
+      "dependentTaskId": "T202",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T202",
+      "dependentTaskId": "T203",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T203",
+      "dependentTaskId": "T204",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T204",
+      "dependentTaskId": "T205",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T205",
+      "dependentTaskId": "T206",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T206",
+      "dependentTaskId": "T207",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T207",
+      "dependentTaskId": "T208",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T208",
+      "dependentTaskId": "T209",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T209",
+      "dependentTaskId": "T210",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T210",
+      "dependentTaskId": "T211",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T211",
+      "dependentTaskId": "T212",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T212",
+      "dependentTaskId": "T213",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T213",
+      "dependentTaskId": "T214",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T214",
+      "dependentTaskId": "T215",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T215",
+      "dependentTaskId": "T216",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T216",
+      "dependentTaskId": "T217",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T217",
+      "dependentTaskId": "T218",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T218",
+      "dependentTaskId": "T219",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T219",
+      "dependentTaskId": "T220",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T220",
+      "dependentTaskId": "T221",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T221",
+      "dependentTaskId": "T222",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T222",
+      "dependentTaskId": "T223",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T223",
+      "dependentTaskId": "T224",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T224",
+      "dependentTaskId": "T225",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T225",
+      "dependentTaskId": "T226",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T226",
+      "dependentTaskId": "T227",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T227",
+      "dependentTaskId": "T228",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T228",
+      "dependentTaskId": "T229",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T229",
+      "dependentTaskId": "T230",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T230",
+      "dependentTaskId": "T231",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T231",
+      "dependentTaskId": "T232",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T232",
+      "dependentTaskId": "T233",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T233",
+      "dependentTaskId": "T234",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T234",
+      "dependentTaskId": "T235",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T235",
+      "dependentTaskId": "T236",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T236",
+      "dependentTaskId": "T237",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T237",
+      "dependentTaskId": "T238",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T238",
+      "dependentTaskId": "T239",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T239",
+      "dependentTaskId": "T240",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T240",
+      "dependentTaskId": "T241",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T241",
+      "dependentTaskId": "T242",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T242",
+      "dependentTaskId": "T243",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T243",
+      "dependentTaskId": "T244",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T244",
+      "dependentTaskId": "T245",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T245",
+      "dependentTaskId": "T246",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T246",
+      "dependentTaskId": "T247",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T247",
+      "dependentTaskId": "T248",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T248",
+      "dependentTaskId": "T249",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T249",
+      "dependentTaskId": "T250",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T250",
+      "dependentTaskId": "T251",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T251",
+      "dependentTaskId": "T252",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T252",
+      "dependentTaskId": "T253",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T253",
+      "dependentTaskId": "T254",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T254",
+      "dependentTaskId": "T255",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T255",
+      "dependentTaskId": "T256",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T256",
+      "dependentTaskId": "T257",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T257",
+      "dependentTaskId": "T258",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T258",
+      "dependentTaskId": "T259",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T259",
+      "dependentTaskId": "T260",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T260",
+      "dependentTaskId": "T261",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T261",
+      "dependentTaskId": "T262",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T262",
+      "dependentTaskId": "T263",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T263",
+      "dependentTaskId": "T264",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T264",
+      "dependentTaskId": "T265",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T265",
+      "dependentTaskId": "T266",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T266",
+      "dependentTaskId": "T267",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T267",
+      "dependentTaskId": "T268",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T268",
+      "dependentTaskId": "T269",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T269",
+      "dependentTaskId": "T270",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T270",
+      "dependentTaskId": "T271",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T271",
+      "dependentTaskId": "T272",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T272",
+      "dependentTaskId": "T273",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T273",
+      "dependentTaskId": "T274",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T274",
+      "dependentTaskId": "T275",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T275",
+      "dependentTaskId": "T276",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T276",
+      "dependentTaskId": "T277",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T277",
+      "dependentTaskId": "T278",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T278",
+      "dependentTaskId": "T279",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T279",
+      "dependentTaskId": "T280",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T280",
+      "dependentTaskId": "T281",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T281",
+      "dependentTaskId": "T282",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T282",
+      "dependentTaskId": "T283",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T283",
+      "dependentTaskId": "T284",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T284",
+      "dependentTaskId": "T285",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T285",
+      "dependentTaskId": "T286",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T286",
+      "dependentTaskId": "T287",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T287",
+      "dependentTaskId": "T288",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T288",
+      "dependentTaskId": "T289",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T289",
+      "dependentTaskId": "T290",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T290",
+      "dependentTaskId": "T291",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T291",
+      "dependentTaskId": "T292",
+      "semantics": "finish-to-start"
+    },
+    {
+      "kind": "task_prerequisite",
+      "eventId": "EV-SYN-01",
+      "prerequisiteTaskId": "T292",
+      "dependentTaskId": "T293",
+      "semantics": "finish-to-start"
+    }
+  ]
+}

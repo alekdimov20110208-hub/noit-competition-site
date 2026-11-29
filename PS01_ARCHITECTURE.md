@@ -1,0 +1,17 @@
+# PS01 local architecture checkpoint
+
+Owner authorization: accepted RC3.1, explicit PS01 implementation, architecture inspection, additive local migrations and QA. No commits, live connections or publication.
+
+Use the existing Fastify, Better Auth, PostgreSQL transactions and Event-before-membership lock order. Seminar data is a bounded event aggregate (maximum 500 nodes, 1,000 typed links, 1 MiB). This matches the accepted deterministic snapshot engine and makes revision compare-and-swap and atomic application small and auditable. Configuration existence is the explicit persistent seminar classification; ordinary events have no row. Creation of a seminar and its empty program is transactional.
+
+Separate relational response, task-link, history and durable receipt tables provide event/member/task foreign keys, uniqueness, append-only audit history and durable idempotency. Every command locks the event and checks active identity, current membership and Organizer permission inside the transaction. MEMBER has no seminar read or write permission. JSON identifiers never confer authority. Cross-event task links require composite foreign keys and current authorized task reads. Actual tasks are only reviewed, never mutated by seminar response application.
+
+The accepted Node core is reproducibly ported from the packaged prototype. Scheduling, resource sweep, impact propagation, enumeration, canonicalization and exact consent/approval/application kernels remain shared semantics. Admission extends UUIDs, real provenance and IANA event timezone. Original synthetic preview remains isolated. Native Node SHA-256 is used. Canonical synthetic results/digests must match the accepted core.
+
+Draft entities can be entered incrementally. Incomplete sessions remain explicit drafts; they are excluded from an admitted program and produce UNKNOWN findings. Response generation/application fail closed until the complete program is admitted. Conflicts can be saved; structural violations cannot. No user data is replaced with the demonstration fixture.
+
+Response workflow is reconstructed from an immutable base snapshot/change plus a bounded successful-command journal using original server timestamps. Current proposal digest/revision, consent and approval are verified by the accepted core. The aggregate revision and current task read set additionally fence stale operations. A new program edit invalidates pending approvals. Apply commits program, audit and unique receipt together. Identical same-actor/scope/key retries return the stored receipt after current authorization; different content conflicts.
+
+QA: fresh/upgrade migration, real restricted-runtime PostgreSQL, authentication, independent seminar programs, refresh/login/server restart, API isolation, stale/concurrent operations, rollback, domain equivalence, UI BG/EN themes/mobile, existing application regressions and build. P1 CSV only after P0 passes. Human acceptance PENDING; educational walkthroughs DEFERRED.
+
+2025–2026 NOIT regulations are historical: GPLv3, complete source, documentation/user guide, licenses, test roles, security and online availability inform the competition package. Dates, category details, required online period and document format require later-year verification. The owner's November 29 and December 4, 2026 dates are supplied project constraints, not verified NOIT rules. Local-only authorization overrides master-prompt suggestions to commit or deploy.

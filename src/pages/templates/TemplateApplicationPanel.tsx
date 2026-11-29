@@ -1,3 +1,4 @@
+import { ContextHelp } from "../../components/ContextHelp.tsx";
 import {
   useEffect,
   useMemo,
@@ -90,10 +91,12 @@ export function TemplateApplicationPanel({
       aria-labelledby="template-application-heading"
       aria-busy={state.pending !== null}
     >
-      <h2 id="template-application-heading" ref={heading} tabIndex={-1}>
-        {t(state.result ? "templates.t2.accepted" : "templates.t2.heading")}
-      </h2>
-      <p>{t("templates.t2.adds")}</p>
+      <header className="template-application__heading">
+        <h2 id="template-application-heading" ref={heading} tabIndex={-1}>
+          {t(state.result ? "templates.t2.accepted" : "templates.t2.heading")} <ContextHelp topic="templateApply" />
+        </h2>
+        <p>{t("templates.t2.adds")} <ContextHelp topic="relativeDates" /></p>
+      </header>
       {state.error && (
         <p className="notice" role="alert">
           {t(`templates.t2.error.${state.error}`)}
@@ -243,7 +246,7 @@ export function TemplateApplicationPanel({
                 <>
                   <label className="template-application__confirmation">
                     <input
-                      type="checkbox"
+                      type="checkbox" className="budo-checkbox"
                       checked={confirmedRevision === review.reviewRevision}
                       disabled={!matches}
                       onChange={(e) =>

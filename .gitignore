@@ -150,3 +150,6 @@ docs/evidence/
 *.claim
 *.pfx
 *.p12
+
+# PS01 local-only database, account data and private journals
+_ps01/private/

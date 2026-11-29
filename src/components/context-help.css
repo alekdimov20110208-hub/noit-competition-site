@@ -1,0 +1,87 @@
+.context-help {
+  display: inline-flex;
+  vertical-align: middle;
+  flex: none;
+  font-weight: 400;
+}
+.context-help__trigger,
+.context-help__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  flex: none;
+}
+.context-help__trigger:hover,
+.context-help__close:hover {
+  color: var(--ink);
+  background: var(--surface-soft);
+}
+.context-help__trigger:focus-visible,
+.context-help__close:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.context-help__panel {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: 340px;
+  box-sizing: border-box;
+  overflow: auto;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 12px 40px #0003;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  z-index: 10000;
+}
+.context-help__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.context-help__text,
+.context-help__example {
+  display: block;
+  margin-top: 8px;
+}
+.context-help__example {
+  color: var(--ink-soft);
+}
+.help-label {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+.help-label > label {
+  margin: 0;
+}
+.page-header h1 > .context-help {
+  margin-left: 6px;
+}
+/* Help never animates, including when reduced motion is requested. */
+@media (prefers-reduced-motion: reduce) {
+  .context-help * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,43 @@
+/* Shared native semantics; no decorative replacement elements. */
+input.budo-checkbox.budo-checkbox[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  min-height: 22px;
+  min-width: 22px;
+  flex: 0 0 22px;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid var(--ink-soft);
+  border-radius: 5px;
+  background: var(--surface);
+  vertical-align: middle;
+  cursor: pointer;
+}
+input.budo-checkbox.budo-checkbox[type="checkbox"]:checked {
+  border-color: var(--ink);
+  background-color: var(--ink);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m4 10 4 4 8-8' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-size: 18px;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+[data-theme="dark"] input.budo-checkbox.budo-checkbox[type="checkbox"]:checked {
+  background-color: var(--accent);
+  border-color: var(--accent);
+}
+input.budo-checkbox.budo-checkbox[type="checkbox"]:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+input.budo-checkbox.budo-checkbox[type="checkbox"]:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+@media (forced-colors: active) {
+  input.budo-checkbox.budo-checkbox[type="checkbox"] {
+    appearance: auto;
+  }
+}

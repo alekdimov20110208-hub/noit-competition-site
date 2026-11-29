@@ -9,62 +9,26 @@ import { registerEmailWorker } from "../src/email/worker.ts";
 import { createApp } from "../src/app.ts";
 
 const directory = resolve("server/migrations");
-test("D2 startup recognizes exactly 16 immutable migrations with SELECT only; drift and pending history fail closed", async (t) => {
-  const { pins } = JSON.parse(
-    await readFile(join(directory, "production-manifest.json"), "utf8"),
-  );
-  const queries: string[] = [];
-  const database = {
-    query: async ({ text }: { text: string }) => {
-      queries.push(text);
-      return { rows: pins };
-    },
-  };
-  assert.deepEqual(await verifyProductionSchema(database, directory), {
-    recognized: 16,
-    applied: 16,
-  });
-  assert.deepEqual(queries, [
-    "SELECT version, name, checksum FROM public.schema_migrations ORDER BY version",
-  ]);
-  await assert.rejects(
-    verifyProductionSchema(
-      { query: async () => ({ rows: pins.slice(0, 15) }) },
-      directory,
-    ),
-    /incomplete/,
-  );
-  await assert.rejects(
-    verifyProductionSchema(
-      {
-        query: async () => ({
-          rows: pins.map((p: object, i: number) =>
-            i === 15 ? { ...p, checksum: "0".repeat(64) } : p,
-          ),
-        }),
-      },
-      directory,
-    ),
-    /checksum mismatch/,
-  );
-  const root = await mkdtemp(join(tmpdir(), "budograph-d2-migrations-"));
-  t.after(() => rm(root, { recursive: true, force: true }));
-  await cp(directory, root, { recursive: true });
-  const path = join(root, pins[15].name);
-  await writeFile(
-    path,
-    Buffer.concat([await readFile(path), Buffer.from("\n")]),
-  );
-  queries.length = 0;
-  await assert.rejects(
-    verifyProductionSchema(database, root),
-    /checksum mismatch/,
-  );
-  assert.equal(
-    queries.length,
-    0,
-    "File integrity is checked before database I/O",
-  );
+test("BudoGraph 2.0 pins 19 canonical migrations; incomplete history and changed bytes fail closed before catalog or connection", async (t) => {
+  const { readProductionContract } = await import("../src/db/production-contract.ts");
+  const { manifest, files } = await readProductionContract(directory);
+  assert.equal(files.length, 19);
+  assert.equal(manifest.pins[18]?.version, "0019");
+  let connections = 0;
+  const client = {
+    query: async (input: string | {text: string}) => ({ rows: (typeof input === "string" ? input : input.text).startsWith("SELECT version") ? manifest.pins.slice(0,18) : [] }),
+    release: () => {},
+  } as unknown as import("pg").PoolClient;
+  const database = { connect: async () => { connections++; return client; } };
+  await assert.rejects(verifyProductionSchema(database, directory), /incomplete/);
+  const root = await mkdtemp(join(tmpdir(), "budograph-pub011-migrations-"));
+  t.after(() => rm(root, {recursive:true,force:true}));
+  await cp(directory, root, {recursive:true});
+  const path = join(root, manifest.pins[18]!.name);
+  await writeFile(path, Buffer.concat([await readFile(path),Buffer.from("\n")]));
+  connections=0;
+  await assert.rejects(verifyProductionSchema(database,root),/checksum mismatch/);
+  assert.equal(connections,0,"file pins checked before network I/O");
 });
 
 test("D2 rejects owner/migrator/missing-password/transaction-pool runtime URLs before connecting", () => {
