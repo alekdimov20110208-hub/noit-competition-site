@@ -1,8 +1,9 @@
 {
-  "baseline": "C:/NOIT-R4A-BASELINE-CANDIDATE-20261019-R2",
-  "verificationId": "5d6d11b5-a836-46ac-9b99-069f9af60418",
-  "verificationStatus": "POSTSTOP_INDEPENDENT_READONLY_MATCH",
-  "catalogStatus": "APPLICATION_CATALOG_MATCH",
+  "contractVersion": 2,
+  "application": "BudoGraph 2.0",
+  "states": [
+    "0019"
+  ],
   "pins": [
     {
       "version": "0001",
@@ -83,12 +84,63 @@
       "version": "0016",
       "name": "0016_durable_email_operational_controls.sql",
       "checksum": "3f75402a9e3ee78bc3d58427e27c4c6e17c27dd4fed74ab5992164a2a9e9c826"
+    },
+    {
+      "version": "0017",
+      "name": "0017_persistent_seminar.sql",
+      "checksum": "43838794f58883a5ac4cc5342aae52ccb1e6b070a68ded50f2010001b29886f1"
+    },
+    {
+      "version": "0018",
+      "name": "0018_seminar_relationship_guards.sql",
+      "checksum": "f506db207d5799bdfbb5bcb1f071ac888812879b4ceeff9db0bb3330ad44a8da"
+    },
+    {
+      "version": "0019",
+      "name": "0019_seminar_runtime_least_privilege.sql",
+      "checksum": "668a90f5909b31e845d96c8879f64acf57531b2f2b2958ed2e9d069d75f3e440"
     }
   ],
-  "evidenceSha256": {
-    "baselineManifest": "c2c9edd7ee228fb8b66d3bdea74f0493674e9cfdc2b54680ebc4240a0a6f3e62",
-    "verificationPins": "b4fb1e40104f06dd8bf2309d70cc198146ef18d615fbcc42bca1a3a4799c9029",
-    "verificationResult": "938c3f2c22fdbacfa25fd4cefe8a87469b878c63aeda38f9fde10715e0e41fb4"
+  "catalogs": {
+    "production": {
+      "file": "catalog-production.json",
+      "sha256": "112cf8f0666f2490cc348ce2eb8efbde4bbfad79b7f0e33ce665c4628a89f7c9"
+    },
+    "staging": {
+      "file": "catalog-staging.json",
+      "sha256": "f46e611e2376e0860a9f4ee7605f69847bde949c6b37fb37ecfd1193d5c6e62b"
+    }
   },
-  "consumedMigrationAttempt": "3ffd42da-c299-495a-81c8-1c5c96e7f915"
+  "migrationCatalogs": {
+    "0016": {
+      "production": {
+        "file": "catalog-0016-production.json",
+        "sha256": "e7a22c0058e58bcda528c2c765e7e5e574982bf2f1acc05cf25861c37aca0cd0"
+      },
+      "staging": {
+        "file": "catalog-0016-staging.json",
+        "sha256": "d2470116a0bf714350a43a4f264272e2bae018c9868ef1dcf330d551e699e5fb"
+      }
+    },
+    "0017": {
+      "production": {
+        "file": "catalog-0017-production.json",
+        "sha256": "3ba3a9243d035eb5a96a4464968bf3e07dc526da72b77ac50017fd46e57dbf32"
+      },
+      "staging": {
+        "file": "catalog-0017-staging.json",
+        "sha256": "f2ca4a1af1bf58629cd08903417825f138d69eb8fb5dec439fc5729882b5df5c"
+      }
+    },
+    "0018": {
+      "production": {
+        "file": "catalog-0018-production.json",
+        "sha256": "24fafa1254bfa293838bdc7aa885f3acb2d048f9454eef426cfd9e7073e6823d"
+      },
+      "staging": {
+        "file": "catalog-0018-staging.json",
+        "sha256": "f3001a0ac88c32f720a91eabd0242c7c7e89a4a7774520f5d890664d9fee1560"
+      }
+    }
+  }
 }

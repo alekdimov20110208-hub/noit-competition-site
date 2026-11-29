@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "kind": "unpublished-source-candidate",
+  "baseCommit": "fd3977c13c5cb61ac87748a841fdb4032ba49cbf",
+  "recoveryOnly": true,
+  "notice": "Historical ordinary-event recovery; exact19 only; never primary2.0"
+}

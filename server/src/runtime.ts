@@ -22,6 +22,8 @@ import { createSharedControls } from "./operations/limits.ts";
 import { createEmailOutbox } from "./email/outbox.ts";
 import { localSignupIdentity } from "./auth/signup.ts";
 
+import { pauseEmailDispatch } from "./operations/maintenance.ts";
+
 // Shared composition only. No listener, timer, signal handler, environment load,
 // provisioning or migration execution belongs in this module.
 export function createApplicationServices(
@@ -30,6 +32,7 @@ export function createApplicationServices(
   emailTasks: NonNullable<AuthOptions["emailTasks"]>,
   safeEmailLog: (kind: EmailKind | "outbox") => void,
   trustedClientIp = true,
+  operational: { emailDispatchPaused?: boolean; emailCleanupPaused?: boolean } = {},
 ): Pick<
   AppOptions,
   | "personalTemplates"
@@ -53,7 +56,7 @@ export function createApplicationServices(
   const controls = config.operations
     ? createSharedControls(database, config.operations.hmacKey, trustedClientIp)
     : undefined;
-  const email =
+  const transport =
     config.operations && config.emailMode === "resend"
       ? createEmailOutbox(
           database,
@@ -67,6 +70,7 @@ export function createApplicationServices(
           () => safeEmailLog("outbox"),
         )
       : createTransactionalEmailService(config, safeEmailLog);
+  const email = pauseEmailDispatch(transport, operational.emailDispatchPaused === true);
   const registration = createAuth(database, config, {
     invitationRegistration: true,
     email,
@@ -87,7 +91,7 @@ export function createApplicationServices(
       ? {
           emailOperations: {
             dispatch: () => email.dispatch!(),
-            cleanup: () => controls.cleanup(),
+            cleanup: () => operational.emailCleanupPaused ? Promise.resolve() : controls.cleanup(),
           },
         }
       : {}),

@@ -204,6 +204,9 @@ test("deployment config refuses permissive proxy trust and ambiguous runtime fla
     serveFrontend: false,
     trustedProxyIps: [],
     reminderWorkerEnabled: true,
+    maintenanceMode: false,
+    emailDispatchPaused: false,
+    emailCleanupPaused: false,
   });
   assert.equal(
     readDeploymentEnv({ NODE_ENV: "production" }).serveFrontend,

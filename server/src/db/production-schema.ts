@@ -1,41 +1,34 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
-import { discoverMigrations, validateAppliedMigrations } from "./migrations.ts";
+import type { Pool, PoolClient } from "pg";
+import { readProductionContract, type CatalogEnvironment } from "./production-contract.ts";
+import { validateAppliedMigrations } from "./migrations.ts";
+import { verifyProductionCatalog } from "./production-catalog.ts";
 import { EnvironmentError } from "../config/env.ts";
 
-// Startup has a SELECT-only contract. It never calls the migration runner.
+// Startup pins a guarded runtime session and a consistent READ ONLY snapshot.
+// It cannot run migrations or silently accept a partial history.
 export async function verifyProductionSchema(
-  database: {
-    query(query: {
-      text: string;
-      query_timeout: number;
-    }): Promise<{ rows: unknown[] }>;
-  },
+  database: Pick<Pool, "connect">,
   directory: string,
+  environment: CatalogEnvironment = "production",
 ) {
-  const files = await discoverMigrations(directory);
-  const manifest = JSON.parse(
-    await readFile(join(directory, "production-manifest.json"), "utf8"),
-  );
-  if (
-    files.length !== 16 ||
-    !Array.isArray(manifest.pins) ||
-    manifest.pins.length !== 16
-  )
-    throw new EnvironmentError(
-      "Production requires the pinned 16-migration R2 schema.",
-    );
-  if (validateAppliedMigrations(files, manifest.pins).length)
-    throw new EnvironmentError(
-      "Production migration file manifest is incomplete.",
-    );
-  const history = await database.query({
-    text: "SELECT version, name, checksum FROM public.schema_migrations ORDER BY version",
-    query_timeout: 5000,
-  });
-  if (validateAppliedMigrations(files, history.rows).length)
-    throw new EnvironmentError(
-      "Production schema is incomplete; startup never applies migrations.",
-    );
-  return { recognized: files.length, applied: history.rows.length };
+  const contract = await readProductionContract(directory);
+  const client: PoolClient = await database.connect();
+  let open = false;
+  try {
+    await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
+    open = true;
+    const historyQuery = {
+      text: "SELECT version, name, checksum FROM public.schema_migrations ORDER BY version",
+      query_timeout: 5000,
+    };
+    const history = await client.query(historyQuery);
+    if (validateAppliedMigrations(contract.files, history.rows).length)
+      throw new EnvironmentError("Production schema is incomplete; startup never applies migrations.");
+    await verifyProductionCatalog(client, contract.catalogs[environment]);
+    await client.query("COMMIT"); open = false;
+    return { recognized: contract.files.length, applied: history.rows.length };
+  } finally {
+    try { if (open) await client.query("ROLLBACK"); }
+    finally { client.release(); }
+  }
 }

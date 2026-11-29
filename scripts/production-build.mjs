@@ -7,6 +7,8 @@ import {
   realpathSync,
   lstatSync,
   rmSync,
+  mkdirSync,
+  copyFileSync,
 } from "node:fs";
 import { join, resolve, dirname, sep } from "node:path";
 
@@ -56,7 +58,19 @@ function run(args) {
 }
 run(["node_modules/typescript/bin/tsc", "-b"]);
 run(["node_modules/vite/bin/vite.js", "build"]);
+// HTML parsers normalize CRLF before CSP script hashing. Keep the built document
+// byte representation portable without changing the established header policy.
+const compiledHtml = readFileSync("dist/index.html", "utf8");
+writeFileSync("dist/index.html", compiledHtml.replace(/\r\n?/g, "\n"));
 run(["node_modules/typescript/bin/tsc", "-p", "server/tsconfig.build.json"]);
+// Emitted commands and server receive the very same pinned canonical SQL and
+// reference bytes; production does not depend on a development materializer.
+mkdirSync("server/dist/migrations", { recursive: true });
+for (const entry of readdirSync("server/migrations", {withFileTypes:true})) {
+  if (entry.isFile() && /\.(?:sql|json)$/.test(entry.name))
+    copyFileSync(join("server/migrations",entry.name),join("server/dist/migrations",entry.name));
+}
+run(["server/dist/scripts/check-production-contract.js"]);
 
 const hash = createHash("sha256");
 function fingerprint(path) {
@@ -106,15 +120,32 @@ for (const path of [
 const git = (args) =>
   spawnSync("git", args, { encoding: "utf8", windowsHide: true });
 const head = git(["rev-parse", "HEAD"]);
-const commit = head.stdout?.trim();
-if (head.status !== 0 || !/^[a-f0-9]{40}$/.test(commit))
-  throw new Error("Release requires an identifiable Git checkout.");
+let commit = head.stdout?.trim();
+let sourceDistribution;
+const top = git(["rev-parse", "--show-toplevel"]);
+const ownCheckout = head.status === 0 && top.status === 0 && resolve(top.stdout.trim()) === root;
+if (!ownCheckout) {
+  const descriptor = JSON.parse(readFileSync("SOURCE_DISTRIBUTION.json", "utf8"));
+  if (descriptor.kind !== "unpublished-source-candidate" || !/^[a-f0-9]{40}$/.test(descriptor.baseCommit))
+    throw new Error("A source distribution requires an explicit unpublished provenance descriptor.");
+  for (const line of readFileSync("SOURCE_FILES.sha256", "utf8").trim().split(/\r?\n/)) {
+    const match = /^([a-f0-9]{64})  ([A-Za-z0-9_.\/-]+)$/.exec(line);
+    if (!match || match[2].split("/").includes("..")) throw new Error("Invalid source distribution inventory.");
+    const input = resolve(root,match[2]);
+    if (!input.startsWith(root+sep) || createHash("sha256").update(readFileSync(input)).digest("hex")!==match[1])
+      throw new Error("Source distribution file integrity mismatch.");
+  }
+  commit = descriptor.baseCommit;
+  sourceDistribution = descriptor.kind;
+}
+if (!/^[a-f0-9]{40}$/.test(commit ?? "")) throw new Error("Source provenance is required.");
 const state = git(["status", "--porcelain", "--untracked-files=normal"]);
-if (state.status !== 0) throw new Error("Could not inspect release checkout.");
+if (ownCheckout && state.status !== 0) throw new Error("Could not inspect release checkout.");
 const manifest = {
   baseCommit: commit,
   // Local changes must never be mislabeled as the accepted base commit.
-  workingTreeModified: Boolean(state.stdout.trim()),
+  workingTreeModified: !ownCheckout || Boolean(state.stdout.trim()),
+  ...(sourceDistribution ? { sourceDistribution } : {}),
   sourceSha256: hash.digest("hex"),
   node: process.version,
   packageManager: JSON.parse(readFileSync("package.json", "utf8"))

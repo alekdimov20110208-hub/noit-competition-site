@@ -1,20 +1,20 @@
 import type { FastifyInstance } from "fastify";
 
-// SQL claim/nonce fencing and provider idempotency also cover concurrent
-// request dispatches. A new pass starts only after the previous pass finishes.
 export function registerEmailWorker(
   app: FastifyInstance,
   operations: { dispatch(): Promise<unknown>; cleanup(): Promise<unknown> },
   interval = 5000,
+  pauses: { dispatchPaused?: boolean; cleanupPaused?: boolean } = {},
 ) {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let running: Promise<unknown> | undefined;
   let stopped = false;
   let passes = 0;
   const tick = () => {
+    if (stopped) return;
     running = (async () => {
-      await operations.dispatch();
-      if (passes++ % 12 === 0) await operations.cleanup();
+      if (!pauses.dispatchPaused) await operations.dispatch();
+      if (!stopped && !pauses.cleanupPaused && passes++ % 12 === 0) await operations.cleanup();
     })()
       .catch(() => app.log.error("Email worker pass failed"))
       .finally(() => {
@@ -26,7 +26,12 @@ export function registerEmailWorker(
       });
   };
   app.addHook("onReady", async () => {
+    if (pauses.dispatchPaused && pauses.cleanupPaused) return;
     tick();
+  });
+  app.addHook("preClose", async () => {
+    stopped = true;
+    clearTimeout(timer);
   });
   app.addHook("onClose", async () => {
     stopped = true;

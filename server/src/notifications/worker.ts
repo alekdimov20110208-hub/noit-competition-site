@@ -90,6 +90,7 @@ export function registerReminderWorker(
   let running: Promise<unknown> | undefined;
   let stopped = false;
   const tick = () => {
+    if (stopped) return;
     running = worker
       .run()
       .catch(() => app.log.error("Reminder worker pass failed"))
@@ -103,6 +104,10 @@ export function registerReminderWorker(
   };
   app.addHook("onReady", async () => {
     tick();
+  });
+  app.addHook("preClose", async () => {
+    stopped = true;
+    clearTimeout(timer);
   });
   app.addHook("onClose", async () => {
     stopped = true;

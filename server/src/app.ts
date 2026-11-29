@@ -28,7 +28,10 @@ import { registerPersonalTemplateRoutes } from "./routes/personalTemplates.ts";
 import { registerFrontend } from "./hosting/frontend.ts";
 import { OperationalError } from "./operations/limits.ts";
 
+import { registerMaintenanceGate } from "./operations/maintenance.ts";
+
 export interface AppOptions {
+  maintenanceMode?: boolean;
   frontendRoot?: string;
   production?: boolean;
   trustedProxyIps?: readonly string[];
@@ -58,6 +61,7 @@ const standardMethods = new Set([
 export function createApp({
   frontendRoot,
   production = false,
+  maintenanceMode = false,
   trustedProxyIps = [],
   personalTemplates,
   templates,
@@ -121,6 +125,7 @@ export function createApp({
     if (production)
       reply.header("strict-transport-security", "max-age=31536000");
   });
+  registerMaintenanceGate(app, maintenanceMode);
   app.addHook("onSend", async (request, reply, payload) => {
     if (/^\/api(?:\/|\?|$)/i.test(request.url)) {
       reply.header("cache-control", "no-store");

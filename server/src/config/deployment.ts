@@ -6,6 +6,9 @@ export interface DeploymentConfig {
   readonly serveFrontend: boolean;
   readonly trustedProxyIps: readonly string[];
   readonly reminderWorkerEnabled: boolean;
+  readonly maintenanceMode: boolean;
+  readonly emailDispatchPaused: boolean;
+  readonly emailCleanupPaused: boolean;
 }
 
 // Separate from DB/CLI configuration: deployment settings never load .env files.
@@ -38,10 +41,17 @@ export function readDeploymentEnv(
     environment.WEB_CONCURRENCY !== "1"
   )
     throw new EnvironmentError("Production supports WEB_CONCURRENCY=1 only.");
+  const maintenanceMode = boolean("BUDOGRAPH_MAINTENANCE", false);
+  const dispatchPaused = boolean("EMAIL_DISPATCH_PAUSED", false);
+  const cleanupPaused = boolean("EMAIL_CLEANUP_PAUSED", false);
+  const reminderEnabled = boolean("REMINDER_WORKER_ENABLED", true);
   return Object.freeze({
     production,
     serveFrontend,
     trustedProxyIps: Object.freeze(trustedProxyIps),
-    reminderWorkerEnabled: boolean("REMINDER_WORKER_ENABLED", true),
+    reminderWorkerEnabled: !maintenanceMode && reminderEnabled,
+    maintenanceMode,
+    emailDispatchPaused: maintenanceMode || dispatchPaused,
+    emailCleanupPaused: maintenanceMode || cleanupPaused,
   });
 }

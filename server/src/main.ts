@@ -78,20 +78,23 @@ async function main() {
         new URL(
           import.meta.url.endsWith(".ts")
             ? "../migrations/"
-            : "../../migrations/",
+            : "../migrations/",
           import.meta.url,
         ),
       );
-      await verifyProductionSchema(database, directory);
+      await verifyProductionSchema(database, directory, identity?.environment ?? "production");
     }
     const { emailOperations, ...services } = createApplicationServices(
       database,
       config,
       emailTasks,
       (kind) => app?.log.warn({ kind }, "Transactional email delivery failed"),
+      true,
+      deployment,
     );
     app = createApp({
       production: deployment.production,
+      maintenanceMode: deployment.maintenanceMode,
       trustedProxyIps: deployment.trustedProxyIps,
       ...(deployment.serveFrontend
         ? {
@@ -109,7 +112,21 @@ async function main() {
       logger: { level: "info" },
     });
 
-    if (emailOperations) registerEmailWorker(app, emailOperations);
+    // Recovery-only contract: retained seminar events are read-only. The
+    // historical UI has no supported program/response mutation workflow.
+    app.addHook("onRequest", async (request, reply) => {
+      if (["GET","HEAD","OPTIONS"].includes(request.method)) return;
+      let path: string;
+      try { path = decodeURIComponent(new URL(request.url,"https://recovery.invalid").pathname); }
+      catch { return reply.code(400).send({status:"error",code:"INVALID_RECOVERY_PATH"}); }
+      const match = /^\/api\/events\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})(?:\/|$)/i.exec(path);
+      if (!match) return;
+      const result = await database.query("SELECT 1 FROM public.seminar_program WHERE event_id=$1",[match[1]]);
+      if (result.rows.length) return reply.code(409).send({status:"error",code:"RECOVERY_SEMINAR_READ_ONLY"});
+    });
+
+    app.log.info({ maintenance: deployment.maintenanceMode, emailDispatchPaused: deployment.emailDispatchPaused, emailCleanupPaused: deployment.emailCleanupPaused, reminderWorkerEnabled: deployment.reminderWorkerEnabled }, "Operational pause controls");
+    if (emailOperations) registerEmailWorker(app, emailOperations, 5000, { dispatchPaused: deployment.emailDispatchPaused, cleanupPaused: deployment.emailCleanupPaused });
 
     if (deployment.reminderWorkerEnabled)
       registerReminderWorker(
