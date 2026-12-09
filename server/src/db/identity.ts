@@ -1,6 +1,7 @@
 import type { Pool, PoolClient } from "pg";
 import { EnvironmentError } from "../config/env.ts";
 import { assertStagingIdentity } from "../staging/target.ts";
+import { DatabaseDiagnosticError, databaseFailure } from "./diagnostics.ts";
 
 export interface ProductionDatabaseIdentity {
   readonly databaseId: string;
@@ -135,15 +136,13 @@ export async function verifyProductionDatabaseIdentity(
       result.rows.length !== 1 ||
       row.database_id !== expected.databaseId ||
       row.project_ref !== expected.projectRef ||
-      row.environment !== (expected.environment ?? "production") ||
-      row.runtime_role !== "budograph_runtime" ||
-      row.safe_role !== true
+      row.environment !== (expected.environment ?? "production")
     )
-      throw new Error("Identity mismatch");
-  } catch {
-    throw new EnvironmentError(
-      "Production database identity verification failed.",
-    );
+      throw new DatabaseDiagnosticError("IDENTITY_MISMATCH");
+    if (row.runtime_role !== "budograph_runtime" || row.safe_role !== true)
+      throw new DatabaseDiagnosticError("RUNTIME_ROLE_MISMATCH");
+  } catch (error) {
+    throw databaseFailure(error, "VERIFICATION_QUERY_FAILED");
   }
 }
 
@@ -160,22 +159,22 @@ export function guardProductionDatabasePool(
   const checkedConnect = async () => {
     let client: PoolClient | undefined;
     let failed = false;
+    let acquired = false;
     const onError = () => {
       failed = true;
     };
     try {
       client = await connect();
+      acquired = true;
       // pg-pool removes its idle listener during checkout. Cover this read-only
       // preflight before the business transaction installs its own listener.
       client.on("error", onError);
       await verifyProductionDatabaseIdentity(client, expected);
-      if (failed) throw new Error("Connection failed");
+      if (failed) throw new DatabaseDiagnosticError("CONNECTION_LOST");
       return client;
-    } catch {
+    } catch (error) {
       client?.release(true);
-      throw new EnvironmentError(
-        "Production database identity verification failed.",
-      );
+      throw databaseFailure(error, acquired ? "VERIFICATION_QUERY_FAILED" : "CONNECTION_ACQUISITION_FAILED");
     } finally {
       client?.removeListener("error", onError);
     }
@@ -185,11 +184,9 @@ export function guardProductionDatabasePool(
     if (!callback) return pending;
     void pending.then(
       (client) => callback(undefined, client, client.release.bind(client)),
-      () =>
+      (error) =>
         callback(
-          new EnvironmentError(
-            "Production database identity verification failed.",
-          ),
+          databaseFailure(error, "CONNECTION_ACQUISITION_FAILED"),
         ),
     );
   }) as Pool["connect"];

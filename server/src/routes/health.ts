@@ -1,4 +1,5 @@
 import type { FastifyInstance } from "fastify";
+import { databaseDiagnostic } from "../db/diagnostics.ts";
 
 export type CheckDatabase = () => Promise<void>;
 
@@ -12,9 +13,9 @@ export function registerHealthRoutes(
     try {
       await checkDatabase();
       return { status: "ok" };
-    } catch {
+    } catch (error) {
       request.log.warn(
-        { dependency: "postgresql" },
+        { dependency: "postgresql", category: databaseDiagnostic(error) ?? "QUERY_FAILED" },
         "Database readiness check failed",
       );
       return reply.code(503).send({ status: "unavailable" });

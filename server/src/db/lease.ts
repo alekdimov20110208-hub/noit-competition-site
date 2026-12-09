@@ -1,4 +1,5 @@
 import type { Pool, PoolClient } from "pg";
+import { databaseFailure } from "./diagnostics.ts";
 
 export class DatabaseBusyError extends Error {
   constructor() {
@@ -92,7 +93,7 @@ export function boundDatabaseQueue(pool: Pool, maxWaiting: number) {
         callback(
           error instanceof DatabaseBusyError
             ? error
-            : new Error("Database connection unavailable."),
+            : databaseFailure(error, "CONNECTION_ACQUISITION_FAILED"),
         ),
     );
   }) as Pool["connect"];

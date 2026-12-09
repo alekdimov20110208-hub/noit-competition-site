@@ -5,6 +5,7 @@ import {
   AuthFailure,
   readCurrentUser,
   type AuthTransport,
+  type CurrentUser,
 } from "./state.ts";
 import { isLoginPath, loginHref, safeReturnTo } from "./routing.ts";
 
@@ -45,6 +46,90 @@ function deferred<T>() {
   return { promise, resolve };
 }
 
+test("cross-tab identity change bypasses former verification and its completion cannot clear the new check", async () => {
+  const { controller, transport } = setup();
+  await controller.signIn(user.email, "synthetic");
+  const old = deferred<CurrentUser | null>(), fresh = deferred<CurrentUser | null>();
+  let checks = 0;
+  transport.currentUser = () => ++checks === 1 ? old.promise : fresh.promise;
+  const previous = controller.refresh();
+  const epoch = controller.getRevision();
+  const current = controller.sessionChanged();
+  assert.ok(controller.getRevision() > epoch);
+  assert.equal(checks, 2);
+  old.resolve(user);
+  await previous;
+  assert.equal(controller.refresh(), current);
+  assert.equal(checks, 2);
+  assert.equal(controller.isVerified(), false);
+  const other = { ...user, id: "second-user", email: "second@example.invalid" };
+  fresh.resolve(other);
+  await current;
+  assert.equal(controller.getSnapshot().user?.id, other.id);
+});
+
+test("late former identity cannot replace an already verified cross-tab account", async () => {
+  const { controller, transport } = setup();
+  await controller.signIn(user.email, "synthetic");
+  const old = deferred<CurrentUser | null>(), fresh = deferred<CurrentUser | null>();
+  let checks = 0;
+  transport.currentUser = () => ++checks === 1 ? old.promise : fresh.promise;
+  const previous = controller.refresh(), current = controller.sessionChanged();
+  const other = { ...user, id: "second-user", email: "second@example.invalid" };
+  fresh.resolve(other);
+  await current;
+  old.resolve(user);
+  await previous;
+  assert.equal(controller.getSnapshot().status, "authenticated");
+  assert.equal(controller.getSnapshot().user?.id, other.id);
+});
+
+test("cross-tab change during logout stays unverified and rechecks only after the cookie command finishes", async () => {
+  const { controller, transport } = setup();
+  await controller.signIn(user.email, "synthetic");
+  const logout = deferred<void>(), fresh = deferred<CurrentUser | null>();
+  let checks = 0;
+  transport.signOut = () => logout.promise;
+  transport.currentUser = () => { checks++; return fresh.promise; };
+  const command = controller.signOut();
+  await controller.sessionChanged();
+  assert.equal(controller.getSnapshot().status, "reconnecting");
+  assert.equal(controller.isVerified(), false);
+  assert.equal(checks, 0);
+  logout.resolve();
+  await command;
+  const current = controller.refresh();
+  assert.equal(checks, 1);
+  assert.equal(controller.isVerified(), false);
+  fresh.resolve(null);
+  await current;
+  assert.equal(controller.getSnapshot().status, "unauthenticated");
+});
+
+test("cross-tab change during login never publishes the old command identity as verified", async () => {
+  const { controller, transport } = setup();
+  const old = deferred<CurrentUser | null>(), fresh = deferred<CurrentUser | null>();
+  let checks = 0;
+  transport.currentUser = () => ++checks === 1 ? old.promise : fresh.promise;
+  const published: string[] = [];
+  controller.subscribe(() => {
+    const s = controller.getSnapshot();
+    if (s.status === "authenticated") published.push(s.user.id);
+  });
+  const command = controller.signIn(user.email, "synthetic");
+  await Promise.resolve();
+  await controller.sessionChanged();
+  old.resolve(user);
+  await command;
+  assert.equal(controller.getSnapshot().status, "reconnecting");
+  assert.deepEqual(published, []);
+  const current = controller.refresh();
+  const other = { ...user, id: "second-user", email: "second@example.invalid" };
+  fresh.resolve(other);
+  await current;
+  assert.deepEqual(published, [other.id]);
+});
+
 test("protected read 401 clears identity immediately and invalidates an outstanding session response", async () => {
   const { transport, controller } = setup();
   await controller.signIn(user.email, "synthetic");
@@ -69,7 +154,7 @@ test("unauthenticated app load resolves authoritative absence after loading", as
   });
 });
 
-test("bootstrap loading persists while the session check is pending; checks coalesce", async () => {
+test("bootstrap verification remains unverified while pending; checks coalesce", async () => {
   const { transport, controller } = setup();
   const pending = deferred<typeof user | null>();
   let calls = 0;
@@ -80,7 +165,7 @@ test("bootstrap loading persists while the session check is pending; checks coal
   const one = controller.refresh();
   const two = controller.refresh();
   assert.equal(one, two);
-  assert.equal(controller.getSnapshot().status, "loading");
+  assert.equal(controller.getSnapshot().status, "reconnecting");
   pending.resolve(user);
   await one;
   assert.equal(calls, 1);
@@ -179,17 +264,18 @@ test("logout waits for server invalidation and subsequent protected checks remai
   assert.equal(counts().signOuts, 1);
 });
 
-test("logout failure preserves identity and returns a safe retryable error", async () => {
+test("logout failure retains the identity only as unverified and returns a retryable error", async () => {
   const { controller, transport } = setup();
   await controller.signIn("person@example.invalid", "synthetic-test-input");
   transport.signOut = async () => {
     throw new AuthFailure("unavailable");
   };
   assert.equal(await controller.signOut(), "unavailable");
-  assert.equal(controller.getSnapshot().status, "authenticated");
+  assert.equal(controller.getSnapshot().status, "reconnecting");
+  assert.equal(controller.isVerified(), false);
 });
 
-test("session expiry and unavailable revalidation clear all stale identity", async () => {
+test("authoritative expiry clears identity; temporary revalidation preserves it without authorization", async () => {
   const { controller, transport, expire } = setup();
   await controller.signIn("person@example.invalid", "synthetic-test-input");
   expire();
@@ -201,10 +287,42 @@ test("session expiry and unavailable revalidation clear all stale identity", asy
   };
   await controller.refresh();
   assert.deepEqual(controller.getSnapshot(), {
-    status: "unauthenticated",
-    user: null,
+    status: "reconnecting",
+    user,
     error: "unavailable",
   });
+  assert.equal(controller.isVerified(), false);
+  transport.currentUser = async () => user;
+  await controller.refresh();
+  assert.equal(controller.isVerified(), true);
+});
+
+test("passive focus/visibility checks are bounded even when responses complete immediately", async (t) => {
+  const { controller, transport } = setup();
+  let calls = 0, now = 0;
+  t.mock.method(Date, "now", () => now);
+  transport.currentUser = async () => { calls++; return user; };
+  for (let i = 0; i < 10; i++) await controller.revalidate();
+  assert.equal(calls, 1);
+  now = 1000;
+  await controller.revalidate();
+  assert.equal(calls, 2);
+});
+
+test("temporary failures never establish an initial identity; account changes invalidate former responses", async () => {
+  const { controller, transport } = setup();
+  transport.currentUser = async () => { throw new AuthFailure("unexpected"); };
+  await controller.refresh();
+  assert.equal(controller.getSnapshot().status, "reconnecting");
+  assert.equal(controller.getSnapshot().user, null);
+  assert.equal(controller.isVerified(), false);
+  transport.currentUser = async () => user;
+  await controller.refresh();
+  const before = controller.getRevision();
+  transport.currentUser = async () => ({ ...user, id: "second-account" });
+  await controller.refresh();
+  assert.equal(controller.getSnapshot().user?.id, "second-account");
+  assert.ok(controller.getRevision() > before);
 });
 
 test("a pre-logout session response cannot resurrect a signed-out user", async () => {

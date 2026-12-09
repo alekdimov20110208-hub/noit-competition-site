@@ -107,22 +107,25 @@ export async function applicationCatalog(
       );
     throw error;
   } finally {
-    if (diagnostics) diagnostics.searchPathRestorationStatus = "unknown";
-    try {
-      await query(
-        "search_path_restore",
-        "SELECT set_config('search_path',$1,false)",
-        [previous],
-      );
-      if (diagnostics) diagnostics.searchPathRestorationStatus = "confirmed";
-    } catch (error) {
-      if (diagnostics) {
-        diagnostics.searchPathRestorationStatus = "failed";
-        diagnostics.searchPathRestorationErrorCode = safeErrorCode(error);
-        diagnostics.searchPathRestorationSqlstate = safeSqlstate(error);
+    const finalizeCleanup = async () => {
+      if (diagnostics) diagnostics.searchPathRestorationStatus = "unknown";
+      try {
+        await query(
+          "search_path_restore",
+          "SELECT set_config('search_path',$1,false)",
+          [previous],
+        );
+        if (diagnostics) diagnostics.searchPathRestorationStatus = "confirmed";
+      } catch (error) {
+        if (diagnostics) {
+          diagnostics.searchPathRestorationStatus = "failed";
+          diagnostics.searchPathRestorationErrorCode = safeErrorCode(error);
+          diagnostics.searchPathRestorationSqlstate = safeSqlstate(error);
+        }
+        if (!operationFailed) throw error;
       }
-      if (!operationFailed) throw error;
-    }
+    };
+    await finalizeCleanup();
   }
 }
 

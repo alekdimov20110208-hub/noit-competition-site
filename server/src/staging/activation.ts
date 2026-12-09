@@ -113,25 +113,28 @@ export async function inspectStaging(
       );
     throw error;
   } finally {
-    if (diagnostics) {
-      diagnostics.phase = "rollback";
-      diagnostics.rollbackStatus = "unknown";
-      diagnostics.rollbackErrorCode = "NONE";
-      diagnostics.rollbackSqlstate = null;
-    }
-    try {
-      const rollback = await db.query("ROLLBACK");
-      if (diagnostics && rollback.command === "ROLLBACK")
-        diagnostics.rollbackStatus = "confirmed";
-    } catch (error) {
+    const finalizeCleanup = async () => {
       if (diagnostics) {
-        diagnostics.rollbackStatus = "failed";
-        diagnostics.rollbackErrorCode = "ROLLBACK_FAILED";
-        diagnostics.rollbackSqlstate = safeSqlstate(error);
-        recordFailure(diagnostics, error, "ROLLBACK_FAILED");
+        diagnostics.phase = "rollback";
+        diagnostics.rollbackStatus = "unknown";
+        diagnostics.rollbackErrorCode = "NONE";
+        diagnostics.rollbackSqlstate = null;
       }
-      if (!operationFailed) throw error;
-    }
+      try {
+        const rollback = await db.query("ROLLBACK");
+        if (diagnostics && rollback.command === "ROLLBACK")
+          diagnostics.rollbackStatus = "confirmed";
+      } catch (error) {
+        if (diagnostics) {
+          diagnostics.rollbackStatus = "failed";
+          diagnostics.rollbackErrorCode = "ROLLBACK_FAILED";
+          diagnostics.rollbackSqlstate = safeSqlstate(error);
+          recordFailure(diagnostics, error, "ROLLBACK_FAILED");
+        }
+        if (!operationFailed) throw error;
+      }
+    };
+    await finalizeCleanup();
   }
 }
 
@@ -406,24 +409,27 @@ export async function activateStaging(
     if (diagnostics) recordFailure(diagnostics, error);
     throw error;
   } finally {
-    phase("activation_cleanup");
-    let cleanup = diagnostics?.activationCleanup.resetRole;
-    try {
-      if (cleanup) cleanup.status = "unknown";
-      await db.query("RESET ROLE");
-      if (cleanup) cleanup.status = "confirmed";
-      cleanup = diagnostics?.activationCleanup.advisoryUnlock;
-      if (cleanup) cleanup.status = "unknown";
-      await db.query("SELECT pg_advisory_unlock(1112884303,1196573008)");
-      if (cleanup) cleanup.status = "confirmed";
-    } catch (error) {
-      if (cleanup) {
-        cleanup.status = "failed";
-        cleanup.errorCode = safeErrorCode(error);
-        cleanup.sqlstate = safeSqlstate(error);
+    const finalizeCleanup = async () => {
+      phase("activation_cleanup");
+      let cleanup = diagnostics?.activationCleanup.resetRole;
+      try {
+        if (cleanup) cleanup.status = "unknown";
+        await db.query("RESET ROLE");
+        if (cleanup) cleanup.status = "confirmed";
+        cleanup = diagnostics?.activationCleanup.advisoryUnlock;
+        if (cleanup) cleanup.status = "unknown";
+        await db.query("SELECT pg_advisory_unlock(1112884303,1196573008)");
+        if (cleanup) cleanup.status = "confirmed";
+      } catch (error) {
+        if (cleanup) {
+          cleanup.status = "failed";
+          cleanup.errorCode = safeErrorCode(error);
+          cleanup.sqlstate = safeSqlstate(error);
+        }
+        if (diagnostics) recordFailure(diagnostics, error);
+        if (!operationFailed) throw error;
       }
-      if (diagnostics) recordFailure(diagnostics, error);
-      if (!operationFailed) throw error;
-    }
+    };
+    await finalizeCleanup();
   }
 }

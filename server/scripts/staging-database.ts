@@ -141,16 +141,19 @@ try {
     recordFailure(diagnostics, error);
     throw error;
   } finally {
-    // Preserve the original release(true) behavior; observe its outcome separately.
-    diagnostics.phase = "connection_close";
-    try {
-      db.release(true);
-    } catch (error) {
-      recordFailure(diagnostics, error, "CONNECTION_CLOSE_FAILED");
-      diagnostics.connectionCloseStatus = "failed";
-      diagnostics.connectionCloseErrorCode = "CONNECTION_CLOSE_FAILED";
-      throw error;
-    }
+    const finalizeCleanup = (db: PoolClient) => {
+      // Preserve the original release(true) behavior; observe its outcome separately.
+      diagnostics.phase = "connection_close";
+      try {
+        db.release(true);
+      } catch (error) {
+        recordFailure(diagnostics, error, "CONNECTION_CLOSE_FAILED");
+        diagnostics.connectionCloseStatus = "failed";
+        diagnostics.connectionCloseErrorCode = "CONNECTION_CLOSE_FAILED";
+        throw error;
+      }
+    };
+    finalizeCleanup(db);
   }
 } catch (error) {
   recordFailure(diagnostics, error);

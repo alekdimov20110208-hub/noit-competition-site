@@ -110,13 +110,14 @@ export function createSeminarService(pool: TransactionPool) {
       event: EventRow,
       actor: string,
     ) => Promise<T>,
+    readOnly = false,
   ) {
     if (!user?.id) throw new UnauthorizedError();
     eventId = id(eventId);
     return inTransaction(pool, async (tx) => {
       const event = (
         await tx.query(
-          `SELECT ${eventColumns} FROM public.event WHERE id=$1 FOR UPDATE`,
+          `SELECT ${eventColumns} FROM public.event WHERE id=$1 FOR ${readOnly ? "SHARE" : "UPDATE"}`,
           [eventId],
         )
       ).rows[0] as EventRow | undefined;
@@ -131,7 +132,7 @@ export function createSeminarService(pool: TransactionPool) {
       if (event!.archived_at !== null) fail("EVENT_ARCHIVED", 403);
       const row = (
         await tx.query(
-          "SELECT revision,document FROM public.seminar_program WHERE event_id=$1 FOR UPDATE",
+          `SELECT revision,document FROM public.seminar_program WHERE event_id=$1 FOR ${readOnly ? "SHARE" : "UPDATE"}`,
           [eventId],
         )
       ).rows[0] as { revision: number; document: Program } | undefined;
@@ -191,8 +192,8 @@ export function createSeminarService(pool: TransactionPool) {
       taskLinks: ctx.links,
     };
   }
-  async function view(tx: TransactionDatabase, s: State) {
-    const p = await project(tx, s);
+  async function captureView(tx: TransactionDatabase, s: State) {
+    const context = await taskContext(tx, s.event.id);
     const responses = (
       await tx.query(
         "SELECT id,actor_member_id,base_revision,source_digest,snapshot,change,journal,version FROM public.seminar_response WHERE event_id=$1 ORDER BY created_at DESC,id DESC LIMIT 32",
@@ -205,6 +206,15 @@ export function createSeminarService(pool: TransactionPool) {
         [s.event.id],
       )
     ).rows;
+    return { context, responses, history };
+  }
+  function renderView(s: State, captured: Awaited<ReturnType<typeof captureView>>) {
+    const { context, responses, history } = captured;
+    const p = {
+      ...buildSnapshot(s.program, s.event, s.revision, s.actor, context.tasks, context.links),
+      tasks: context.tasks,
+      taskLinks: context.links,
+    };
     return {
       enabled: true,
       event: {
@@ -251,6 +261,9 @@ export function createSeminarService(pool: TransactionPool) {
       }),
     };
   }
+  async function view(tx: TransactionDatabase, s: State) {
+    return renderView(s, await captureView(tx, s));
+  }
   async function save(tx: TransactionDatabase, s: State) {
     await project(tx, s);
     await tx.query(
@@ -260,10 +273,15 @@ export function createSeminarService(pool: TransactionPool) {
     s.revision++;
   }
   return {
-    read: (user: AuthenticatedUser, eventId: string) =>
-      authorized(user, eventId, async (tx, s) =>
-        s ? view(tx, s) : { enabled: false },
-      ),
+    read: async (user: AuthenticatedUser, eventId: string) => {
+      // Retain Event -> membership/identity -> program -> task authorization
+      // locks through capture. Readers share these gates; every seminar writer
+      // still takes exclusive Event/program locks. Pure projection/replay runs
+      // after COMMIT and release, never while occupying a pool slot or a lock.
+      const captured = await authorized(user, eventId, async (tx, s) =>
+        s ? { state: s, data: await captureView(tx, s) } : null, true);
+      return captured ? renderView(captured.state, captured.data) : { enabled: false };
+    },
     enable: (user: AuthenticatedUser, eventId: string, input: unknown) =>
       authorized(user, eventId, async (tx, state, event, actor) => {
         object(input, []);

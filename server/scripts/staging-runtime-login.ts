@@ -92,18 +92,21 @@ export async function checkRuntimeIdentity(db: PoolClient, state: State) {
       error,
     );
   } finally {
-    if (begun) {
-      state.phase = "rollback";
-      try {
-        state.rollbackStatus = "unknown";
-        const result = await db.query("ROLLBACK");
-        if (result.command !== "ROLLBACK") throw Error();
-        state.rollbackStatus = "confirmed";
-      } catch (error) {
-        state.rollbackStatus = "failed";
-        fail(state, "ROLLBACK_FAILED", error);
+    const finalizeCleanup = async () => {
+      if (begun) {
+        state.phase = "rollback";
+        try {
+          state.rollbackStatus = "unknown";
+          const result = await db.query("ROLLBACK");
+          if (result.command !== "ROLLBACK") throw Error();
+          state.rollbackStatus = "confirmed";
+        } catch (error) {
+          state.rollbackStatus = "failed";
+          fail(state, "ROLLBACK_FAILED", error);
+        }
       }
-    }
+    };
+    await finalizeCleanup();
   }
 }
 

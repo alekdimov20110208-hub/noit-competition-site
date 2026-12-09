@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import pg from "pg";
+import { databaseDiagnostic } from "../src/db/diagnostics.ts";
 import {
   guardProductionDatabasePool,
   readProductionDatabaseIdentity,
@@ -23,6 +24,15 @@ test("production identity configuration fails before database I/O without echoin
         "Production requires valid EXPECTED_DATABASE_ID and EXPECTED_SUPABASE_PROJECT_REF.",
     });
   }
+});
+
+test("acquisition failure and verification query failure preserve safe category in both checkout APIs", async t => {
+  const pool = new pg.Pool();
+  t.mock.method(pool,"connect",async()=>{throw new Error("timeout exceeded when trying to connect");});
+  guardProductionDatabasePool(pool,readProductionDatabaseIdentity(environment));
+  await assert.rejects(pool.connect(),error=>databaseDiagnostic(error)==="CONNECTION_ACQUISITION_TIMEOUT");
+  await new Promise<void>(resolve=>pool.connect(error=>{assert.equal(databaseDiagnostic(error),"CONNECTION_ACQUISITION_TIMEOUT");resolve();}));
+  await pool.end();
 });
 
 test("pool guard checks each same-client promise/callback checkout and destroys mismatched clients", async (t) => {

@@ -373,3 +373,27 @@
     margin-bottom: 0;
   }
 }
+.session-recovery {
+  position: fixed;
+  inset: 20% 1rem auto;
+  max-width: 38rem;
+  margin: auto;
+  padding: 1.5rem;
+  color: var(--color-text, inherit);
+  background: var(--color-surface, Canvas);
+  border: 1px solid currentColor;
+  border-radius: 1rem;
+  z-index: 100;
+}
+.session-recovery::backdrop {
+  background: transparent;
+}
+.session-protected[data-session-concealed],
+.session-protected[data-session-concealed] * {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+.session-protected[data-session-concealed] dialog::backdrop,
+.session-protected[data-session-concealed] [popover]::backdrop {
+  visibility: hidden !important;
+}

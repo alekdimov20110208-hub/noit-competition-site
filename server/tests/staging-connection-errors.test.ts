@@ -190,7 +190,7 @@ test("Installed pg-pool timeout without a socket reproduces the diagnostic gap",
 test("The actual CLI connect catch preserves phase and emits sanitized classification without running CLI", async () => {
   const source = readFileSync("server/scripts/staging-database.ts", "utf8");
   const block = source.match(
-    /  try \{\n    db = await pool\.connect\(\);[\s\S]*?\n  \}\n  diagnostics\.connectionEstablished = true;/,
+    / {2}try \{\n {4}db = await pool\.connect\(\);[\s\S]*?\n {2}\}\n {2}diagnostics\.connectionEstablished = true;/,
   )![0];
   const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
   const boundary = new AsyncFunction(

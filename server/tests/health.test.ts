@@ -1,6 +1,19 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createApp } from "../src/app.ts";
+import { DatabaseDiagnosticError } from "../src/db/diagnostics.ts";
+
+test("readiness distinguishes dependency diagnosis and recovers without restart", async t => {
+  const logs: string[] = []; let available = false;
+  const app = createApp({checkDatabase: async () => {
+    if (!available) throw new DatabaseDiagnosticError("POOL_SATURATED");
+  },logger:{stream:{write:line=>logs.push(line)}}});
+  t.after(()=>app.close());
+  assert.equal((await app.inject("/api/health/ready")).statusCode,503);
+  assert.ok(logs.some(x=>x.includes("POOL_SATURATED")));
+  available = true;
+  assert.equal((await app.inject("/api/health/ready")).statusCode,200);
+});
 
 test("liveness is available without a database or TCP listener", async (t) => {
   let checks = 0;

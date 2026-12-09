@@ -30,6 +30,7 @@ import type { PersonalTemplateService } from "./templates/library.ts";
 import { registerPersonalTemplateRoutes } from "./routes/personalTemplates.ts";
 import { registerFrontend } from "./hosting/frontend.ts";
 import { OperationalError } from "./operations/limits.ts";
+import { databaseDiagnostic, transientDatabaseFailure } from "./db/diagnostics.ts";
 
 import { registerMaintenanceGate } from "./operations/maintenance.ts";
 
@@ -145,6 +146,13 @@ export function createApp({
       return reply.code(404).send({ status: "not_found" });
     });
   app.setErrorHandler((error, request, reply) => {
+    const databaseCode = databaseDiagnostic(error);
+    if (databaseCode) {
+      const transient = transientDatabaseFailure(databaseCode);
+      request.log.error({ dependency: "postgresql", category: databaseCode }, "Database operation failed");
+      if (transient) reply.header("retry-after", "1");
+      return reply.code(transient ? 503 : 500).send({ status: "error", code: transient ? "DATABASE_TEMPORARILY_UNAVAILABLE" : "DATABASE_UNAVAILABLE" });
+    }
     if(typeof error==="object"&&error!==null&&"code" in error&&error.code==="P0017")return reply.code(409).send({status:"error",code:"SEMINAR_RELATIONSHIP_PROTECTED"});
     if (error instanceof OperationalError) {
       if (error.statusCode >= 500)

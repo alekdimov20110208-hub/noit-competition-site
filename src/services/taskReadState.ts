@@ -140,7 +140,11 @@ export class TaskReadController {
     let readingEventId = this.selectedEventId ?? this.currentEventId;
     const cancellation = new AbortController();
     this.cancellation = cancellation;
-    this.publish({
+    const previous = this.state;
+    // Conflict/unknown-outcome recovery must reacquire canonical state before
+    // making the workspace actionable. Ordinary background freshness retains it.
+    const retainReady = previous.status === "ready" && !previous.mutation?.needsRefresh;
+    this.publish(retainReady ? { ...previous, error: null } : {
       status: "loading",
       workspace: emptyTasksWorkspace(),
       error: null,
@@ -208,10 +212,12 @@ export class TaskReadController {
           if (revision !== this.revision) return;
           const code =
             error instanceof WorkspaceReadFailure ? error.code : "unavailable";
+          const preserve = code === "unavailable" && retainReady;
           this.publish({
-            status: "error",
-            workspace: emptyTasksWorkspace(),
+            status: preserve ? "ready" : "error",
+            workspace: preserve ? previous.workspace : emptyTasksWorkspace(),
             error: code,
+            ...(preserve && previous.mutation ? { mutation: previous.mutation } : {}),
             accessibleEvents:
               code === "unauthenticated"
                 ? []

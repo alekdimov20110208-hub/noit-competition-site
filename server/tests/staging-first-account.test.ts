@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
-import { randomBytes } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { randomBytes, createHash } from "node:crypto";
+import { readFileSync, realpathSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import test from "node:test";
+import { join, relative, isAbsolute } from "node:path";
 import { memoryAdapter } from "better-auth/adapters/memory";
 import { verifyPassword } from "better-auth/crypto";
 import type { Pool, PoolClient } from "pg";
@@ -15,6 +16,30 @@ import {
   validateFirstAccountFields,
   verifyFirstAccountTls,
 } from "../src/staging/first-account.ts";
+
+// Only historical package-audit inputs use this fixture; implementation imports stay current.
+function historicalFile(packageName: string, path: string) {
+  const rootInput = process.env.BUDOGRAPH_HISTORICAL_FIXTURE_ROOT;
+  const manifestHash = process.env.BUDOGRAPH_HISTORICAL_FIXTURE_MANIFEST_SHA256;
+  assert.ok(rootInput && /^[a-f0-9]{64}$/.test(manifestHash ?? ""),
+    "Provision the verified historical fixture root and manifest SHA256.");
+  const root = realpathSync(rootInput);
+  const manifestBytes = readFileSync(join(root, "manifest.json"));
+  assert.equal(createHash("sha256").update(manifestBytes).digest("hex"), manifestHash);
+  const manifest = JSON.parse(manifestBytes.toString("utf8")) as {
+    domain: string;
+    files: { package: string; path: string; expectedSHA256: string }[];
+  };
+  assert.equal(manifest.domain, "H-historical-package-integrity");
+  const entries = manifest.files.filter(row => row.package === packageName && row.path === path);
+  assert.equal(entries.length, 1, "Missing or ambiguous historical fixture identity.");
+  assert.match(entries[0]!.expectedSHA256, /^[a-f0-9]{64}$/);
+  const file = realpathSync(join(root, packageName, path));
+  const child = relative(root, file);
+  assert.ok(child && !child.startsWith("..") && !isAbsolute(child), "Fixture escaped its root.");
+  assert.equal(createHash("sha256").update(readFileSync(file)).digest("hex"), entries[0]!.expectedSHA256);
+  return file;
+}
 
 const fields = () => ({
   email: "synthetic-owner@example.invalid",
@@ -407,7 +432,7 @@ test("transport assertion refuses a non-TLS synthetic client", () => {
 });
 test("launcher defaults to preflight; secrets use masked prompts and stdin, not args/env/files", () => {
   const ps = readFileSync(
-    "scripts/windows/Invoke-StagingFirstAccount-D4.ps1",
+    historicalFile("first-account", "scripts/windows/Invoke-StagingFirstAccount-D4.ps1"),
     "utf8",
   );
   assert.match(ps, /Read-Host \$Prompt -AsSecureString/);
@@ -442,7 +467,7 @@ test(
   },
   () => {
     const ps = readFileSync(
-      "scripts/windows/Invoke-StagingFirstAccount-D4.ps1",
+      historicalFile("first-account", "scripts/windows/Invoke-StagingFirstAccount-D4.ps1"),
       "utf8",
     );
     const send = /function Send-PrivateInput[^]*?\n\}/.exec(ps)?.[0];

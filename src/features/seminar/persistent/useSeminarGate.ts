@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { seminarRequest } from "./api.ts";
+import { auth } from "../../../auth/runtime.ts";
 export function useSeminarGate(
   userId: string | null,
   eventId: string | null,
@@ -12,24 +13,38 @@ export function useSeminarGate(
   } | null>(null);
   useEffect(() => {
     if (!userId || !eventId || !organizer) return;
-    const controller = new AbortController();
-    const check = () => {
-      void seminarRequest(eventId, "", undefined, "GET", controller.signal)
+    let active = true;
+    let pending: AbortController | null = null;
+    const check = (invalidate = false) => {
+      if (!active || !auth.isVerified() || (pending && !invalidate)) return;
+      // Activation invalidates a read of the previous disabled configuration.
+      // Ticket ownership also protects against transports that ignore abort.
+      pending?.abort();
+      const controller = new AbortController();
+      pending = controller;
+      void seminarRequest(eventId, "", undefined, "GET", AbortSignal.any([
+        controller.signal,
+        AbortSignal.timeout(10000),
+      ]))
         .then((v) => {
-          if (!controller.signal.aborted)
+          if (active && pending === controller && !controller.signal.aborted && auth.isVerified())
             setRecord({ key, enabled: "enabled" in v && v.enabled });
         })
-        .catch(() => {
-          if (!controller.signal.aborted) setRecord({ key, enabled: false });
-        });
+        .catch(() => { /* Preserve the known gate; backend authorization remains authoritative. */ })
+        .finally(() => { if (pending === controller) pending = null; });
     };
     check();
-    window.addEventListener("budograph-seminar-enabled", check);
-    window.addEventListener("focus", check);
+    const onEnabled = () => check(true);
+    const unsubscribe = auth.subscribe(() => { if (auth.isVerified()) check(); });
+    const onFocus = () => { void auth.revalidate().then(() => check()); };
+    window.addEventListener("budograph-seminar-enabled", onEnabled);
+    window.addEventListener("focus", onFocus);
     return () => {
-      controller.abort();
-      window.removeEventListener("budograph-seminar-enabled", check);
-      window.removeEventListener("focus", check);
+      active = false;
+      pending?.abort();
+      unsubscribe();
+      window.removeEventListener("budograph-seminar-enabled", onEnabled);
+      window.removeEventListener("focus", onFocus);
     };
   }, [userId, eventId, organizer, key]);
   return (

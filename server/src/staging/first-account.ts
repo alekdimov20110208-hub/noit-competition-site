@@ -64,6 +64,13 @@ export function recordAccountFailure(
       : null;
 }
 
+function hasAccountControlCharacter(value: string) {
+  return Array.from(value).some((character) => {
+    const code = character.charCodeAt(0);
+    return code <= 0x1f || code === 0x7f;
+  });
+}
+
 export interface FirstAccountFields {
   email: string;
   name: string;
@@ -79,11 +86,11 @@ export function validateFirstAccountFields(input: unknown): FirstAccountFields {
     typeof fields.name !== "string" ||
     !fields.name.trim() ||
     fields.name.length > 100 ||
-    /[\u0000-\u001f\u007f]/.test(fields.name) ||
+    hasAccountControlCharacter(fields.name) ||
     typeof fields.password !== "string" ||
     fields.password.length < 12 ||
     fields.password.length > 128 ||
-    /[\u0000-\u001f\u007f]/.test(fields.password)
+    hasAccountControlCharacter(fields.password)
   )
     throw new Error("ACCOUNT_INPUT_REFUSED");
   return {

@@ -2,19 +2,45 @@
 // Neither launcher main, installer main, nor staging CLI is ever invoked.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readFileSync, writeFileSync, mkdirSync, mkdtempSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, realpathSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { resolve, join } from "node:path";
+import { resolve, join, relative, isAbsolute } from "node:path";
 import { spawnSync } from "node:child_process";
 
-const file = resolve("scripts/windows/Invoke-StagingInspect-D2.4.3.ps1");
+// Only historical package-audit inputs use this fixture; implementation imports stay current.
+function historicalFile(packageName: string, path: string) {
+  const rootInput = process.env.BUDOGRAPH_HISTORICAL_FIXTURE_ROOT;
+  const manifestHash = process.env.BUDOGRAPH_HISTORICAL_FIXTURE_MANIFEST_SHA256;
+  assert.ok(rootInput && /^[a-f0-9]{64}$/.test(manifestHash ?? ""),
+    "Provision the verified historical fixture root and manifest SHA256.");
+  const root = realpathSync(rootInput);
+  const manifestBytes = readFileSync(join(root, "manifest.json"));
+  assert.equal(createHash("sha256").update(manifestBytes).digest("hex"), manifestHash);
+  const manifest = JSON.parse(manifestBytes.toString("utf8")) as {
+    domain: string;
+    files: { package: string; path: string; expectedSHA256: string }[];
+  };
+  assert.equal(manifest.domain, "H-historical-package-integrity");
+  const entries = manifest.files.filter(row => row.package === packageName && row.path === path);
+  assert.equal(entries.length, 1, "Missing or ambiguous historical fixture identity.");
+  assert.match(entries[0]!.expectedSHA256, /^[a-f0-9]{64}$/);
+  const file = realpathSync(join(root, packageName, path));
+  const child = relative(root, file);
+  assert.ok(child && !child.startsWith("..") && !isAbsolute(child), "Fixture escaped its root.");
+  assert.equal(createHash("sha256").update(readFileSync(file)).digest("hex"), entries[0]!.expectedSHA256);
+  return file;
+}
+
+const file = historicalFile("inspect", "scripts/windows/Invoke-StagingInspect-D2.4.3.ps1");
+assert.equal(createHash("sha256").update(readFileSync(file)).digest("hex"),
+  "e5c270995d7146b26ccb8819bdc553c8c7d695162f800369dae88518122dbde0");
 const launcher = readFileSync(file, "utf8");
 test("Windows package: all 18 exact source pins match", () => {
-  const pins = [...launcher.matchAll(/^    '([^']+)' = '([a-f0-9]{64})'$/gm)];
+  const pins = [...launcher.matchAll(/^ {4}'([^']+)' = '([a-f0-9]{64})'$/gm)];
   assert.equal(pins.length, 18);
   for (const [, path, expected] of pins)
     assert.equal(
-      createHash("sha256").update(readFileSync(path!)).digest("hex"),
+      createHash("sha256").update(readFileSync(historicalFile("inspect", path!))).digest("hex"),
       expected,
     );
 });
@@ -37,7 +63,7 @@ test("Windows package: third attempt is gated and all five historical artifacts 
   assert.match(launcher, /FileMode\]::CreateNew/);
   assert.match(launcher, /staging:db inspect/);
   const installer = readFileSync(
-    "scripts/windows/Install-StagingInspect-D2.4.3.ps1",
+    historicalFile("inspect", "scripts/windows/Install-StagingInspect-D2.4.3.ps1"),
     "utf8",
   );
   assert.ok(
@@ -109,7 +135,7 @@ if(@($errors).Count -ne 0){throw 'Parse failure'}
 $defs=@($ast.FindAll({param($node) $node -is [Management.Automation.Language.FunctionDefinitionAst] -and @('Require','SafeDiagnostic') -contains $node.Name},$true))
 if($defs.Count -ne 2){throw 'Unexpected definitions'}
 $text=($defs | ForEach-Object {$_.Extent.Text}) -join [Environment]::NewLine
-if($text -match 'Diagnostics\.Process|Read-Host|Start-Process|Invoke-Expression|FileStream|pnpm'){throw 'Unsafe validator dependency'}
+if($text -match 'Diagnostics.Process|Read-Host|Start-Process|Invoke-Expression|FileStream|pnpm'){throw 'Unsafe validator dependency'}
 . ([ScriptBlock]::Create($text))
 $project='jlladwdqdillryyfvndo';$databaseId='bce50118-4829-42e0-86cd-1cb41de8b1ba';$dbHost='aws-1-eu-central-1.pooler.supabase.com';$caHash='700723581420dd1ac98fd7e9ac529f0ef210eadcaf87fc868a3ad7d114c2f3b7'
 $base='${JSON.stringify(base)}'

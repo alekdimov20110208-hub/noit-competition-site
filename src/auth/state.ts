@@ -22,6 +22,7 @@ export type AuthState =
       error: null;
       accountBusy?: boolean;
     }
+  | { status: "reconnecting"; user: CurrentUser | null; error: AuthError | null }
   | { status: "unauthenticated"; user: null; error: AuthError | null };
 
 export interface AuthTransport {
@@ -61,7 +62,9 @@ export class AuthController {
   private checking: Promise<void> | null = null;
   private revision = 0;
   private submitting = false;
+  private sessionChangePending = false;
   private accountBusy = false;
+  private lastRevalidation = -Infinity;
 
   private transport: AuthTransport;
   constructor(transport: AuthTransport) {
@@ -69,6 +72,8 @@ export class AuthController {
   }
 
   getSnapshot = (): AuthState => this.state;
+  getRevision = () => this.revision;
+  isVerified = () => this.state.status === "authenticated" && !this.submitting;
   subscribe = (listener: () => void) => {
     this.listeners.add(listener);
     return () => {
@@ -123,6 +128,8 @@ export class AuthController {
       return null;
     } catch (error) {
       // A confirmed write with failed refresh must not become optimistic identity.
+      if (revision === this.revision)
+        this.publish({ status: "reconnecting", user: this.state.user, error: safeFailure(error) });
       return revision === this.revision ? safeFailure(error) : "expired";
     }
   };
@@ -131,10 +138,14 @@ export class AuthController {
     if (this.submitting) return Promise.resolve();
     if (this.checking) return this.checking;
     const revision = this.revision;
+    const previous = this.state.user;
+    this.publish({ status: "reconnecting", user: previous, error: null });
     const check = async () => {
       try {
-        const user = await this.transport.currentUser();
+        const current = await this.transport.currentUser();
+        const user = current ? readCurrentUser({ user: current }) : null;
         if (revision !== this.revision) return;
+        if (previous && user && previous.id !== user.id) ++this.revision;
         this.publish(
           user
             ? {
@@ -147,16 +158,48 @@ export class AuthController {
       } catch (error) {
         if (revision !== this.revision) return;
         this.publish({
-          status: "unauthenticated",
-          user: null,
+          status: "reconnecting",
+          user: previous,
           error: safeFailure(error),
         });
       }
     };
-    this.checking = check().finally(() => {
-      this.checking = null;
+    const checking: Promise<void> = check().finally(() => {
+      if (this.checking === checking) this.checking = null;
     });
-    return this.checking;
+    this.checking = checking;
+    return checking;
+  };
+
+  // Cookie changes in another tab are a new identity epoch, not passive focus
+  // freshness. Never join a request made with the former account's cookie.
+  sessionChanged = (): Promise<void> => {
+    ++this.revision;
+    this.checking = null;
+    if (this.submitting) {
+      this.sessionChangePending = true;
+      this.publish({ status: "reconnecting", user: this.state.user, error: null });
+      return Promise.resolve();
+    }
+    return this.refresh();
+  };
+
+  private finishSubmission() {
+    this.submitting = false;
+    if (this.sessionChangePending) {
+      this.sessionChangePending = false;
+      void this.refresh();
+    }
+  }
+
+  // Focus and visibility often describe the same transition. Manual recovery,
+  // login and profile verification remain explicit, immediate operations.
+  revalidate = (): Promise<void> => {
+    if (this.checking) return this.checking;
+    const now = Date.now();
+    if (now - this.lastRevalidation < 1_000) return Promise.resolve();
+    this.lastRevalidation = now;
+    return this.refresh();
   };
 
   signIn = async (
@@ -170,17 +213,18 @@ export class AuthController {
       await this.transport.signIn(email.trim(), password);
       const user = await this.transport.currentUser();
       if (!user) throw new AuthFailure("unexpected");
-      this.publish({
+      if (!this.sessionChangePending) this.publish({
         status: "authenticated",
         user: readCurrentUser({ user }),
         error: null,
       });
       return null;
     } catch (error) {
-      this.publish({ status: "unauthenticated", user: null, error: null });
+      if (!this.sessionChangePending)
+        this.publish({ status: "unauthenticated", user: null, error: null });
       return safeFailure(error);
     } finally {
-      this.submitting = false;
+      this.finishSubmission();
     }
   };
 
@@ -197,9 +241,10 @@ export class AuthController {
       this.publish({ status: "unauthenticated", user: null, error: null });
       return null;
     } catch (error) {
+      this.publish({ status: "reconnecting", user: this.state.user, error: safeFailure(error) });
       return safeFailure(error);
     } finally {
-      this.submitting = false;
+      this.finishSubmission();
     }
   };
 }

@@ -11,8 +11,9 @@ import {
   mkdirSync,
   mkdtempSync,
   existsSync,
+  realpathSync,
 } from "node:fs";
-import { join, resolve, dirname } from "node:path";
+import { join, resolve, dirname, relative, isAbsolute } from "node:path";
 import { spawnSync } from "node:child_process";
 import {
   PROBE,
@@ -21,6 +22,30 @@ import {
   reserveProbeFiles,
 } from "../scripts/staging-connection-probe.ts";
 import { offlineStagingClient } from "./helpers/offline-staging-client.ts";
+
+// Only historical package-audit inputs use this fixture; implementation imports stay current.
+function historicalFile(packageName: string, path: string) {
+  const rootInput = process.env.BUDOGRAPH_HISTORICAL_FIXTURE_ROOT;
+  const manifestHash = process.env.BUDOGRAPH_HISTORICAL_FIXTURE_MANIFEST_SHA256;
+  assert.ok(rootInput && /^[a-f0-9]{64}$/.test(manifestHash ?? ""),
+    "Provision the verified historical fixture root and manifest SHA256.");
+  const root = realpathSync(rootInput);
+  const manifestBytes = readFileSync(join(root, "manifest.json"));
+  assert.equal(createHash("sha256").update(manifestBytes).digest("hex"), manifestHash);
+  const manifest = JSON.parse(manifestBytes.toString("utf8")) as {
+    domain: string;
+    files: { package: string; path: string; expectedSHA256: string }[];
+  };
+  assert.equal(manifest.domain, "H-historical-package-integrity");
+  const entries = manifest.files.filter(row => row.package === packageName && row.path === path);
+  assert.equal(entries.length, 1, "Missing or ambiguous historical fixture identity.");
+  assert.match(entries[0]!.expectedSHA256, /^[a-f0-9]{64}$/);
+  const file = realpathSync(join(root, packageName, path));
+  const child = relative(root, file);
+  assert.ok(child && !child.startsWith("..") && !isAbsolute(child), "Fixture escaped its root.");
+  assert.equal(createHash("sha256").update(readFileSync(file)).digest("hex"), entries[0]!.expectedSHA256);
+  return file;
+}
 
 const originals = {
   net: net.Socket.prototype.connect,
@@ -198,7 +223,7 @@ test("Probe source uses the shared pool and 5000ms; no SQL/migration/activation 
 
 test("Full PowerShell launcher with fake child isolates secrets and blocks replay; no probe runs", () => {
   const source = readFileSync(
-    "scripts/windows/Invoke-StagingConnectionProbe-D2.5.ps1",
+    historicalFile("probe", "scripts/windows/Invoke-StagingConnectionProbe-D2.5.ps1"),
     "utf8",
   );
   const repo = join(root, "repo"),
@@ -208,9 +233,9 @@ test("Full PowerShell launcher with fake child isolates secrets and blocks repla
     writeFileSync(p, bytes);
   };
   const quote = (s: string) => "'" + s.replaceAll("'", "''") + "'";
-  const pins = [...source.matchAll(/^    '([^']+)' = '[a-f0-9]{64}'$/gm)];
+  const pins = [...source.matchAll(/^ {4}'([^']+)' = '[a-f0-9]{64}'$/gm)];
   assert.equal(pins.length, 11);
-  for (const [, file] of pins) put(join(repo, file!), readFileSync(file!));
+  for (const [, file] of pins) put(join(repo, file!), readFileSync(historicalFile("probe", file!)));
   put(join(repo, ".gitignore"), readFileSync(".gitignore"));
   put(
     join(repo, "node_modules/pg/package.json"),

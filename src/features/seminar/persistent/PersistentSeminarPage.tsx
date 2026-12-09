@@ -15,12 +15,83 @@ import { BudoSelect } from "../../../components/BudoSelect.tsx";
 import { Sheet } from "../features/Primitives.tsx";
 import { useI18n } from "../../../i18n/index.ts";
 import { seminarRequest, SeminarFailure } from "./api.ts";
+import { auth, useAuth } from "../../../auth/runtime.ts";
 import { EntityEditor } from "./EntityEditor.tsx";
 import type { SeminarView, Collection, Proposal, Session } from "./types.ts";
 import "../seminar.css";
 import "./persistent.css";
+// Local ownership of Seminar reads and writes. Cancellation is only an
+// optimization: generation, identity epoch and revision checks remain decisive.
+type SeminarOperation = { generation: number; authRevision: number };
+type SeminarRead = SeminarOperation & {
+  controller: AbortController;
+  promise: Promise<void> | null;
+};
+class SeminarRequestScope {
+  active = false;
+  private generation = 0;
+  private revision = -1;
+  private read: SeminarRead | null = null;
+  private mutation: SeminarOperation | null = null;
+  constructor(private readonly eventId: string) {}
+  activate() {
+    this.active = true;
+    ++this.generation;
+  }
+  invalidateRead() {
+    ++this.generation;
+    this.read?.controller.abort();
+    this.read = null;
+  }
+  dispose() {
+    this.active = false;
+    this.invalidateRead();
+    this.mutation = null;
+  }
+  beginRead(authRevision: number): SeminarRead | null {
+    if (!this.active || this.mutation) return null;
+    if (this.read?.authRevision === authRevision) return this.read;
+    this.invalidateRead();
+    return (this.read = {
+      generation: this.generation, authRevision,
+      controller: new AbortController(), promise: null,
+    });
+  }
+  finishRead(operation: SeminarRead) {
+    if (this.read === operation) this.read = null;
+  }
+  beginMutation(authRevision: number): SeminarOperation | null {
+    if (!this.active || this.mutation) return null;
+    this.invalidateRead();
+    return (this.mutation = { generation: this.generation, authRevision });
+  }
+  finishMutation(operation: SeminarOperation) {
+    if (!this.active || this.mutation !== operation) return false;
+    this.mutation = null;
+    return true;
+  }
+  isCurrent(operation: SeminarOperation, authRevision: number) {
+    return this.active && operation.generation === this.generation &&
+      operation.authRevision === authRevision;
+  }
+  acceptRevision(view: SeminarView) {
+    if (view.event.id !== this.eventId || !Number.isSafeInteger(view.revision) ||
+        view.revision < 0) throw new Error("Invalid Seminar response");
+    if (view.revision < this.revision) return false;
+    this.revision = view.revision;
+    return true;
+  }
+}
 type Tab = "program" | "people" | "resources" | "problems" | "history" | "help";
 export function PersistentSeminarPage({ eventId }: { eventId: string }) {
+  const identity = useAuth();
+  const userId = identity.user?.id ?? "";
+  return <SeminarWorkspace key={`${userId}:${eventId}`} eventId={eventId}
+    userId={userId} verified={identity.status === "authenticated"} />;
+}
+function SeminarWorkspace({ eventId, userId, verified }: {
+  eventId: string; userId: string; verified: boolean;
+}) {
   const { language } = useI18n(),
     c = (bg: string, en: string) => (language === "bg" ? bg : en);
   const [view, setView] = useState<SeminarView | null>(null),
@@ -34,8 +105,7 @@ export function PersistentSeminarPage({ eventId }: { eventId: string }) {
       id: string | null;
     } | null>(null),
     [unavailable, setUnavailable] = useState(false);
-  const active = useRef(true),
-    inFlight = useRef(false);
+  const [requests] = useState(() => new SeminarRequestScope(eventId));
   const applyAttempts = useRef<Record<string, Record<string, unknown>>>({});
   const explain = (code: string) =>
     [
@@ -78,67 +148,89 @@ export function PersistentSeminarPage({ eventId }: { eventId: string }) {
                     "The change was not confirmed. Check values, dates and relationships. If the connection failed, reload the data.",
                   );
   const load = useCallback(
-    async (signal?: AbortSignal) => {
-      const result = await seminarRequest(
-        eventId,
-        "",
-        undefined,
-        "GET",
-        signal,
-      );
-      if (active.current && "enabled" in result && result.enabled) {
-        setView(result);
-        setError(null);
-      }
+    (failureMessage: string): Promise<void> => {
+      if (!auth.isVerified() || auth.getSnapshot().user?.id !== userId)
+        return Promise.resolve();
+      const operation = requests.beginRead(auth.getRevision());
+      if (!operation) return Promise.resolve();
+      if (operation.promise) return operation.promise;
+      const applicable = () => requests.isCurrent(operation, auth.getRevision()) &&
+        auth.getSnapshot().user?.id === userId;
+      operation.promise = (async () => {
+        try {
+          const result = await seminarRequest(
+            eventId, "", undefined, "GET", operation.controller.signal,
+          );
+          if (applicable() && "enabled" in result && result.enabled &&
+              requests.acceptRevision(result)) {
+            setView(result);
+            setError(null);
+          }
+        } catch {
+          if (applicable() && !operation.controller.signal.aborted)
+            setError(failureMessage);
+        } finally {
+          requests.finishRead(operation);
+        }
+      })();
+      return operation.promise;
     },
-    [eventId],
+    [eventId, userId, requests],
   );
   useEffect(() => {
-    active.current = true;
-    const controller = new AbortController();
-    void load(controller.signal).catch(() => {
-      if (!controller.signal.aborted)
-        setError(
-          language === "bg"
-            ? "Семинарът не се зареди. Опитайте отново."
-            : "The seminar could not load. Try again.",
-        );
+    requests.activate();
+    let revision = auth.getRevision();
+    const unsubscribe = auth.subscribe(() => {
+      if (revision !== auth.getRevision()) {
+        revision = auth.getRevision();
+        requests.invalidateRead();
+      }
     });
     return () => {
-      active.current = false;
-      controller.abort();
+      unsubscribe();
+      requests.dispose();
     };
-  }, [load, language]);
+  }, [requests]);
+  const needsInitialLoad = view === null;
+  const initialLoadError = c("Семинарът не се зареди. Опитайте отново.",
+    "The seminar could not load. Try again.");
+  useEffect(() => {
+    if (verified && needsInitialLoad) void load(initialLoadError);
+  }, [load, verified, needsInitialLoad, initialLoadError]);
   async function mutate(
     path: string,
     body: Record<string, unknown>,
     method = "POST",
   ) {
-    if (inFlight.current) return false;
-    inFlight.current = true;
+    if (!auth.isVerified() || auth.getSnapshot().user?.id !== userId) return false;
+    const operation = requests.beginMutation(auth.getRevision());
+    if (!operation) return false;
+    const applicable = () => requests.isCurrent(operation, auth.getRevision()) &&
+      auth.getSnapshot().user?.id === userId;
     setBusy(true);
     setSaved(false);
     setError(null);
     try {
       const result = await seminarRequest(eventId, path, body, method);
-      if (!active.current) return false;
+      if (!applicable()) return false;
       const next =
         "view" in result
           ? result.view
           : "enabled" in result && result.enabled
             ? result
             : null;
-      if (!next) throw new Error("Invalid response");
+      if (!next || !requests.acceptRevision(next)) throw new Error("Invalid response");
       setView(next);
       setSaved(true);
       return true;
     } catch (e) {
-      if (active.current)
+      if (applicable())
         setError(explain(e instanceof SeminarFailure ? e.code : "UNAVAILABLE"));
       return false;
     } finally {
-      inFlight.current = false;
-      if (active.current) setBusy(false);
+      // Only this owned write may release its busy state. A former lifetime
+      // cannot release the slot of a newer operation or replay a write.
+      if (requests.finishMutation(operation)) setBusy(false);
     }
   }
   const titles: Record<Collection, string> = {
@@ -171,7 +263,7 @@ export function PersistentSeminarPage({ eventId }: { eventId: string }) {
         {error && (
           <button
             className="button button--secondary"
-            onClick={() => void load().catch(() => {})}
+            onClick={() => void load(initialLoadError)}
           >
             {c("Опитай отново", "Try again")}
           </button>
@@ -401,7 +493,7 @@ export function PersistentSeminarPage({ eventId }: { eventId: string }) {
                 disabled={busy}
                 onClick={() => {
                   setError(null);
-                  void load().catch(() => setError(explain("UNAVAILABLE")));
+                  void load(explain("UNAVAILABLE"));
                 }}
               >
                 {c("Презареди", "Reload")}

@@ -5,6 +5,7 @@ import test from "node:test";
 import {
   RemoteWorkspaceService,
   WorkspaceReadFailure,
+  TaskActionFailure,
   emptyTasksWorkspace,
   mapTaskRead,
   readAccessibleEvents,
@@ -306,7 +307,7 @@ test("empty task result is a ready server state", async () => {
   assert.deepEqual(controller.getSnapshot().workspace.tasks, []);
 });
 
-test("backend failure clears old tasks and explicit retry reloads", async () => {
+test("temporary background failure retains confirmed working data; explicit retry recovers", async () => {
   let shouldFail = false;
   const controller = new TaskReadController(
     {
@@ -320,11 +321,55 @@ test("backend failure clears old tasks and explicit retry reloads", async () => 
   await controller.load();
   shouldFail = true;
   await controller.load();
-  assert.equal(controller.getSnapshot().status, "error");
-  assert.deepEqual(controller.getSnapshot().workspace, emptyTasksWorkspace());
+  assert.equal(controller.getSnapshot().status, "ready");
+  assert.equal(controller.getSnapshot().error, "unavailable");
+  assert.deepEqual(controller.getSnapshot().workspace, workspace);
   shouldFail = false;
   await controller.load();
   assert.equal(controller.getSnapshot().workspace.tasks[0]?.id, task.id);
+});
+
+test("background reads retain the mounted workspace and coalesce; changed Event still clears former data", async () => {
+  const d = deferred<TasksWorkspace>();
+  let initial = true;
+  const controller = new TaskReadController({readTasks: async () => initial ? workspace : d.promise}, () => {});
+  await controller.load(); initial = false;
+  const one = controller.load(), two = controller.load();
+  assert.equal(one, two);
+  assert.equal(controller.getSnapshot().status, "ready");
+  assert.equal(controller.getSnapshot().workspace, workspace);
+  controller.selectEvent(randomUUID());
+  d.resolve(workspace);
+  await one;
+  assert.deepEqual(controller.getSnapshot().workspace, emptyTasksWorkspace());
+});
+
+test("required conflict recovery preserves the accepted error boundary and never repeats a write", async () => {
+  let writes = 0, recover = false;
+  const controller = new TaskReadController({
+    readTasks: async () => workspace,
+    executeTaskAction: async () => { writes++; throw new TaskActionFailure("conflict"); },
+    refreshTasks: async () => {
+      if (!recover) throw new WorkspaceReadFailure("unavailable");
+      return workspace;
+    },
+  }, () => assert.fail("temporary recovery failure must not expire identity"));
+  await controller.load();
+  await controller.mutate(task.id, {kind:"status",status:"completed"});
+  assert.equal(controller.getSnapshot().mutation?.needsRefresh,true);
+  const reading = controller.load();
+  assert.equal(controller.getSnapshot().status,"loading");
+  assert.deepEqual(controller.getSnapshot().workspace,emptyTasksWorkspace());
+  await reading;
+  assert.equal(controller.getSnapshot().status,"error");
+  assert.equal(controller.getSnapshot().mutation,undefined);
+  await controller.mutate(task.id, {kind:"status",status:"completed"});
+  assert.equal(writes,1);
+  recover = true;
+  await controller.load();
+  assert.equal(controller.getSnapshot().status,"ready");
+  assert.equal(controller.getSnapshot().mutation,undefined);
+  assert.equal(writes,1);
 });
 
 test("expired session invokes auth clearing; authorization refusal preserves authentication", async () => {
