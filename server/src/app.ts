@@ -1,3 +1,4 @@
+import { databaseDiagnostic, transientDatabaseFailure } from "./db/diagnostics.ts";
 import {registerSeminar} from './routes/seminar.ts';
 import type {SeminarService} from './seminar/service.ts';
 import {registerSeminarPreview} from './routes/seminarPreview.ts';
@@ -30,11 +31,13 @@ import type { PersonalTemplateService } from "./templates/library.ts";
 import { registerPersonalTemplateRoutes } from "./routes/personalTemplates.ts";
 import { registerFrontend } from "./hosting/frontend.ts";
 import { OperationalError } from "./operations/limits.ts";
-import { databaseDiagnostic, transientDatabaseFailure } from "./db/diagnostics.ts";
 
 import { registerMaintenanceGate } from "./operations/maintenance.ts";
+import {registerParticipantPortal,type ParticipantPortalIntegration} from "./routes/participantPortal.ts";
+import {PortalError} from "./participant-portal/contracts.ts";
 
 export interface AppOptions {
+  participantPortal?:ParticipantPortalIntegration;
   maintenanceMode?: boolean;
   seminar?:SeminarService;
   frontendRoot?: string;
@@ -64,6 +67,7 @@ const standardMethods = new Set([
 ]);
 
 export function createApp({
+  participantPortal,
   frontendRoot,
   seminar,
   production = false,
@@ -146,6 +150,10 @@ export function createApp({
       return reply.code(404).send({ status: "not_found" });
     });
   app.setErrorHandler((error, request, reply) => {
+    if(error instanceof PortalError){
+      if(error.retryAfter)reply.header("retry-after",error.retryAfter);
+      return reply.code(error.statusCode).send({status:"error",code:error.code});
+    }
     const databaseCode = databaseDiagnostic(error);
     if (databaseCode) {
       const transient = transientDatabaseFailure(databaseCode);
@@ -204,6 +212,7 @@ export function createApp({
     return reply.code(statusCode).send({ status: "error" });
   });
 
+  if(participantPortal)registerParticipantPortal(app,participantPortal,authentication);
   if(authentication&&seminar)registerSeminar(app,authentication,seminar);
   registerHealthRoutes(app, checkDatabase);
   if (authentication && templates)
@@ -217,7 +226,7 @@ export function createApp({
   if (authentication && notifications)
     registerNotificationRoutes(app, authentication, notifications);
   if (authentication && events)
-    {registerEventReadRoutes(app, authentication, events);registerSeminarPreview(app, authentication, events);}
+    {registerEventReadRoutes(app, authentication, events, participantPortal);registerSeminarPreview(app, authentication, events);}
   if (authentication && invitations)
     registerInvitationRoutes(app, authentication, invitations, email);
   if (frontendRoot) registerFrontend(app, frontendRoot);

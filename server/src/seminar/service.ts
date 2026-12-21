@@ -1,3 +1,6 @@
+import { isRestorationInput,restoreResourceInTransaction,type RestorationInput,type LifecycleOutwardReceipt } from "../participant-portal/lifecycle-service.ts";
+import { lifecycleFailure } from "../participant-portal/lifecycle-repository.ts";
+import { PortalError } from "../participant-portal/contracts.ts";
 import { createHash, randomUUID } from "node:crypto";
 import type { AuthenticatedUser } from "../auth/session.ts";
 import { UnauthorizedError } from "../auth/session.ts";
@@ -101,6 +104,12 @@ export async function initializeSeminar(
   );
 }
 export function createSeminarService(pool: TransactionPool) {
+  // Same local-only portal flag, default OFF; capture at service construction.
+  // No secret/configuration registry and no change to ordinary MANUAL editing.
+  const restorationEnabled=process.env.BUDOGRAPH_PARTICIPANT_PORTAL_ENABLED==="true"&&
+    ["development","test"].includes(process.env.NODE_ENV??"development")&&process.env.BUDOGRAPH_DEPLOYMENT_ENV===undefined&&
+    ["127.0.0.1","localhost","::1"].includes(process.env.HOST??"127.0.0.1");
+
   async function authorized<T>(
     user: AuthenticatedUser,
     eventId: string,
@@ -272,39 +281,17 @@ export function createSeminarService(pool: TransactionPool) {
     );
     s.revision++;
   }
-  return {
-    read: async (user: AuthenticatedUser, eventId: string) => {
-      // Retain Event -> membership/identity -> program -> task authorization
-      // locks through capture. Readers share these gates; every seminar writer
-      // still takes exclusive Event/program locks. Pure projection/replay runs
-      // after COMMIT and release, never while occupying a pool slot or a lock.
-      const captured = await authorized(user, eventId, async (tx, s) =>
-        s ? { state: s, data: await captureView(tx, s) } : null, true);
-      return captured ? renderView(captured.state, captured.data) : { enabled: false };
-    },
-    enable: (user: AuthenticatedUser, eventId: string, input: unknown) =>
-      authorized(user, eventId, async (tx, state, event, actor) => {
-        object(input, []);
-        if (state) return view(tx, state);
-        const length =
-          (Date.parse(event.end_date) - Date.parse(event.start_date)) /
-            86400000 +
-          1;
-        if (length > 100) fail("EVENT_TOO_LONG");
-        await initializeSeminar(tx, eventId);
-        const s = { event, actor, revision: 1, program: emptyProgram() };
-        await audit(tx, s, "seminar_enabled", {});
-        return view(tx, s);
-      }),
-    entity: (
-      user: AuthenticatedUser,
-      eventId: string,
-      kind: Collection,
-      entityId: string | null,
-      method: "POST" | "PUT" | "DELETE",
-      input: unknown,
-    ) =>
-      authorized(user, eventId, async (tx, state) => {
+  type EntityView=Awaited<ReturnType<typeof view>>;
+  function entity(user:AuthenticatedUser,eventId:string,kind:Collection,entityId:string|null,method:"POST"|"PUT"|"DELETE",input:RestorationInput):Promise<LifecycleOutwardReceipt>;
+  function entity(user:AuthenticatedUser,eventId:string,kind:Collection,entityId:string|null,method:"POST"|"PUT"|"DELETE",input:unknown):Promise<EntityView>;
+  function entity(user:AuthenticatedUser,eventId:string,kind:Collection,entityId:string|null,method:"POST"|"PUT"|"DELETE",input:unknown):Promise<EntityView|LifecycleOutwardReceipt>{
+    return authorized<EntityView|LifecycleOutwardReceipt>(user,eventId,async(tx,state)=>{
+        if(isRestorationInput(input)){
+          if(!restorationEnabled)throw new PortalError(503,"LOCAL_PORTAL_REQUIRED");
+          required(state);
+          return restoreResourceInTransaction(tx,user.id,eventId,kind,entityId,method,input);
+        }
+
         const s = required(state),
           r = object(
             input,
@@ -368,7 +355,34 @@ export function createSeminarService(pool: TransactionPool) {
               : "",
         });
         return view(tx, s);
+
+    }).catch(error=>{if(isRestorationInput(input))return lifecycleFailure(error);throw error;});
+  }
+  return {
+    read: async (user: AuthenticatedUser, eventId: string) => {
+      // Retain Event -> membership/identity -> program -> task authorization
+      // locks through capture. Readers share these gates; every seminar writer
+      // still takes exclusive Event/program locks. Pure projection/replay runs
+      // after COMMIT and release, never while occupying a pool slot or a lock.
+      const captured = await authorized(user, eventId, async (tx, s) =>
+        s ? { state: s, data: await captureView(tx, s) } : null, true);
+      return captured ? renderView(captured.state, captured.data) : { enabled: false };
+    },
+    enable: (user: AuthenticatedUser, eventId: string, input: unknown) =>
+      authorized(user, eventId, async (tx, state, event, actor) => {
+        object(input, []);
+        if (state) return view(tx, state);
+        const length =
+          (Date.parse(event.end_date) - Date.parse(event.start_date)) /
+            86400000 +
+          1;
+        if (length > 100) fail("EVENT_TOO_LONG");
+        await initializeSeminar(tx, eventId);
+        const s = { event, actor, revision: 1, program: emptyProgram() };
+        await audit(tx, s, "seminar_enabled", {});
+        return view(tx, s);
       }),
+    entity,
     policy: (user: AuthenticatedUser, eventId: string, input: unknown) =>
       authorized(user, eventId, async (tx, state) => {
         const s = required(state),

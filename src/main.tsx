@@ -1,7 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import App from "./App";
-import { AuthBoundary } from "./auth/AuthBoundary.tsx";
+import {ParticipantPortalEntry} from "./features/participant-portal/ParticipantPortalEntry.tsx";
 import { PreferencesProvider } from "./preferences/index.ts";
 import "./styles.css";
 
@@ -14,9 +13,7 @@ if (!rootElement) {
 createRoot(rootElement).render(
   <StrictMode>
     <PreferencesProvider>
-      <AuthBoundary>
-        <App />
-      </AuthBoundary>
+      <ParticipantPortalEntry/>
     </PreferencesProvider>
   </StrictMode>,
 );

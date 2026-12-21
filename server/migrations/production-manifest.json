@@ -1,8 +1,8 @@
 {
-  "contractVersion": 2,
+  "contractVersion": 8,
   "application": "BudoGraph 2.0",
   "states": [
-    "0019"
+    "0025"
   ],
   "pins": [
     {
@@ -99,16 +99,46 @@
       "version": "0019",
       "name": "0019_seminar_runtime_least_privilege.sql",
       "checksum": "668a90f5909b31e845d96c8879f64acf57531b2f2b2958ed2e9d069d75f3e440"
+    },
+    {
+      "version": "0020",
+      "name": "0020_participant_portal_intake.sql",
+      "checksum": "1504ee69e94b588bcc81c482ea764ae633a31226a0b98321a59326714fddd127"
+    },
+    {
+      "version": "0021",
+      "name": "0021_participant_portal_access.sql",
+      "checksum": "d6c5969a8b703f42ec2034550fa164317291903ccdacaadb8d4abb14e61bca85"
+    },
+    {
+      "version": "0022",
+      "name": "0022_participant_management.sql",
+      "checksum": "ac29b4965cd43390bf3bd291fc26a1ba43aa8c90d5437d602bb0dc791d0d2580"
+    },
+    {
+      "version": "0023",
+      "name": "0023_operational_participation.sql",
+      "checksum": "3670116d5e0e4d79046c549ebad9275c4fd8185f12bf21b6d3622ec0971b74ec"
+    },
+    {
+      "version": "0024",
+      "name": "0024_participant_lifecycle.sql",
+      "checksum": "a0c9c9718f9c821b7ea444006f8bab9d1ebc3fbc120cb82df5e281619eecf118"
+    },
+    {
+      "version": "0025",
+      "name": "0025_participant_publication.sql",
+      "checksum": "736372707783684cddc2f0006ece5a03087963c89ca1672b5de540be953bfeb4"
     }
   ],
   "catalogs": {
     "production": {
-      "file": "catalog-production.json",
-      "sha256": "112cf8f0666f2490cc348ce2eb8efbde4bbfad79b7f0e33ce665c4628a89f7c9"
+      "file": "catalog-0025-production.json",
+      "sha256": "fd907eba0ab0f0ee89b4c718b22bd08cf7496ab91dbceab4fd98d96cb2821087"
     },
     "staging": {
-      "file": "catalog-staging.json",
-      "sha256": "f46e611e2376e0860a9f4ee7605f69847bde949c6b37fb37ecfd1193d5c6e62b"
+      "file": "catalog-0025-staging.json",
+      "sha256": "a8c59bd1db4c37d998acd1f1bc79d5c4a6d3683fe19f9775100244a5544f590e"
     }
   },
   "migrationCatalogs": {
@@ -140,6 +170,66 @@
       "staging": {
         "file": "catalog-0018-staging.json",
         "sha256": "f3001a0ac88c32f720a91eabd0242c7c7e89a4a7774520f5d890664d9fee1560"
+      }
+    },
+    "0019": {
+      "production": {
+        "file": "catalog-production.json",
+        "sha256": "112cf8f0666f2490cc348ce2eb8efbde4bbfad79b7f0e33ce665c4628a89f7c9"
+      },
+      "staging": {
+        "file": "catalog-staging.json",
+        "sha256": "f46e611e2376e0860a9f4ee7605f69847bde949c6b37fb37ecfd1193d5c6e62b"
+      }
+    },
+    "0020": {
+      "production": {
+        "file": "catalog-0020-production.json",
+        "sha256": "93f96158d6f36f584172ee30c0d12a5adcd7679b36333bc5bfd0f6a78350ee7d"
+      },
+      "staging": {
+        "file": "catalog-0020-staging.json",
+        "sha256": "cdd615249ec2b97ad3cdf5a4b42565a0d6bee565faf3efdaa0e063a19e435b5a"
+      }
+    },
+    "0021": {
+      "production": {
+        "file": "catalog-0021-production.json",
+        "sha256": "13ba30c051caad8384d7ed6f42b5096231c8c8fa3622356bb308d6a9abd78761"
+      },
+      "staging": {
+        "file": "catalog-0021-staging.json",
+        "sha256": "be68438e8880acaf106d809540e89cf642e0bdf012fabafe2a4302be23aadf8b"
+      }
+    },
+    "0022": {
+      "production": {
+        "file": "catalog-0022-production.json",
+        "sha256": "7dba9e691cd0f5967c9a79e1758536f6561f69df92481ed606ac8110c6268274"
+      },
+      "staging": {
+        "file": "catalog-0022-staging.json",
+        "sha256": "27381637a2fe64d6752b38bcd0f2579789a1805cd527c462d4f94f3a90ed544a"
+      }
+    },
+    "0023": {
+      "production": {
+        "file": "catalog-0023-production.json",
+        "sha256": "c998bfd1f59b4d043fbad5713ce4c0b4f454717b2b13a134d4243e3345fae55c"
+      },
+      "staging": {
+        "file": "catalog-0023-staging.json",
+        "sha256": "57b22295e15b3d079089559e9c0c51ceddeb5af45a02d924d7254974e9edc60f"
+      }
+    },
+    "0024": {
+      "production": {
+        "file": "catalog-0024-production.json",
+        "sha256": "04be85940de6edd6b41fe5d56e5cf61180ca04a70af5ee46e347dbae07c806b3"
+      },
+      "staging": {
+        "file": "catalog-0024-staging.json",
+        "sha256": "2df03de760fd28ecc8d9db4b020cb4381edbebd6b043abf3fc0430edad4afdd9"
       }
     }
   }

@@ -9,14 +9,14 @@ import { registerEmailWorker } from "../src/email/worker.ts";
 import { createApp } from "../src/app.ts";
 
 const directory = resolve("server/migrations");
-test("BudoGraph 2.0 pins 19 canonical migrations; incomplete history and changed bytes fail closed before catalog or connection", async (t) => {
+test("BudoGraph v6 pins 23 canonical migrations; incomplete history and changed bytes fail closed before catalog or connection", async (t) => {
   const { readProductionContract } = await import("../src/db/production-contract.ts");
   const { manifest, files } = await readProductionContract(directory);
-  assert.equal(files.length, 19);
-  assert.equal(manifest.pins[18]?.version, "0019");
+  assert.equal(files.length, 23);
+  assert.equal(manifest.pins[22]?.version, "0023");
   let connections = 0;
   const client = {
-    query: async (input: string | {text: string}) => ({ rows: (typeof input === "string" ? input : input.text).startsWith("SELECT version") ? manifest.pins.slice(0,18) : [] }),
+    query: async (input: string | {text: string}) => ({ rows: (typeof input === "string" ? input : input.text).startsWith("SELECT version") ? manifest.pins.slice(0,22) : [] }),
     release: () => {},
   } as unknown as import("pg").PoolClient;
   const database = { connect: async () => { connections++; return client; } };
@@ -85,18 +85,28 @@ test("email worker starts at readiness, prevents overlap and drains an in-flight
     },
     1,
   );
-  await app.ready();
-  await entered;
-  let closed = false;
-  const closing = app.close().then(() => {
-    closed = true;
-  });
-  await new Promise((r) => setTimeout(r, 15));
-  assert.equal(closed, false);
-  assert.equal(passes, 1);
-  assert.equal(peak, 1);
-  release();
-  await closing;
-  assert.equal(active, 0);
-  assert.equal(cleaned, 1);
+  try {
+    await app.ready();
+    await entered;
+    let closed = false;
+    const closing = app.close().then(() => {
+      closed = true;
+    });
+    await new Promise((r) => setTimeout(r, 15));
+    assert.equal(closed, false);
+    assert.equal(passes, 1);
+    assert.equal(peak, 1);
+    assert.equal(cleaned, 0, "cleanup has not started before stop drains dispatch");
+    release();
+    await closing;
+    assert.equal(active, 0);
+    assert.equal(cleaned, 0, "no new cleanup after stop");
+    await new Promise((r) => setTimeout(r, 15));
+    assert.equal(passes, 1, "no dispatch is rescheduled after close");
+    assert.equal(peak, 1);
+    assert.equal(cleaned, 0);
+  } finally {
+    release();
+    await app.close();
+  }
 });

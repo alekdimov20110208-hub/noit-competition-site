@@ -1,5 +1,31 @@
 # Changelog
 
+## 2026-12-08 — NOIT-03B2C1-R1
+
+- Completed actual built HTTPS/BetterAuth/PostgreSQL browser acceptance.
+- Added native capacity, exact rate/issuance limits, exhaustive ACL/catalog,
+  commit-loss, in-flight receipt and ordered concurrency checks.
+- Corrected demonstrated code acknowledgment target size, wordmark contrast and
+  focus on code/form entry; preserved the approved registration design and semantics.
+- Added a reviewed evidence-controller demo entrypoint and local guide. No new
+  dependencies, assets, migration SQL, auth core or production configuration changes.
+- Preserved the stopped C1 evidence; historical C1 results below remain historical.
+
+## NOIT-03B2C1 — local partial candidate, 2026-12-07
+
+- Added migration0021, exact v4/21 distribution and preserved v2/v3 profiles;
+  CODE/SESSION hashing, explicit refresh/logout, Organizer revocation, INITIAL
+  receipts, monotonic expiry ceilings and atomic trailing rate controls.
+- Added thin portal routes and public dispatch before authentication effects,
+  Organizer settings and BG/EN code-save/form/private-status source.
+- Source native fresh21 and16/17/18/19/20 upgrades passed; emitted20→21 and
+  refusal/rollback checks passed. Production build passed with the exact Rollup
+  diagnostic still blocked. Unit/API and PG intake/access checks passed.
+- Stage3 stopped on an unexpected `dns` guard denial during numeric-loopback
+  listener binding. Browser, actual Organizer sign-in, responsive/accessibility
+  acceptance and complete integrated security acceptance are NOT VERIFIED.
+  Feature remains disabled; no real-data/pilot/deployment approval is implied.
+
 ## Kanban K1-A — local
 
 - Tasks now offers List and Board views within the selected Event. The views

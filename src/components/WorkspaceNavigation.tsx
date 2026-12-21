@@ -16,6 +16,7 @@ export function WorkspaceNavigation({
   currentPath,
   eventId,
   seminarAvailable,
+  participantsAvailable = false,
   onNavigate,
   mobile = false,
   collapsed = false,
@@ -24,14 +25,18 @@ export function WorkspaceNavigation({
   currentPath: AppPath;
   eventId?: string;
   seminarAvailable: boolean;
+  participantsAvailable?: boolean;
   onNavigate: (href: string) => void;
   mobile?: boolean;
   collapsed?: boolean;
   roleLabel?: string;
 }) {
   const { t } = useI18n(),
-    { primary, management } = workspaceDestinations(seminarAvailable),
-    secondaryActive = management.some((r) => r.path === currentPath);
+    destinations = workspaceDestinations(seminarAvailable, participantsAvailable),
+    participantsActive = currentPath === "/participant-management" || currentPath === "/participant-portal",
+    primary = mobile ? destinations.primary.filter((r) => r.path !== "/participant-management") : destinations.primary,
+    management = mobile ? [...destinations.primary.filter((r) => r.path === "/participant-management"), ...destinations.management] : destinations.management,
+    secondaryActive = management.some((r) => r.path === currentPath || r.path === "/participant-management" && participantsActive);
   const [moreOpen, setMoreOpen] = useState(false),
     [groupOpen, setGroupOpen] = useState(false);
   const groupTrigger = useRef<HTMLButtonElement>(null);
@@ -57,7 +62,7 @@ export function WorkspaceNavigation({
           onNavigate(href);
         }}
         className={mobile && !secondary ? "mobile-nav__link" : "sidebar__link"}
-        aria-current={currentPath === route.path ? "page" : undefined}
+        aria-current={currentPath === route.path || route.path === "/participant-management" && participantsActive ? "page" : undefined}
         aria-label={label}
         title={label}
       >
@@ -85,7 +90,7 @@ export function WorkspaceNavigation({
             className="mobile-nav__link"
             aria-label={
               secondaryActive
-                ? `${t("nav.more")}: ${t(management.find((r) => r.path === currentPath)!.labelKey)}`
+                ? `${t("nav.more")}: ${t(management.find((r) => r.path === currentPath || r.path === "/participant-management" && participantsActive)!.labelKey)}`
                 : t("nav.more")
             }
             aria-haspopup="dialog"

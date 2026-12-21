@@ -138,6 +138,7 @@ test("auth-capable runtime requires its secret and explicit URL", () => {
     betterAuthUrl: "http://127.0.0.1:3001",
     publicAppUrl: "http://127.0.0.1:3001",
     publicSignupEnabled: false,
+    participantPortalEnabled: false,
     emailMode: "disabled",
   });
   assert.ok(Object.isFrozen(config));
@@ -154,6 +155,25 @@ test("auth-capable runtime requires its secret and explicit URL", () => {
     }).betterAuthUrl,
     "https://auth.example.invalid",
   );
+});
+
+test("participant portal remains disabled by default and rejects hosted/non-loopback or insecure enablement", () => {
+  const base = {
+    NODE_ENV: "test", HOST: "127.0.0.1", DATABASE_URL: "postgresql://budograph_runtime:synthetic@127.0.0.1:55601/postgres",
+    BETTER_AUTH_SECRET: randomBytes(32).toString("base64"), BETTER_AUTH_URL: "https://127.0.0.1:55602",
+    PUBLIC_APP_URL: "https://127.0.0.1:55602", EMAIL_MODE: "disabled", ...syntheticOperationalEnvironment(),
+  };
+  assert.equal(readServerEnv(base).participantPortalEnabled, false);
+  assert.equal(readServerEnv({ ...base, BUDOGRAPH_PARTICIPANT_PORTAL_ENABLED: "true" }).participantPortalEnabled, true);
+  for (const change of [
+    { BUDOGRAPH_PARTICIPANT_PORTAL_ENABLED: "yes" },
+    { NODE_ENV: "production" }, { BUDOGRAPH_DEPLOYMENT_ENV: "staging", NODE_ENV: "production" },
+    { HOST: "0.0.0.0" }, { DATABASE_URL: "postgresql://budograph_runtime:synthetic@database.invalid/postgres", DATABASE_TLS_CA_FILE: "synthetic.crt" },
+    { PUBLIC_APP_URL: "https://public.example.invalid" }, { PUBLIC_APP_URL: "http://127.0.0.1:55602" },
+    { BETTER_AUTH_URL: "https://127.0.0.1:55603" }, { EMAIL_MODE: "resend" },
+  ]) assert.throws(() => readServerEnv({ ...base, BUDOGRAPH_PARTICIPANT_PORTAL_ENABLED: "true", ...change }), EnvironmentError);
+  const withoutControls = { ...base, RATE_LIMIT_HMAC_KEY: undefined, EMAIL_OUTBOX_KEY_ID: undefined, EMAIL_OUTBOX_KEYS: undefined };
+  assert.throws(() => readServerEnv({ ...withoutControls, BUDOGRAPH_PARTICIPANT_PORTAL_ENABLED: "true" }), /shared-control secrets/);
 });
 
 test("auth configuration failures never print rejected secrets or URL values", () => {

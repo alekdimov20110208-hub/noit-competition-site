@@ -17,6 +17,7 @@ export interface DatabaseConfig {
 }
 
 export interface ServerConfig extends DatabaseConfig {
+  readonly participantPortalEnabled?: boolean;
   readonly publicSignupEnabled?: boolean;
   readonly betterAuthSecret: string;
   readonly betterAuthUrl: string;
@@ -166,6 +167,12 @@ export function readServerEnv(
       "BUDOGRAPH_DEPLOYMENT_ENV requires NODE_ENV=production.",
     );
   const signup = environment.BUDOGRAPH_PUBLIC_SIGNUP_ENABLED ?? "false";
+  const portal = environment.BUDOGRAPH_PARTICIPANT_PORTAL_ENABLED ?? "false";
+  if (!["true", "false"].includes(portal) || (portal === "true" &&
+    (database.nodeEnv === "production" || deployment !== undefined ||
+     !["127.0.0.1", "localhost", "::1"].includes(database.host) ||
+     !["127.0.0.1", "localhost", "[::1]"].includes(new URL(database.databaseUrl).hostname))))
+    throw new EnvironmentError("Participant Portal is local synthetic-only and requires non-production loopback application and database hosts.");
   if (
     !["true", "false"].includes(signup) ||
     (signup === "true" && database.nodeEnv === "production")
@@ -224,6 +231,9 @@ export function readServerEnv(
       throw new EnvironmentError(
         "Production PUBLIC_APP_URL must match BETTER_AUTH_URL (same-origin deployment).",
       );
+    if (portal === "true" && (app.protocol !== "https:" || app.origin !== url.origin ||
+      !["127.0.0.1", "localhost", "[::1]"].includes(app.hostname)))
+      throw new EnvironmentError("Participant Portal requires one trusted loopback HTTPS application/auth origin.");
     if (
       environment.BUDOGRAPH_DEPLOYMENT_ENV === "staging" &&
       (!/^https:\/\/[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.(?:onrender\.com|vercel\.app)$/.test(
@@ -245,6 +255,8 @@ export function readServerEnv(
         "EMAIL_MODE must be disabled or resend; production requires resend.",
       );
     const emailFrom = environment.EMAIL_FROM;
+    if (portal === "true" && emailMode !== "disabled")
+      throw new EnvironmentError("Synthetic Participant Portal requires EMAIL_MODE=disabled.");
     const resendApiKey = environment.RESEND_API_KEY;
     if (
       emailMode === "resend" &&
@@ -269,8 +281,11 @@ export function readServerEnv(
     } catch (error) {
       throw new EnvironmentError((error as Error).message);
     }
+    if (portal === "true" && !operations)
+      throw new EnvironmentError("Participant Portal requires the existing validated shared-control secrets.");
     return Object.freeze({
       ...database,
+      participantPortalEnabled: portal === "true",
       publicSignupEnabled: signup === "true",
       betterAuthSecret,
       betterAuthUrl: url.origin,

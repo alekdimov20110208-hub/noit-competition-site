@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+test("participant settings are scoped to one Event and use existing authenticated routing",()=>{const id="1a2b3c4d-1234-4567-89ab-0123456789ab";assert.equal(eventHref(id,"/participant-portal"),`/events/${id}/participant-portal`);assert.equal(parseAppLocation(`/events/${id}/participant-portal`,"").path,"/participant-portal");assert.equal(parseAppLocation(`/events/${id}/participant-portal`,"").eventId,id);});
 import { randomUUID } from "node:crypto";
 import { safeReturnTo, loginHref } from "./auth/routing.ts";
 import {
@@ -415,3 +416,12 @@ test("malformed Dashboard history cannot introduce invalid scroll or focus conte
 
 
 test('Seminar Operations parses only through the existing Event workspace route',()=>{const id='00000000-0000-4000-8000-000000000001';assert.equal(parseAppLocation(`/events/${id}/seminar-operations`,'').path,'/seminar-operations');assert.equal(parseAppLocation(`/events/${id}/seminar-operations`,'').eventId,id);assert.equal(eventHref(id,'/seminar-operations'),`/events/${id}/seminar-operations`);});
+test("Participant Management Center remains an explicit Event route",()=>{const id="00000000-0000-4000-8000-000000000001";assert.equal(parseAppLocation(`/events/${id}/participant-management`,"").path,"/participant-management");assert.equal(parseAppLocation(`/events/${id}/participant-management`,"").eventId,id);assert.equal(eventHref(id,"/participant-management"),`/events/${id}/participant-management`);assert.equal(parseAppLocation("/participant-management","").path,"/");});
+
+test("registration settings also remains Event-scoped after navigation metadata",()=>{
+  const id="00000000-0000-4000-8000-000000000001";
+  assert.equal(parseAppLocation(`/events/${id}/participant-portal`,"").path,"/participant-portal");
+  assert.equal(parseAppLocation(`/events/${id}/participant-portal`,"").eventId,id);
+  assert.equal(parseAppLocation("/participant-portal","").path,"/");
+  assert.equal(eventHref(id,"/participant-portal"),`/events/${id}/participant-portal`);
+});

@@ -1,5 +1,38 @@
 # BudoGraph User Guide
 
+## Participant registration — verified local synthetic demonstration
+
+Use the reviewed isolated demo controller and invented details only. Start, exact
+HTTPS URL, ephemeral Organizer access and safe shutdown are documented in
+[LOCAL_DEMO_GUIDE.md](C:/NOIT/budograph-noit-2027/NOIT-03B2C1-R1/LOCAL_DEMO_GUIDE.md).
+The R1 evidence verifies the following journey against the actual built app and
+isolated database. The feature remains disabled by default; real data admission
+and production/pilot use remain blocked.
+
+An active same-Event Organizer opens Event management → Participant registration,
+sets one block, meaningful display names for all1–2 compatible confirmed groups,
+optional fields and a notice, previews the public text and saves CLOSED. Opening
+is explicit. The trusted URL is `PUBLIC_APP_URL/register/<Event UUID>`; Copy has
+a selectable-text fallback. Manual distribution is the Organizer's action.
+
+The public entry dispatches before the Organizer login/workspace. Start explicitly
+creates an empty draft and shows a private code once. Save and acknowledge the code
+before entering details. Anyone possessing it can access the request; it does not
+verify identity. Submit creates only a PENDING INITIAL request, with no confirmed
+participation, assignment, reservation or timetable.
+
+The code is sent only in a JSON exchange body; a separate Secure, HttpOnly,
+SameSite=Strict, host-only session cookie authorizes own status. GET does not
+renew access. Explicit refresh retains the absolute bound. Logout affects one
+session; current-Organizer revocation affects the request's code and sessions.
+If submission outcome is uncertain, check or retry the original operation key;
+do not create a replacement submission. The UI stores only a nonsecret operation
+pointer, never form details or a credential. Lost-code recovery is not implemented.
+
+Actual copy/share, browser cookie, mobile, keyboard, screen-reader, offline and
+BFCache behavior remain NOT VERIFIED. Do not use the incomplete UI verification
+script as proof of acceptance. See [known limitations](KNOWN_LIMITATIONS.md).
+
 ## My Templates / Моите шаблони — T3
 
 Development T3 is activated and **T3 HUMAN PASS — 8/8** is owner-confirmed.

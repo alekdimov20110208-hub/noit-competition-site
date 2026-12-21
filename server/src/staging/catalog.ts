@@ -56,6 +56,10 @@ export async function applicationCatalog(
     "SELECT set_config('search_path','pg_catalog',false)",
   );
   let operationFailed = false;
+  let operationError: unknown;
+  let cleanupFailed = false;
+  let cleanupError: unknown;
+  let completed;
   try {
     const queries = {
       tables: `SELECT n.nspname,c.relname,c.relkind,c.relrowsecurity,c.relforcerowsecurity,pg_get_userbyid(c.relowner) owner,c.relacl::text acl
@@ -95,7 +99,7 @@ export async function applicationCatalog(
     } as const;
     for (const key of Object.keys(queries) as (keyof typeof queries)[])
       result[key] = (await query(operations[key], queries[key])).rows;
-    return result;
+    completed = result;
   } catch (error) {
     operationFailed = true;
     if (diagnostics)
@@ -105,28 +109,29 @@ export async function applicationCatalog(
         undefined,
         diagnostics.catalogOperation ?? undefined,
       );
-    throw error;
+    operationError = error;
   } finally {
-    const finalizeCleanup = async () => {
-      if (diagnostics) diagnostics.searchPathRestorationStatus = "unknown";
-      try {
-        await query(
-          "search_path_restore",
-          "SELECT set_config('search_path',$1,false)",
-          [previous],
-        );
-        if (diagnostics) diagnostics.searchPathRestorationStatus = "confirmed";
-      } catch (error) {
-        if (diagnostics) {
-          diagnostics.searchPathRestorationStatus = "failed";
-          diagnostics.searchPathRestorationErrorCode = safeErrorCode(error);
-          diagnostics.searchPathRestorationSqlstate = safeSqlstate(error);
-        }
-        if (!operationFailed) throw error;
+    if (diagnostics) diagnostics.searchPathRestorationStatus = "unknown";
+    try {
+      await query(
+        "search_path_restore",
+        "SELECT set_config('search_path',$1,false)",
+        [previous],
+      );
+      if (diagnostics) diagnostics.searchPathRestorationStatus = "confirmed";
+    } catch (error) {
+      if (diagnostics) {
+        diagnostics.searchPathRestorationStatus = "failed";
+        diagnostics.searchPathRestorationErrorCode = safeErrorCode(error);
+        diagnostics.searchPathRestorationSqlstate = safeSqlstate(error);
       }
-    };
-    await finalizeCleanup();
+      cleanupFailed = true;
+      cleanupError = error;
+    }
   }
+  if (operationFailed) throw operationError;
+  if (cleanupFailed) throw cleanupError;
+  return completed!;
 }
 
 export async function initialSnapshot(

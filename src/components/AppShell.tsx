@@ -10,7 +10,7 @@ import { DEMO_REFERENCE_DATE } from "../data/demoTime.ts";
 import type { Event } from "../domain/types.ts";
 import { useI18n, type MessageKey } from "../i18n/index.ts";
 import { usePreferences } from "../preferences/index.ts";
-import { APP_ROUTES, eventHref, type AppPath } from "../routes.ts";
+import { APP_ROUTES, PARTICIPANT_PAGE_TITLES, eventHref, type AppPath } from "../routes.ts";
 import type { TaskEvent } from "../services/RemoteWorkspaceService.ts";
 import { EventSwitcher } from "./EventSwitcher.tsx";
 import { AppLink } from "./AppLink.tsx";
@@ -44,6 +44,7 @@ const PREFERENCE_ERROR_KEYS = {
 
 interface AppShellProps {
   seminarPreviewAvailable?: boolean;
+  participantsAvailable?: boolean;
   currentPath: AppPath;
   event:
     | (Pick<Event, "name" | "startDate" | "endDate"> & {
@@ -71,6 +72,7 @@ interface AppShellProps {
 
 export function AppShell({
   seminarPreviewAvailable = false,
+  participantsAvailable = false,
   currentPath,
   event,
   persistenceError,
@@ -185,6 +187,7 @@ export function AppShell({
           currentPath={currentPath}
           eventId={event?.id}
           seminarAvailable={seminarPreviewAvailable}
+          participantsAvailable={participantsAvailable}
           onNavigate={onNavigate}
         />
 
@@ -219,7 +222,7 @@ export function AppShell({
           <span>{t(isMember ? "events.role.member" : "shell.organizer")}</span>
           <strong>
             {t(
-              APP_ROUTES.find((route) => route.path === currentPath)
+              PARTICIPANT_PAGE_TITLES[currentPath] ?? APP_ROUTES.find((route) => route.path === currentPath)
                 ?.labelKey ??
                 (currentPath === "/account"
                   ? "profile.title"
@@ -301,6 +304,7 @@ export function AppShell({
         currentPath={currentPath}
         eventId={event?.id}
         seminarAvailable={seminarPreviewAvailable}
+        participantsAvailable={participantsAvailable}
         onNavigate={onNavigate}
       />
       {eventOpen && (

@@ -4,6 +4,9 @@ import test from "node:test";
 import { createEventReadService } from "../src/events/service.ts";
 import { createApp } from "../src/app.ts";
 import { UnauthorizedError } from "../src/auth/session.ts";
+import { PortalError } from "../src/participant-portal/contracts.ts";
+import type { ParticipantPortalService } from "../src/participant-portal/service.ts";
+import type { AuthIntegration } from "../src/routes/auth.ts";
 
 const user = {
   id: "synthetic-identity",
@@ -97,4 +100,30 @@ test("Event HTTP read has safe unauthenticated, empty and backend-failure respon
   const failed = await app.inject({ method: "GET", url: "/api/events" });
   assert.equal(failed.statusCode, 500);
   assert.doesNotMatch(failed.body, /SYNTHETIC_DATABASE_DETAIL/);
+});
+
+test("participant navigation metadata reuses current Event and Program authority without exposing configuration",async t=>{
+ let signedIn=true,active=true,role="ORGANIZER",archived=false,program=true,unavailable=false,configReads=0;
+ const authentication={baseURL:"https://127.0.0.1:55602",auth:{handler:async()=>new Response(),api:{getSession:async()=>signedIn?{user:{...user,active}}:null}}} as AuthIntegration;
+ const events=createEventReadService({query:async()=>({rows:[{...row,access_role:role,archived_at:archived?new Date():null}]})});
+ const service={adminConfiguration:async()=>{configReads++;if(!program)throw new PortalError(403,"ORGANIZER_REQUIRED");if(unavailable)throw new PortalError(503,"CONTROLS_UNAVAILABLE");return {privateConfiguration:"SYNTHETIC_PRIVATE"};}} as unknown as ParticipantPortalService;
+ const app=createApp({checkDatabase:async()=>{},authentication,events,participantPortal:{origin:authentication.baseURL,service}});t.after(()=>app.close());
+ const url=`/api/events/${row.id}/participant-portal/navigation`;
+ const enabled=await app.inject({url});assert.equal(enabled.statusCode,200);assert.deepEqual(enabled.json(),{eventId:row.id,available:true});assert.equal(enabled.headers["cache-control"],"no-store");assert.equal(enabled.headers["referrer-policy"],"no-referrer");assert.doesNotMatch(enabled.body,/SYNTHETIC_PRIVATE|privateConfiguration/);
+ const reads=configReads;role="MEMBER";assert.deepEqual((await app.inject({url})).json(),{eventId:row.id,available:false});role="ORGANIZER";archived=true;assert.equal((await app.inject({url})).json().available,false);archived=false;assert.equal(configReads,reads);
+ program=false;assert.equal((await app.inject({url})).json().available,false);program=true;
+ assert.equal((await app.inject({url:`/api/events/${randomUUID()}/participant-portal/navigation`})).statusCode,404);
+ assert.equal((await app.inject({url:url+"?available=true"})).statusCode,400);assert.equal((await app.inject({url:"/api/events/invalid/participant-portal/navigation"})).statusCode,400);
+ signedIn=false;assert.equal((await app.inject({url})).statusCode,401);signedIn=true;active=false;assert.equal((await app.inject({url})).statusCode,401);active=true;
+ unavailable=true;assert.equal((await app.inject({url})).statusCode,503);
+});
+
+test("disabled portal navigation stays false while business routes remain absent",async t=>{
+ const authentication={baseURL:"https://127.0.0.1:55602",auth:{handler:async()=>new Response(),api:{getSession:async()=>({user:{...user,active:true}})}}} as AuthIntegration;
+ const events=createEventReadService({query:async()=>({rows:[{...row,access_role:"ORGANIZER"}]})});
+ const app=createApp({checkDatabase:async()=>{},authentication,events});t.after(()=>app.close());
+ const base=`/api/events/${row.id}/participant-portal`;
+ assert.deepEqual((await app.inject({url:base+"/navigation"})).json(),{eventId:row.id,available:false});
+ assert.equal((await app.inject({url:base+"/admin/requests"})).statusCode,404);
+ assert.equal((await app.inject({url:base+"/admin/config"})).statusCode,404);
 });

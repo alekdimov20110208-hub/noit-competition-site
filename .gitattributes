@@ -1,16 +1,19 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Use LF on every checkout for detected text, independent of core.autocrlf.
+* text=auto eol=lf
 
 # Preserve original SQL bytes, including the immutable R2 line endings.
-server/migrations/*.sql -text
+server/migrations/*.sql -text !eol
+
+# Keep all pinned UTF-8 catalog text files in canonical LF form.
+server/migrations/catalog*.json text eol=lf
 
 # D2.3 package checksums cover exact overlay/bootstrap/catalog bytes.
-server/staging/* -text
+server/staging/* -text !eol
 
 # D2.4.1 Windows distribution pins cover exact diagnostic source/launcher bytes.
-server/scripts/staging-database.ts -text
-server/src/staging/activation.ts -text
-server/src/staging/catalog.ts -text
-server/src/staging/diagnostics.ts -text
-server/src/staging/client-tls.ts -text
-scripts/windows/*.ps1 -text
+server/scripts/staging-database.ts -text !eol
+server/src/staging/activation.ts -text !eol
+server/src/staging/catalog.ts -text !eol
+server/src/staging/diagnostics.ts -text !eol
+server/src/staging/client-tls.ts -text !eol
+scripts/windows/*.ps1 -text !eol

@@ -37,3 +37,10 @@ test("grouping preserves direct event destinations", () => {
       ),
     );
 });
+
+test("trusted participant availability adds one Event destination without changing other groups", () => {
+  assert.deepEqual(workspaceDestinations(true,true).primary.map(x=>x.path),["/","/tasks","/calendar","/seminar-operations","/participant-management"]);
+  assert.deepEqual(workspaceDestinations(false,true).primary.map(x=>x.path),["/","/tasks","/calendar","/participant-management"]);
+  assert.deepEqual(workspaceDestinations(true,true).management,workspaceDestinations(true,false).management);
+  assert.equal(workspaceDestinations(true,false).primary.some(x=>x.path==="/participant-management"),false);
+});

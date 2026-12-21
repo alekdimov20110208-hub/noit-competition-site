@@ -86,6 +86,10 @@ export async function inspectStaging(
   if (diagnostics && begin.command === "BEGIN")
     diagnostics.observations.transactionStarted = true;
   let operationFailed = false;
+  let operationError: unknown;
+  let cleanupFailed = false;
+  let cleanupError: unknown;
+  let completed;
   try {
     if (diagnostics) diagnostics.phase = "server_witness";
     const witness = await serverWitness(db, diagnostics);
@@ -95,7 +99,7 @@ export async function inspectStaging(
     }
     const catalog = await initialSnapshot(db, diagnostics);
     if (diagnostics) diagnostics.observations.initialCatalogVerified = true;
-    return {
+    completed = {
       projectRef: STAGING.projectRef,
       databaseId: STAGING.databaseId,
       witness,
@@ -111,31 +115,32 @@ export async function inspectStaging(
         undefined,
         diagnostics.catalogOperation ?? undefined,
       );
-    throw error;
+    operationError = error;
   } finally {
-    const finalizeCleanup = async () => {
+    if (diagnostics) {
+      diagnostics.phase = "rollback";
+      diagnostics.rollbackStatus = "unknown";
+      diagnostics.rollbackErrorCode = "NONE";
+      diagnostics.rollbackSqlstate = null;
+    }
+    try {
+      const rollback = await db.query("ROLLBACK");
+      if (diagnostics && rollback.command === "ROLLBACK")
+        diagnostics.rollbackStatus = "confirmed";
+    } catch (error) {
       if (diagnostics) {
-        diagnostics.phase = "rollback";
-        diagnostics.rollbackStatus = "unknown";
-        diagnostics.rollbackErrorCode = "NONE";
-        diagnostics.rollbackSqlstate = null;
+        diagnostics.rollbackStatus = "failed";
+        diagnostics.rollbackErrorCode = "ROLLBACK_FAILED";
+        diagnostics.rollbackSqlstate = safeSqlstate(error);
+        recordFailure(diagnostics, error, "ROLLBACK_FAILED");
       }
-      try {
-        const rollback = await db.query("ROLLBACK");
-        if (diagnostics && rollback.command === "ROLLBACK")
-          diagnostics.rollbackStatus = "confirmed";
-      } catch (error) {
-        if (diagnostics) {
-          diagnostics.rollbackStatus = "failed";
-          diagnostics.rollbackErrorCode = "ROLLBACK_FAILED";
-          diagnostics.rollbackSqlstate = safeSqlstate(error);
-          recordFailure(diagnostics, error, "ROLLBACK_FAILED");
-        }
-        if (!operationFailed) throw error;
-      }
-    };
-    await finalizeCleanup();
+      cleanupFailed = true;
+      cleanupError = error;
+    }
   }
+  if (operationFailed) throw operationError;
+  if (cleanupFailed) throw cleanupError;
+  return completed!;
 }
 
 export async function verifyStaging(
@@ -295,6 +300,10 @@ export async function activateStaging(
   phase("activation_lock");
   await db.query("SELECT pg_advisory_lock(1112884303,1196573008)");
   let operationFailed = false;
+  let operationError: unknown;
+  let cleanupFailed = false;
+  let cleanupError: unknown;
+  let completed;
   try {
     // Re-read under the package lock; original runner takes its own session lock.
     const locked = await inspectStaging(db, diagnostics);
@@ -394,7 +403,7 @@ export async function activateStaging(
       )
     ).rows[0].sql;
     await db.query(command);
-    return {
+    completed = {
       status: "STAGING_DATABASE_ACTIVATED",
       projectRef: STAGING.projectRef,
       databaseId: STAGING.databaseId,
@@ -407,29 +416,30 @@ export async function activateStaging(
   } catch (error) {
     operationFailed = true;
     if (diagnostics) recordFailure(diagnostics, error);
-    throw error;
+    operationError = error;
   } finally {
-    const finalizeCleanup = async () => {
-      phase("activation_cleanup");
-      let cleanup = diagnostics?.activationCleanup.resetRole;
-      try {
-        if (cleanup) cleanup.status = "unknown";
-        await db.query("RESET ROLE");
-        if (cleanup) cleanup.status = "confirmed";
-        cleanup = diagnostics?.activationCleanup.advisoryUnlock;
-        if (cleanup) cleanup.status = "unknown";
-        await db.query("SELECT pg_advisory_unlock(1112884303,1196573008)");
-        if (cleanup) cleanup.status = "confirmed";
-      } catch (error) {
-        if (cleanup) {
-          cleanup.status = "failed";
-          cleanup.errorCode = safeErrorCode(error);
-          cleanup.sqlstate = safeSqlstate(error);
-        }
-        if (diagnostics) recordFailure(diagnostics, error);
-        if (!operationFailed) throw error;
+    phase("activation_cleanup");
+    let cleanup = diagnostics?.activationCleanup.resetRole;
+    try {
+      if (cleanup) cleanup.status = "unknown";
+      await db.query("RESET ROLE");
+      if (cleanup) cleanup.status = "confirmed";
+      cleanup = diagnostics?.activationCleanup.advisoryUnlock;
+      if (cleanup) cleanup.status = "unknown";
+      await db.query("SELECT pg_advisory_unlock(1112884303,1196573008)");
+      if (cleanup) cleanup.status = "confirmed";
+    } catch (error) {
+      if (cleanup) {
+        cleanup.status = "failed";
+        cleanup.errorCode = safeErrorCode(error);
+        cleanup.sqlstate = safeSqlstate(error);
       }
-    };
-    await finalizeCleanup();
+      if (diagnostics) recordFailure(diagnostics, error);
+      cleanupFailed = true;
+      cleanupError = error;
+    }
   }
+  if (operationFailed) throw operationError;
+  if (cleanupFailed) throw cleanupError;
+  return completed!;
 }

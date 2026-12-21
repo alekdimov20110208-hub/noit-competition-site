@@ -17,6 +17,8 @@ import {
 export type AppPath =
   | "/"
   | "/seminar-operations"
+  | "/participant-portal"
+  | "/participant-management"
   | "/tasks"
   | "/calendar"
   | "/team"
@@ -55,6 +57,18 @@ export interface AppRoute {
   mobileLabelKey: MessageKey;
   icon: LucideIcon;
 }
+
+// Event-only metadata must not expand the legacy bare-path normalizer.
+export const PARTICIPANTS_ROUTE: AppRoute = {
+  path: "/participant-management",
+  labelKey: "nav.participants",
+  mobileLabelKey: "nav.participants",
+  icon: Users,
+};
+export const PARTICIPANT_PAGE_TITLES: Partial<Record<AppPath, MessageKey>> = {
+  "/participant-management": "management.title",
+  "/participant-portal": "portal.settings",
+};
 
 export const APP_ROUTES: AppRoute[] = [
   {
@@ -156,7 +170,7 @@ export function parseAppLocation(
   if (normalized === "/events/new")
     return { path: "/", taskId: null, eventId: null, eventMode: "create" };
   const scoped =
-    /^\/events\/([\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})\/(dashboard|tasks|team|changes|templates|calendar|seminar-operations|edit|history|duplicate)$/i.exec(
+    /^\/events\/([\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})\/(dashboard|tasks|team|changes|templates|calendar|seminar-operations|participant-portal|participant-management|edit|history|duplicate)$/i.exec(
       normalized,
     );
   const eventId = scoped?.[1]?.toLowerCase() ?? null;

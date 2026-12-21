@@ -1,5 +1,73 @@
 # BudoGraph Test Evidence
 
+## NOIT-03B2C1-R1 — newly executed integrated acceptance, 2026-12-08
+
+Evidence: `C:/NOIT/budograph-noit-2027/NOIT-03B2C1-R1/evidence`.
+The actual built HTTPS/BetterAuth/PG browser suite completed20 assertion groups,
+with zero external routed requests and zero participant global-auth requests.
+Native complete-file access acceptance passed13 tests; intake passed2; fresh
+migration acceptance passed1. Scoped lint, full-backend lint and nonincremental
+backend noEmit TypeScript passed. Final build/native/provenance and preservation
+results are recorded in the R1 report and machine-readable evidence, not inferred
+from compiler success. Source/emitted canonical comparison requires all34 files.
+
+The frozen17 capability negatives were denied and both numeric listeners started
+without invoking the original resolver. Earlier failed harness attempts are
+retained with their corrections; none is silently relabeled PASS. C1's verified
+58 unit/adapter tests and unchanged migration/B1 evidence are explicitly reused,
+not counted as newly executed R1 results. The historical stopped section below
+retains C1's original scope and provenance distinction.
+
+## NOIT-03B2C1 — partial actual results, 2026-12-07
+
+**Overall: STOPPED; integrated acceptance incomplete.** Evidence root:
+`C:/NOIT/budograph-noit-2027/NOIT-03B2C1/evidence`.
+
+Closeout provenance check: all34 emitted canonical SQL/manifest/catalog files
+match current source bytes. Independently reconstructed build-time inputs match
+`release.json` (`e32c7a38dcaae39764f653a51075ed2fb531593de119df4603235b19b9dd61b1`).
+The final current fingerprint differs because `server/migrations/README.md` was
+updated for the stopped handoff after the build; the exact preflight-hash-matched
+prior README was substituted only in memory to prove that distinction. No rebuild
+or manual generated-output edit occurred after STOP. A current whole-tree build
+provenance gate is therefore still incomplete.
+
+- Stage1 passed before routes/UI implementation:8 access unit tests,11 migration
+  contract tests,7 environment tests,3 runtime tests,2 actual PG intake tests and
+  5 actual PG access tests; no skips in those runs. Scoped/full-backend lint and
+  backend nonincremental noEmit TypeScript passed at the recorded stage gate.
+- Source native fresh21/repeat0 and exact16/17/18/19/20 continuation passed.
+  Version20 cases include seven zero-pending-SQL refusals and actual0021 DDL fault
+  rollback followed by unchanged retry. Restricted schema/identity checks and old
+  v3 refusing21 passed. Catalog generation is recorded separately from acceptance.
+- Stage2 passed its2 injected adapter tests,1 public routing test,3 state tests,
+  2 client tests and21 existing/new route tests. The injected API services are
+  explicit test doubles; they do not prove actual BetterAuth/DB-backed HTTP flow.
+- The supported production build passed, including frontend/backend compilation
+  and offline emitted-contract validation. Its exact signature-matched Rollup
+  diagnostic remained blocked (one expected denial, zero unexpected build denials).
+- Stage3's native emitted20→21/refusal/rollback case passed. The isolated host
+  applied emitted fresh21 and verified source/emitted startup schema21. Its next
+  operation failed: Node called `dns.lookup` from `lookupAndListen` for the fixed
+  `127.0.0.1` binding; the app capability guard denied it. The host exited1 and
+  closed its leases. No browser was launched; the guard was not broadened afterward.
+- Current browser acceptance, actual Organizer login/configure/copy, HTTPS cookie,
+  viewport/zoom/keyboard/screen-reader/offline/BFCache flows, root-cap/rate-key-cap
+  integrated tests and the remaining complete acceptance matrix are NOT VERIFIED.
+  The new emitted test adapter and unfinished browser script were added after the
+  Stage2 compiler/lint gate; no later all-source compiler/lint PASS is claimed.
+
+Failed attempts are retained, including SQL JSON operator precedence (corrected
+before fresh gates), synthetic fixture consistency errors, initial route query
+prototype handling (corrected), and evidence-collector corrections. One parallel
+journal append was missing; journal locking/raw capture was added and the affected
+client test was repeated. Historical B1 results are reused only as prior evidence;
+its seven source/test files were not edited or silently relabeled as new tests.
+
+Owned cluster stop/destruction and private material cleanup completed. Exact
+preservation/provenance results and the final acceptance matrix are in the C1
+report. No real-person tests, production load SLA or2026–2027 rule validation is claimed.
+
 ## Changes & Plan B C1-A — 2026-11-05
 
 Local worktree `C:/NOIT/budograph-changes-c1a`, branch

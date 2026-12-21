@@ -1,5 +1,84 @@
 # SQL migrations
 
+## Current R1 synthetic acceptance — 2026-12-08
+
+The current distribution remains contractVersion4/target21. R1 changes no SQL,
+canonical catalogs, runner or schema verifier. The approved old20 SQL/ten catalog
+anchors remain byte-preserved. Newly executed native tests cover capacity200,
+rate keys10000/cleanup32, every narrow entry ACL, helper denial, corruption
+rollback, same-key commit uncertainty and actual lock-order races. Actual built
+HTTPS/BetterAuth registration now has integrated browser evidence. Schema checks
+and browser checks remain distinct; neither establishes production readiness.
+Final R1 documentation precedes the final accepted supported build, so the
+independent current-source fingerprint must equal release.json without historical
+README substitution. See the R1 evidence for actual hashes and native execution.
+The stopped C1 section below describes its original historical milestone.
+
+## Current partial candidate — NOIT-03B2C1 (2026-12-07)
+
+The current Next distribution is contractVersion4 with exactly0001–0021,
+catalog-0021-production.json/catalog-0021-staging.json, and exact16–21 upgrade
+prefixes. Explicit historical v2/19 and v3/20 directories retain their contracts.
+All accepted0001–0020 SQL bytes and ten historical catalog files remain pinned.
+Do not run a hosted migration or a persistent-development migration from this task.
+
+0021 adds `portal_access`, immutable `portal_control_command` and private
+`portal_rate_window`, approved display/source metadata and privacy deadlines.
+Runtime has only eleven narrow SECURITY DEFINER entry points with fixed
+`pg_catalog,pg_temp` search paths; direct new-table access is not granted.
+The existing0020 tables retain their SELECT-only runtime grants and constraints.
+An internal Event trigger only tightens previously issued expiry ceilings when
+the Event deadline moves earlier; later edits cannot resurrect expired access.
+It does not change Program counts or attendance.
+
+Source native fresh/repeat and16/17/18/19/20 continuation passed. Native emitted
+20→21, invalid-prefix refusals and real post-DDL/pre-history rollback passed.
+The isolated host applied emitted fresh21 and verified source/emitted startup
+schema21 before its listener failed the guard gate. **Integrated application
+acceptance stopped; schema verification alone does not establish feature readiness.**
+Historical notes below describe their original milestones.
+
+## Current local candidate — NOIT-03B2B (2026-12-07)
+
+This unpublished Next candidate uses contractVersion3, exactly0001–0020.
+Historical explicit v2 fixture directories still require exactly0001–0019.
+Both validate immutable first19 SQL bytes and the eight old catalogs; v3 adds
+catalog-0020-production.json/catalog-0020-staging.json and retains0019 references
+to the old unversioned19 pair. Exact16/17/18/19/20 prefixes are upgrade inputs,
+but only complete20 is compatible with current startup verification.
+
+0020_participant_portal_intake.sql adds four opt-in intake storage tables only:
+portal_event_state, portal_registration, portal_registration_revision and
+portal_command. No old Event config/backfill, person/access/publication, runtime
+writer, authentication/API/UI, membership or count activation is included.
+Ownership is budograph_migrator, RLS is enabled, runtime is SELECT-only and
+browser/PUBLIC access is revoked. MANUAL attendance, root200/revision32 bounds,
+immutable history and receipt/event serialization are structural contracts;
+future runtime writers require the full approved admission/authorization envelope.
+
+Current existing build entry: scripts/production-build.mjs. It copies exact SQL,
+manifest and catalog bytes to server/dist/migrations (31 files) and runs the
+emitted contract checker. Current migration modes are native fresh/upgrade;
+upgrade validates an exact historical prefix/catalog before pending SQL, and
+repeat20 is0/20. These names document behavior, not permission to execute a CLI.
+Production's consumed D2 attempts remain protected. See
+[production compatibility](../../docs/PRODUCTION_COMPATIBILITY.md) and the external
+NOIT-03B2B final report/evidence for exact commands, results and remaining gates.
+
+B2B uses only separately authorized new synthetic PG17.12 clusters, witnessed
+loopback identity, private verified TLS/SCRAM and restricted roles. Its opt-in
+participant-portal-persistence.integration.test.ts requires an explicit owned
+NOIT03B2B_PROFILE and never silently skips. It starts no app/worker or hosted
+connection. D2/D3/D7 remain PENDING and AI-02B BLOCKED.
+
+## Historical documentation below — examples are not current execution steps
+
+The following retained material records earlier stages. In particular its
+db:migrate/auth-generation/integration package examples and statement that builds
+do not copy SQL are historical. Current builds do copy SQL as described above;
+the current manifest is v3/20, not the original consumed D2 inventory. Do not run
+these historical examples or infer present source-package/operator compatibility.
+
 ## D2 production baseline — 2026-10-30
 
 Production already contains **0001–0016**. Its migration and independent

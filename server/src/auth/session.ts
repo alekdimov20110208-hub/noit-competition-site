@@ -5,6 +5,7 @@ export interface AuthenticatedUser {
   readonly id: string;
   readonly name: string;
   readonly email: string;
+  readonly sessionId?: string;
 }
 
 export interface SessionAuth {
@@ -12,8 +13,9 @@ export interface SessionAuth {
   api: {
     getSession(options: {
       headers: Headers;
-      query?: { disableCookieCache?: boolean };
+      query?: { disableCookieCache?: boolean; disableRefresh?: boolean };
     }): Promise<{
+      session?: unknown;
       user: {
         id: string;
         name: string;
@@ -37,10 +39,11 @@ export class UnauthorizedError extends Error {
 export async function getAuthenticatedUser(
   auth: SessionAuth,
   request: Pick<FastifyRequest, "headers">,
+  bindSession = false,
 ): Promise<AuthenticatedUser | null> {
   const session = await auth.api.getSession({
     headers: fromNodeHeaders(request.headers),
-    query: { disableCookieCache: true },
+    query: bindSession ? { disableCookieCache: true, disableRefresh: true } : { disableCookieCache: true },
   });
   if (!session || session.user.active !== true) return null;
   if (
@@ -49,6 +52,13 @@ export async function getAuthenticatedUser(
   )
     return null;
   const { id, name, email } = session.user;
+  if (bindSession) {
+    const value = session.session;
+    if (!value || typeof value !== "object" || !("id" in value)) return null;
+    const sessionId = value.id;
+    if (typeof sessionId !== "string" || !sessionId) return null;
+    return Object.freeze({ id, name, email, sessionId });
+  }
   return Object.freeze({ id, name, email });
 }
 

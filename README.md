@@ -1,5 +1,43 @@
 # BudoGraph 2.0
 
+## NOIT-03B2C1-R1 — verified synthetic registration, 2026-12-08
+
+The built application now demonstrates actual Organizer sign-in, configuration,
+explicit opening and trusted-link copy, then account-free participant code save,
+D1 submission, PENDING status, private-code recovery, refresh and logout on local
+HTTPS with real isolated PostgreSQL. Pause, closure, root revocation, offline and
+lost-response handling have actual browser/DB evidence. This does not confirm
+participation or create Program assignments, reservations or canonical persons.
+
+The feature remains OFF by default and rejects production/hosted enablement.
+Use only the reviewed isolated controller and invented details; see
+[LOCAL_DEMO_GUIDE.md](C:/NOIT/budograph-noit-2027/NOIT-03B2C1-R1/LOCAL_DEMO_GUIDE.md).
+The R1 report supplies the final acceptance matrix, build identity and cleanup.
+The earlier C1 section below is immutable milestone history, superseded by R1.
+D7 PENDING; AI-02B BLOCKED; real data, pilot and production remain blocked.
+Historical 2025–2026 regulations require verification for 2026–2027.
+
+## NOIT-03B2C1 — partial implementation, acceptance stopped (2026-12-07)
+
+Participant registration source, migration0021/contractVersion4/target21, private
+CODE/SESSION access and responsive BG/EN screens are implemented in this local
+candidate. **This feature has not passed integrated HTTPS/browser acceptance.**
+The approved terminal guard rule stopped Stage3 when Node called `dns.lookup`
+while binding explicit `127.0.0.1`; the guard denied it. No browser launched.
+The guard was not broadened after this denial. Owned processes and private
+synthetic material were cleaned up. Nothing was committed, deployed or enabled
+for real participants.
+
+`BUDOGRAPH_PARTICIPANT_PORTAL_ENABLED` defaults to `false`; production/hosted
+enablement is rejected. Do not enable this incomplete candidate. The UI verification
+script contains an explicit unfinished acceptance branch and is not a passing
+browser harness. See [test evidence](docs/TEST_EVIDENCE.md) and
+[limitations](docs/KNOWN_LIMITATIONS.md). The full stopped-task report is
+[NOIT03B2C1_FINAL_REPORT.md](C:/NOIT/budograph-noit-2027/NOIT-03B2C1/NOIT03B2C1_FINAL_REPORT.md).
+
+The 2025–2026 NOIT regulations remain historical requirements; applicability to
+2026–2027 still requires verification. D7 remains PENDING; AI-02B remains BLOCKED.
+
 Unpublished local publication-compatibility candidate. The accepted product,
 visual design, domain logic, contextual help and localization are preserved.
 

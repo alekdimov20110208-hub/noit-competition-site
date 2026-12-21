@@ -24,6 +24,7 @@ import { createEmailOutbox } from "./email/outbox.ts";
 import { localSignupIdentity } from "./auth/signup.ts";
 
 import { pauseEmailDispatch } from "./operations/maintenance.ts";
+import {createParticipantPortalService} from "./participant-portal/service.ts";
 
 // Shared composition only. No listener, timer, signal handler, environment load,
 // provisioning or migration execution belongs in this module.
@@ -47,6 +48,7 @@ export function createApplicationServices(
   | "invitations"
   | "authentication"
   | "checkDatabase"
+  | "participantPortal"
 > & {
   emailOperations?: {
     dispatch(): Promise<unknown>;
@@ -55,6 +57,7 @@ export function createApplicationServices(
 } {
   if (config.nodeEnv === "production" && !config.operations)
     throw new Error("Production operational controls are required.");
+  if(config.participantPortalEnabled&&(!config.operations||config.emailMode!=="disabled"||config.nodeEnv==="production"))throw new Error("Isolated local participant portal controls required.");
   const controls = config.operations
     ? createSharedControls(database, config.operations.hmacKey, trustedClientIp)
     : undefined;
@@ -89,6 +92,7 @@ export function createApplicationServices(
       "Local public signup requires durable email and shared controls.",
     );
   return {
+    ...(config.participantPortalEnabled?{participantPortal:{origin:config.publicAppUrl,service:createParticipantPortalService(database,{publicAppUrl:config.publicAppUrl,hmacKey:config.operations!.hmacKey,trustedNetwork:trustedClientIp})}}:{}),
     ...(email.dispatch && controls
       ? {
           emailOperations: {

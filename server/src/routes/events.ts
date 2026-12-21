@@ -4,12 +4,40 @@ import type { EventService } from "../events/service.ts";
 import { EventCommandError } from "../events/model.ts";
 import { OperationalError } from "../operations/limits.ts";
 import type { AuthIntegration } from "./auth.ts";
+import type { ParticipantPortalIntegration } from "./participantPortal.ts";
+import { PortalError } from "../participant-portal/contracts.ts";
+import { uuidPattern } from "../tasks/model.ts";
 
 export function registerEventReadRoutes(
   app: FastifyInstance,
   authentication: AuthIntegration,
   events: EventService,
+  participantPortal?: ParticipantPortalIntegration,
 ) {
+  // Read-only navigation hint. Every destination still revalidates authority.
+  app.get<{ Params: { eventId: string } }>(
+    "/api/events/:eventId/participant-portal/navigation",
+    async (request, reply) => {
+      reply.header("cache-control", "no-store");
+      reply.header("referrer-policy", "no-referrer");
+      const user = await requireAuthenticatedUser(authentication.auth, request);
+      if (!uuidPattern.test(request.params.eventId) || Object.keys(request.query as object).length)
+        throw new EventCommandError(400, "INVALID_EVENT_COMMAND");
+      const eventId = request.params.eventId.toLowerCase();
+      const event = (await events.list(user)).find((candidate) => candidate.id === eventId);
+      if (!event) throw new EventCommandError(404, "EVENT_NOT_FOUND");
+      let available = false;
+      if (participantPortal && !event.archived && event.membership.accessRole === "ORGANIZER") {
+        try {
+          await participantPortal.service.adminConfiguration(user, eventId);
+          available = true;
+        } catch (error) {
+          if (!(error instanceof PortalError && [403, 404].includes(error.statusCode))) throw error;
+        }
+      }
+      return { eventId, available };
+    },
+  );
   app.get("/api/events", async (request, reply) => {
     reply.header("cache-control", "no-store");
     const user = await requireAuthenticatedUser(authentication.auth, request);

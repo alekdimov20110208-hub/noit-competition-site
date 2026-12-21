@@ -274,6 +274,10 @@ export function EventManagementPage({
                     {t(event.archived ? "events.openArchived" : "events.open")}
                   </AppLink>
                   {canEditEvent(event) && (
+                    <><AppLink href={eventHref(event.id,"/participant-portal")} onNavigate={onNavigate} className="button button--secondary">{t("portal.settings")}</AppLink>
+                    <AppLink href={eventHref(event.id,"/participant-management")} onNavigate={onNavigate} className="button button--secondary">{t("management.title")}</AppLink></>
+                  )}
+                  {canEditEvent(event) && (
                     <AppLink
                       href={eventEditHref(event.id)}
                       onNavigate={onNavigate}

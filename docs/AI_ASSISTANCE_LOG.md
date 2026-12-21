@@ -1,5 +1,45 @@
 # AI Assistance Log
 
+## 2026-12-08 — NOIT-03B2C1-R1, bounded completion
+
+Codex continued the approved55-path implementation, preserving the stopped C1
+and all older evidence. Material assistance groups: (1) reviewed deterministic
+numeric-listener handling and17 frozen denial cases; (2) actual BetterAuth/HTTPS
+browser acceptance and guarded synthetic demo lifecycle; (3) native rate/capacity,
+ACL/catalog, receipt-loss and lock-order tests; (4) three demonstrated UI usability
+corrections and focus handling; (5) final source provenance, preservation and
+owner documentation. Test expectations came from the approved prompt and frozen
+oracles. Failed harness timing/fixture/header-injection attempts remain evidence.
+
+No dependency or asset was introduced; existing GPL-3.0-only licensing and license
+registers apply. The master prompt and historical2025–2026 regulations remained
+mandatory. Current-year applicability is unverified. No user feedback, survey,
+real-device, screen-reader, load, pilot or production result was invented. The
+owner must understand and defend the assisted code. D7 PENDING; AI-02B BLOCKED;
+Calendar unchanged. No commit, deployment, provider call or next-stage work.
+
+## 2026-12-07 — NOIT-03B2C1, bounded partial implementation
+
+Codex implemented only the owner's55-path source/test/doc allowlist, migration0021
+and exact v4 contract, private access/intake services, routes and BG/EN UI source.
+The master prompt, historical2025–2026 regulations and SHA-bound owner approval
+were mandatory inputs. Existing B1, old SQL/catalogs, dependencies/auth core and
+protected workspaces were preserved. No new dependency or asset was introduced;
+existing GPL-3.0-only licensing and third-party registers remain applicable.
+
+Stage1/2 recorded gates and the guarded production build passed; native emitted
+upgrade acceptance also passed. Stage3 host binding hit an unexpected DNS guard
+denial. Codex honored the approved terminal STOP, retained the failure, did not
+broaden the guard, cleaned owned resources and documented the incomplete work.
+No browser, real-device, screen-reader, actual Organizer login or integrated HTTPS
+PASS is claimed. No surveys, participant feedback or production capacity results
+were invented. The React best-practices and verification skills informed the
+review; explicit owner boundaries overrode any generic environment/network advice.
+
+The C1 report distinguishes new unit/API/PG/native results, reused historical B1
+evidence, failed/corrected attempts and NOT RUN gates. It authorizes no hosted
+migration, deployment, real-data pilot, purge, recovery, D7 decision or AI-02B work.
+
 ## 2026-11-05 вЂ” Landing L1.1
 
 Codex refined the existing uncommitted L1 with the owner-requested martial arts

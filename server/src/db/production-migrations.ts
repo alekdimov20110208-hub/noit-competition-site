@@ -31,9 +31,9 @@ export async function runProductionMigrations(
       const history = (await db.query("SELECT version,name,checksum FROM public.schema_migrations ORDER BY version")).rows;
       validateAppliedMigrations(contract.files, history);
       const length = history.length;
-      if (![16,17,18,19].includes(length) || history.some((row,i)=>row.version!==contract.files[i]?.version))
-        throw new EnvironmentError("Upgrade requires an exact 16/17/18/19 canonical prefix; unknown/partial historical state refused.");
-      const expected = length===19 ? contract.catalogs[environment] : contract.migrationCatalogs[String(length).padStart(4,"0")]![environment];
+      if (!contract.profile.upgradePrefixes.includes(length) || history.some((row,i)=>row.version!==contract.files[i]?.version))
+        throw new EnvironmentError("Upgrade requires an exact supported canonical prefix; unknown/partial historical state refused.");
+      const expected = length===contract.profile.targetCount ? contract.catalogs[environment] : contract.migrationCatalogs[String(length).padStart(4,"0")]![environment];
       await verifyProductionCatalog(db, expected);
       if (identity) {
         await db.query("SET ROLE budograph_runtime");

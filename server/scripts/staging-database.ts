@@ -118,6 +118,10 @@ try {
       resolveEnd();
     });
   });
+  let operationFailed = false;
+  let operationError: unknown;
+  let releaseFailed = false;
+  let releaseError: unknown;
   try {
     diagnostics.phase = "client_tls";
     verifyStagingClientTls(db, target, diagnostics);
@@ -139,22 +143,23 @@ try {
   } catch (error) {
     // Save the SQL phase before connection cleanup changes the current phase.
     recordFailure(diagnostics, error);
-    throw error;
+    operationFailed = true;
+    operationError = error;
   } finally {
-    const finalizeCleanup = (db: PoolClient) => {
-      // Preserve the original release(true) behavior; observe its outcome separately.
-      diagnostics.phase = "connection_close";
-      try {
-        db.release(true);
-      } catch (error) {
-        recordFailure(diagnostics, error, "CONNECTION_CLOSE_FAILED");
-        diagnostics.connectionCloseStatus = "failed";
-        diagnostics.connectionCloseErrorCode = "CONNECTION_CLOSE_FAILED";
-        throw error;
-      }
-    };
-    finalizeCleanup(db);
+    // Preserve the original release(true) behavior; observe its outcome separately.
+    diagnostics.phase = "connection_close";
+    try {
+      db.release(true);
+    } catch (error) {
+      recordFailure(diagnostics, error, "CONNECTION_CLOSE_FAILED");
+      diagnostics.connectionCloseStatus = "failed";
+      diagnostics.connectionCloseErrorCode = "CONNECTION_CLOSE_FAILED";
+      releaseFailed = true;
+      releaseError = error;
+    }
   }
+  if (operationFailed) throw operationError;
+  if (releaseFailed) throw releaseError;
 } catch (error) {
   recordFailure(diagnostics, error);
 } finally {

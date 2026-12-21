@@ -1,3 +1,4 @@
+import {PARTICIPANT_PORTAL_EN_MESSAGES,PARTICIPANT_PORTAL_BG_MESSAGES} from "./participantPortalMessages.ts";
 import {
   CALENDAR_EN_MESSAGES,
   CALENDAR_BG_MESSAGES,
@@ -80,6 +81,8 @@ const UI_EN_MESSAGES = {
   "nav.primary": "Primary navigation",
   "nav.management": "Management",
   "nav.organization": "Team & organization",
+  "nav.participants": "Participants",
+  "nav.participants.return": "Back to participants",
   "nav.more": "More",
   "nav.close": "Close",
   "nav.collapseSidebar": "Collapse navigation",
@@ -398,6 +401,7 @@ const UI_EN_MESSAGES = {
 } as const;
 
 export const EN_MESSAGES = {
+  ...PARTICIPANT_PORTAL_EN_MESSAGES,
   "nav.seminar": "Seminar Operations",
   "nav.seminar.mobile": "Seminar",
   "seminar.denied":
@@ -458,6 +462,8 @@ const UI_BG_MESSAGES = {
   "nav.primary": "Основна навигация",
   "nav.management": "Управление",
   "nav.organization": "Екип и организация",
+  "nav.participants": "Участници",
+  "nav.participants.return": "Обратно към участниците",
   "nav.more": "Още",
   "nav.close": "Затвори",
   "nav.collapseSidebar": "Свий навигацията",
@@ -778,6 +784,7 @@ const UI_BG_MESSAGES = {
 } satisfies Record<keyof typeof UI_EN_MESSAGES, string>;
 
 export const BG_MESSAGES = {
+  ...PARTICIPANT_PORTAL_BG_MESSAGES,
   "nav.seminar": "Операции на семинара",
   "nav.seminar.mobile": "Семинар",
   "seminar.denied":

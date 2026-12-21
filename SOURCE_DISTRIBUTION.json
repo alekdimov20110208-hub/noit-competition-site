@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
   "kind": "unpublished-source-candidate",
-  "baseCommit": "fd3977c13c5cb61ac87748a841fdb4032ba49cbf",
-  "notice": "Local PUB02.2 operational candidate, based on accepted PUB01.1. Verify the exact eventual published commit; no publication has occurred."
+  "baseCommit": "eb982b31229674211a4bfccb7b93aead649e541b",
+  "notice": "UNCOMMITTED BudoGraph Next candidate based on the stability hotfix. baseCommit identifies the parent only. SOURCE_FILES.sha256 lists the exact checkout bytes of all tracked files except itself. No publication or deployment is implied."
 }

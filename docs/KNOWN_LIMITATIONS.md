@@ -1,5 +1,45 @@
 # Known Limitations
 
+## NOIT-03B2C1-R1 — accepted synthetic scope and remaining limits, 2026-12-08
+
+R1 actual browser acceptance covers BG/EN widths320/375/768/1280, long text,
+keyboard/focus/validation, clipboard fallback, offline/timeout/lost replies,
+back navigation, persisted-pageshow reauthorization and private-panel blanking.
+The 200% reflow check uses actual CSS zoom=2; physical browser zoom and real
+Android/iOS devices are NOT VERIFIED. Screen-reader use is NOT VERIFIED. A native
+BFCache hit is not assumed; actual history navigation and the real page's
+persisted-pageshow branch are recorded separately. No load or usability-study
+claim follows from these synthetic checks. The existing bundle-size warning remains.
+
+Real participant data, trusted-human recovery, physical retention purge, pilot
+and production readiness remain blocked. D7 PENDING; AI-02B BLOCKED. Calendar
+unchanged. Historical2025–2026 rules need verification for2026–2027.
+The earlier stopped C1 section below is historical and superseded only within
+R1's authorized local synthetic scope.
+
+## NOIT-03B2C1 — terminal acceptance stop, 2026-12-07
+
+Registration is implemented source in an unpublished local candidate and remains
+disabled. The approved prompt requires STOP on any unexpected capability denial.
+The local HTTPS harness hit that rule when Node's numeric-loopback listener path
+called guarded `dns.lookup`. No external lookup result, application listener or
+browser acceptance was established. The host exited; owned DB/process/private
+material cleanup completed. The guard was not widened to continue.
+
+Actual BetterAuth Organizer login and DB-backed HTTP/UI acceptance, secure browser
+cookie observation, all responsive/accessibility/offline/uncertain-response flows,
+root-cap/rate-key-cap integrated tests and complete final acceptance remain open.
+`scripts/verify-participant-portal-ui.mjs` currently freezes an existing-browser
+command plan only; its acceptance branch explicitly throws as unfinished.
+
+Before a follow-up can resume, review the exact failed stack and authorize a
+bounded correction that handles numeric-loopback binding without general DNS or
+external network access, then rerun the required gates. This is not a deployment
+or real-data approval. Physical retention purge, trusted-human recovery, correction,
+withdrawal, confirmation, canonical people/counts, publication and schedules remain
+outside C1. D7 is PENDING; AI-02B is BLOCKED. The2025–2026 regulations need a separate
+applicability check for2026–2027. Historical milestones below retain their own scope.
+
 ## Deployment D1 — 2026-10-18
 
 Repository-side production serving/configuration, native hosting recipe and
