@@ -370,8 +370,8 @@ registerHooks({load(url,context,next){if(url===${JSON.stringify(poolUrl)})return
         STAGING_OWNER_APPROVAL: `apply:${STAGING.projectRef}:${STAGING.databaseId}`,
         EXPECTED_SUPABASE_PROJECT_REF: STAGING.projectRef,
         EXPECTED_DATABASE_ID: STAGING.databaseId,
-        EXPECTED_DATABASE_HOST: "aws-1-eu-central-1.pooler.supabase.com",
-        STAGING_MIGRATOR_URL: `postgresql://postgres.${STAGING.projectRef}:${secret}@aws-1-eu-central-1.pooler.supabase.com:5432/postgres`,
+        EXPECTED_DATABASE_HOST: STAGING.host,
+        STAGING_MIGRATOR_URL: `postgresql://postgres.${STAGING.projectRef}:${secret}@${STAGING.host}:5432/postgres`,
         DATABASE_TLS_MODE: "verify-full",
         DATABASE_TLS_CA_FILE: ca,
         STAGING_CA_SHA256: createHash("sha256")

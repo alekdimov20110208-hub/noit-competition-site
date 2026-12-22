@@ -1,3 +1,5 @@
+import { assertCleanDeployment } from "./staging/deployment.ts";
+import { STAGING } from "./staging/target.ts";
 import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { fileURLToPath } from "node:url";
@@ -65,12 +67,16 @@ async function main() {
       ? readProductionDatabaseIdentity()
       : undefined;
     if (identity) validateRuntimeConnection(config.databaseUrl, identity);
+    assertCleanDeployment();
+    // The staging role has four physical leases. Reserve one for the one-shot
+    // account bootstrap while the web process and its mail worker are live.
+    const staging = identity?.environment === "staging";
     pool = createDatabasePool(config, () => {
       app?.log.error(
         { dependency: "postgresql" },
         "Idle database client failed",
       );
-    });
+    }, staging ? { max: 3 } : undefined, staging ? STAGING.caSha256 : undefined);
     const database = pool;
     if (identity) guardProductionDatabasePool(database, identity);
     if (deployment.production) {

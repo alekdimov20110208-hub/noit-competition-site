@@ -13,6 +13,15 @@ export async function verifyProductionSchema(
 ) {
   const contract = await readProductionContract(directory);
   const client: PoolClient = await database.connect();
+  try { return await verifySchemaOnClient(client, contract, environment); }
+  finally { client.release(); }
+}
+
+// The first-account command borrows a checked lease and owns its release.
+export async function verifySchemaOnClient(
+  client: PoolClient, contract: Awaited<ReturnType<typeof readProductionContract>>,
+  environment: CatalogEnvironment,
+) {
   let open = false;
   try {
     await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
@@ -28,7 +37,6 @@ export async function verifyProductionSchema(
     await client.query("COMMIT"); open = false;
     return { recognized: contract.files.length, applied: history.rows.length };
   } finally {
-    try { if (open) await client.query("ROLLBACK"); }
-    finally { client.release(); }
+    if (open) await client.query("ROLLBACK");
   }
 }

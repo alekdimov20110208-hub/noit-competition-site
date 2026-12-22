@@ -10,17 +10,15 @@ import { classifyConnectionFailure } from "../src/staging/diagnostics.ts";
 import { stagingOwnerTarget, STAGING } from "../src/staging/target.ts";
 
 export const PROBE = Object.freeze({
-  projectRef: "jlladwdqdillryyfvndo",
-  host: "aws-1-eu-central-1.pooler.supabase.com",
-  username: "postgres.jlladwdqdillryyfvndo",
+  projectRef: STAGING.projectRef,
+  host: STAGING.host,
+  username: "postgres." + STAGING.projectRef,
   port: 5432,
   database: "postgres",
-  caFile: "D:\\prod-ca-2021.crt",
-  caSha256: "700723581420dd1ac98fd7e9ac529f0ef210eadcaf87fc868a3ad7d114c2f3b7",
-  claim:
-    "C:\\Users\\Lenovo\\AppData\\Local\\BudoGraph\\D2.5-ConnectionProbe\\D2.5-connection-probe.claim",
-  report:
-    "C:\\NOIT\\noit-competition-site\\tmp\\d2-3\\D2_5_CONNECTION_PROBE.json",
+  caFile: STAGING.caFile,
+  caSha256: STAGING.caSha256,
+  claim: resolve("tmp/fresh-connection.claim"),
+  report: resolve("tmp/fresh-connection.json"),
 });
 type Category =
   "NONE" | "TIMEOUT" | "TLS" | "AUTH" | "NETWORK" | "DNS" | "UNKNOWN";
@@ -187,7 +185,7 @@ async function main() {
   try {
     if (
       process.argv.length !== 2 ||
-      resolve(process.cwd()).toLowerCase() !== "c:\\noit\\noit-competition-site"
+      !STAGING.offline || process.env.RENDER !== undefined
     )
       throw Error();
     const target = probeTarget(process.env);

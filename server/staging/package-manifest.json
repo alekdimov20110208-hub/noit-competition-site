@@ -1,11 +1,12 @@
 {
-  "purpose": "D2.3 staging-only package; proposed for explicit owner approval",
-  "projectRef": "jlladwdqdillryyfvndo",
-  "databaseId": "bce50118-4829-42e0-86cd-1cb41de8b1ba",
-  "identityGeneration": "Node.js v24.16.0 crypto.randomUUID(), one generation on 2026-10-30; owner approval pending",
+  "purpose": "Clean staging only. No implicit activation.",
+  "projectRef": "hrgheeraknrcsasbrkxt",
+  "databaseId": "39a0dafe-0888-4d0a-96c0-a8afd54c7ed7",
   "sha256": {
-    "bootstrap.sql": "942508cfcd50b9f696c2549a6c0fead5b2c10e21f933530e44e7b9e3d32710b4",
-    "identity-overlay.sql": "3d6849cd656413a619b462f41b7f310fa1d421514b42e3d13e295e5671e5a9a2",
-    "catalog-reference.json": "0138b6293b19efe6e9c9f592842d722989b334db76ccc2196817de45bad98e73"
+    "bootstrap.sql": "ed516c054d7653d572bd830db2f464b910848dde8cb657863fee29bfb05ef465",
+    "identity-overlay.sql": "c21c4df14e75b3b79411cbcff52dd084ad717f4ba35c66bd62d80ebfe5b08877",
+    "catalog-reference.json": "0138b6293b19efe6e9c9f592842d722989b334db76ccc2196817de45bad98e73",
+    "historical-manifest-16.json": "dd1fd1a5c5a0de72aabadb7f0e2c984ec5283a9972b027c6f5c98bddf449b598",
+    "fresh-ca.pem": "700723581420dd1ac98fd7e9ac529f0ef210eadcaf87fc868a3ad7d114c2f3b7"
   }
 }

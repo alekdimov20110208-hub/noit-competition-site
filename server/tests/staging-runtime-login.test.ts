@@ -1,3 +1,4 @@
+import { STAGING } from "../src/staging/target.ts";
 // D3 offline contract: intercepted pool, synthetic TLS metadata, no sockets.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -34,9 +35,9 @@ for (const kind of ["pass", "auth", "tls", "identity", "rollback", "close"]) {
 import {registerHooks} from 'node:module';import fs from 'node:fs';import net from 'node:net';import tls from 'node:tls';import dns from 'node:dns';
 const stop=()=>{throw Error('Forbidden network')};net.Socket.prototype.connect=stop;tls.connect=stop;dns.lookup=stop;globalThis.fetch=stop;
 import {offlineStagingClient} from ${JSON.stringify(fixtureUrl)};
-const f=offlineStagingClient(),kind=${JSON.stringify(kind)},calls=[];f.db.user='budograph_runtime.jlladwdqdillryyfvndo';
+const f=offlineStagingClient(),kind=${JSON.stringify(kind)},calls=[];f.db.user='budograph_runtime.${STAGING.projectRef}';
 if(kind==='tls')f.stream.authorized=false;
-f.db.query=async q=>{const sql=typeof q==='string'?q:q.text;calls.push(sql);if(sql==='BEGIN READ ONLY')return {command:'BEGIN',rows:[]};if(sql==='ROLLBACK'){if(kind==='rollback')throw Object.assign(new Error('PRIVATE_ROLLBACK_ERROR'),{code:'08006'});return {command:'ROLLBACK',rows:[]}};return {rows:[{database_id:'bce50118-4829-42e0-86cd-1cb41de8b1ba',project_ref:kind==='identity'?'bdcjascqqvzmmlvabhgv':'jlladwdqdillryyfvndo',environment:'staging',runtime_role:'budograph_runtime',safe_role:true}]}};
+f.db.query=async q=>{const sql=typeof q==='string'?q:q.text;calls.push(sql);if(sql==='BEGIN READ ONLY')return {command:'BEGIN',rows:[]};if(sql==='ROLLBACK'){if(kind==='rollback')throw Object.assign(new Error('PRIVATE_ROLLBACK_ERROR'),{code:'08006'});return {command:'ROLLBACK',rows:[]}};return {rows:[{database_id:'${STAGING.databaseId}',project_ref:kind==='identity'?'bdcjascqqvzmmlvabhgv':'${STAGING.projectRef}',environment:'staging',runtime_role:'budograph_runtime',safe_role:true}]}};
 f.db.release=()=>{f.stream.destroy();queueMicrotask(()=>f.db.emit('end'))};globalThis.__d3={db:f.db,connects:0,kind};
 registerHooks({load(url,context,next){if(url===${JSON.stringify(poolUrl)})return {format:'module',shortCircuit:true,source:${JSON.stringify(fakePool)}};return next(url,context)}});
 process.on('exit',()=>fs.writeFileSync(${JSON.stringify(trace)},JSON.stringify({connects:globalThis.__d3.connects,readOnly:calls.every(q=>q==='BEGIN READ ONLY'||q==='ROLLBACK'||/^SELECT/.test(q)),count:calls.length,first:calls[0],last:calls.at(-1)})));
@@ -65,10 +66,10 @@ process.on('exit',()=>fs.writeFileSync(${JSON.stringify(trace)},JSON.stringify({
           timeout: 15000,
           env: {
             ...clean,
-            D3_RUNTIME_LOGIN_APPROVAL: "runtime-login:jlladwdqdillryyfvndo",
-            DATABASE_URL: `postgresql://budograph_runtime.jlladwdqdillryyfvndo:${secret}@aws-1-eu-central-1.pooler.supabase.com:5432/postgres`,
+            D3_RUNTIME_LOGIN_APPROVAL: `runtime-login:${STAGING.projectRef}`,
+            DATABASE_URL: `postgresql://budograph_runtime.${STAGING.projectRef}:${secret}@${STAGING.host}:5432/postgres`,
             DATABASE_TLS_MODE: "verify-full",
-            DATABASE_TLS_CA_FILE: "D:\\prod-ca-2021.crt",
+            DATABASE_TLS_CA_FILE: STAGING.caFile,
             D3_RUNTIME_REPORT_FILE: report,
           },
         },

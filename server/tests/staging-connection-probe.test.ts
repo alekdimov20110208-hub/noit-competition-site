@@ -86,7 +86,7 @@ test("Exact staging target/CA/TLS guards refuse Production and overrides before 
   assert.equal(target.hostname, PROBE.host);
   for (const override of [
     { EXPECTED_SUPABASE_PROJECT_REF: "bdcjascqqvzmmlvabhgv" },
-    { EXPECTED_DATABASE_HOST: "aws-0-eu-central-1.pooler.supabase.com" },
+    { EXPECTED_DATABASE_HOST: "wrong.example.invalid" },
     { DATABASE_TLS_MODE: "disable" },
     { STAGING_CA_SHA256: "0".repeat(64) },
     {

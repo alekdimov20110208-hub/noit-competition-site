@@ -1,3 +1,6 @@
+import assert from "node:assert/strict";
+import { fileURLToPath } from "node:url";
+import { readProductionContract } from "../src/db/production-contract.ts";
 import { randomUUID } from "node:crypto";
 import type { PoolClient } from "pg";
 import type { TransactionPool } from "../src/db/transaction.ts";
@@ -106,4 +109,45 @@ export async function createPostgresFixture(client: PoolClient) {
     foreignUser,
     inactiveUser,
   };
+}
+
+// Pre-0014 had no policies. A complete v8 database must match the pinned SQL
+// history and the exact per-command policies, restricted to the runtime role.
+export async function assertBusinessPolicies(
+  client: {
+    query: (
+      sql: string,
+      values?: unknown[],
+    ) => Promise<{ rows: Record<string, unknown>[] }>;
+  },
+  tables: string[],
+) {
+  const { rows } = await client.query(
+    "SELECT version,name,checksum FROM public.schema_migrations ORDER BY version",
+  );
+  const actual = (
+    await client.query(
+      "SELECT schemaname,tablename,policyname,permissive,roles::text,cmd,qual,with_check FROM pg_catalog.pg_policies WHERE schemaname='public' AND tablename = ANY($1::text[]) ORDER BY 1,2,3",
+      [tables],
+    )
+  ).rows;
+  if (rows.length <= 13) {
+    assert.equal(actual.length, 0);
+    return;
+  }
+  const contract = await readProductionContract(
+    fileURLToPath(new URL("../migrations/", import.meta.url)),
+  );
+  assert.equal(contract.manifest.contractVersion, 8);
+  assert.deepEqual(rows, contract.manifest.pins);
+  const policies = contract.catalogs.staging.policies as Record<
+    string,
+    unknown
+  >[];
+  const required = policies.filter(
+    (p) => p.schemaname === "public" && tables.includes(String(p.tablename)),
+  );
+  assert.ok(tables.every((t) => required.some((p) => p.tablename === t)));
+  assert.ok(required.every((p) => p.roles === "{budograph_runtime}"));
+  assert.deepEqual(actual, required);
 }

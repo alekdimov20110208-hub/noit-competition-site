@@ -11,7 +11,7 @@ import tls from "node:tls";
 import dns from "node:dns";
 import pg from "pg";
 import { createDatabasePool } from "../src/db/pool.ts";
-import { stagingOwnerTarget } from "../src/staging/target.ts";
+import { stagingOwnerTarget, STAGING } from "../src/staging/target.ts";
 import {
   classifyConnectionFailure,
   createDiagnostics,
@@ -42,9 +42,7 @@ test.after(() => {
   dns.lookup = originals.dns;
   globalThis.fetch = originals.fetch;
 });
-const ca =
-  "C:/Users/Lenovo/.codex/codex-remote-attachments/01a18be2-4c1d-77e2-9fd0-04105fa33ac9/EF5EA47E-78B7-408E-A264-964A198AEC9A/1-prod-ca-2021-1-.crt";
-
+const ca = STAGING.caFile;
 test("Connection codes produce closed reasons without exposing Error fields", () => {
   for (const [code, reason, safe] of [
     ["ENOTFOUND", "dns", "CONNECTION_FAILED"],
@@ -232,9 +230,9 @@ test("The actual CLI connect catch preserves phase and emits sanitized classific
 });
 
 test("Inspect/apply use identical unconnected pg targets, SSL policy and five-second timeout", async () => {
-  const host = "aws-1-eu-central-1.pooler.supabase.com";
+  const host = STAGING.host;
   const target = stagingOwnerTarget(
-    `postgresql://postgres.jlladwdqdillryyfvndo:${secret}@${host}:5432/postgres`,
+    `postgresql://postgres.${STAGING.projectRef}:${secret}@${host}:5432/postgres`,
     host,
   );
   const options: unknown[] = [];

@@ -1,5 +1,5 @@
-# D3 separate staging service. Manual deployment requires owner approval.
-# Upload database-ca.pem as a Secret File. No migration/pre-deploy command.
+# Existing D3, reference only. Manual deployment requires owner approval.
+# Public CA checked against the pinned fingerprint. No migration/pre-deploy command.
 services:
   - type: web
     name: budograph-staging-d3
@@ -32,21 +32,21 @@ services:
       - key: DATABASE_TLS_MODE
         value: verify-full
       - key: DATABASE_TLS_CA_FILE
-        value: /etc/secrets/database-ca.pem
+        value: server/staging/fresh-ca.pem
       - key: DATABASE_URL
         sync: false
       - key: EXPECTED_DATABASE_ID
-        value: bce50118-4829-42e0-86cd-1cb41de8b1ba
+        value: 39a0dafe-0888-4d0a-96c0-a8afd54c7ed7
       - key: EXPECTED_SUPABASE_PROJECT_REF
-        value: jlladwdqdillryyfvndo
+        value: hrgheeraknrcsasbrkxt
       - key: EXPECTED_DATABASE_HOST
         value: aws-1-eu-central-1.pooler.supabase.com
       - key: BETTER_AUTH_SECRET
         sync: false
       - key: BETTER_AUTH_URL
-        sync: false
+        value: https://budograph-staging-d3.onrender.com
       - key: PUBLIC_APP_URL
-        sync: false
+        value: https://budograph-staging-d3.onrender.com
       - key: EMAIL_MODE
         value: resend
       - key: EMAIL_FROM
@@ -58,4 +58,18 @@ services:
       - key: EMAIL_OUTBOX_KEY_ID
         sync: false
       - key: EMAIL_OUTBOX_KEYS
+        sync: false
+      - key: BUDOGRAPH_PUBLIC_SIGNUP_ENABLED
+        value: "false"
+      - key: BUDOGRAPH_PARTICIPANT_PORTAL_ENABLED
+        value: "false"
+      - key: BUDOGRAPH_MAINTENANCE
+        value: "false"
+      - key: EMAIL_CLEANUP_PAUSED
+        value: "false"
+      - key: EMAIL_DISPATCH_PAUSED
+        value: "false"
+      - key: BUDOGRAPH_EXPECTED_COMMIT
+        sync: false
+      - key: BUDOGRAPH_EXPECTED_SOURCE_SHA256
         sync: false

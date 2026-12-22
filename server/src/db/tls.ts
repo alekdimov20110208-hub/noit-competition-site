@@ -1,4 +1,4 @@
-import { X509Certificate } from "node:crypto";
+import { X509Certificate, createHash } from "node:crypto";
 import { closeSync, fstatSync, openSync, readFileSync } from "node:fs";
 import { checkServerIdentity, type ConnectionOptions } from "node:tls";
 import { EnvironmentError, type DatabaseTls } from "../config/env.ts";
@@ -9,7 +9,7 @@ const certificatePattern =
 
 // Read once at pool creation, not per connection. Trust is supplied by the
 // operator through a verified provider source, never learned from the endpoint.
-function loadTrustedCa(file: string): string[] {
+function loadTrustedCa(file: string, pin?: string): string[] {
   let descriptor: number | undefined;
   try {
     descriptor = openSync(file, "r");
@@ -19,6 +19,8 @@ function loadTrustedCa(file: string): string[] {
     const pem = readFileSync(descriptor, "utf8");
     if (Buffer.byteLength(pem) > MAX_CA_BYTES)
       throw new Error("Invalid CA file size.");
+    if (pin !== undefined && createHash("sha256").update(pem).digest("hex") !== pin)
+      throw new Error("Unapproved staging CA bytes.");
     const certificates = pem.match(certificatePattern) ?? [];
     if (!certificates.length || pem.replace(certificatePattern, "").trim())
       throw new Error("Expected only PEM certificates.");
@@ -46,10 +48,14 @@ function loadTrustedCa(file: string): string[] {
 
 export function databaseSslOptions(
   config: DatabaseTls,
+  pin?: string,
 ): false | ConnectionOptions {
-  if (config.mode === "disable") return false;
+  if (config.mode === "disable") {
+    if (pin !== undefined) throw new EnvironmentError("Pinned connection requires TLS.");
+    return false;
+  }
   return {
-    ca: loadTrustedCa(config.caFile),
+    ca: loadTrustedCa(config.caFile, pin),
     rejectUnauthorized: true,
     minVersion: "TLSv1.2",
     checkServerIdentity,

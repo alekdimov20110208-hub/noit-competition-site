@@ -15,8 +15,8 @@ import {
 // Synthetic identity only. These tests never connect to PostgreSQL or Resend.
 const projectRef = STAGING.projectRef;
 const productionRef = "bdcjascqqvzmmlvabhgv";
-const host = `db.${projectRef}.supabase.co`;
-const sessionHost = "aws-0-eu-central-1.pooler.supabase.com";
+const host: string = STAGING.directHost;
+const sessionHost = STAGING.host;
 const env = {
   NODE_ENV: "production",
   BUDOGRAPH_DEPLOYMENT_ENV: "staging",

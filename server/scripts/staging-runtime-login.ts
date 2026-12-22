@@ -16,9 +16,8 @@ import {
 } from "../src/staging/diagnostics.ts";
 import { STAGING } from "../src/staging/target.ts";
 
-const host = "aws-1-eu-central-1.pooler.supabase.com";
-const caHash =
-  "700723581420dd1ac98fd7e9ac529f0ef210eadcaf87fc868a3ad7d114c2f3b7";
+const host = STAGING.host;
+const caHash = STAGING.caSha256;
 const expected = {
   projectRef: STAGING.projectRef,
   databaseId: STAGING.databaseId,
@@ -120,43 +119,94 @@ async function main() {
   let ended = false,
     poolEnded = false;
   try {
+    const pipe = process.argv[2] === "--pipe" && process.argv.length === 3;
     if (
-      process.argv.length !== 2 ||
-      process.env.D3_RUNTIME_LOGIN_APPROVAL !==
-        `runtime-login:${STAGING.projectRef}` ||
+      (!pipe && (!STAGING.offline || process.argv.length !== 2)) ||
       Object.keys(process.env).some((k) =>
-        /^(PG|NODE_OPTIONS$|NODE_TLS_REJECT_UNAUTHORIZED$|STAGING_)/.test(k),
+        /^(PG|NODE_OPTIONS$|NODE_TLS_REJECT_UNAUTHORIZED$|NODE_EXTRA_CA_CERTS$|RENDER|STAGING_|SSLKEYLOGFILE|SUPABASE_)/i.test(
+          k,
+        ),
       )
     )
       throw Error();
-    const url = process.env.DATABASE_URL ?? "";
+    let url: string;
+    if (pipe) {
+      if (
+        process.stdin.isTTY ||
+        process.env.NODE_ENV !== "production" ||
+        Object.keys(process.env).some((k) => /^(DATABASE_|D3_)/i.test(k))
+      )
+        throw Error();
+      const parts: Buffer[] = [];
+      let size = 0;
+      for await (const part of process.stdin) {
+        size += part.length;
+        if (size > 2048) throw Error();
+        parts.push(part);
+      }
+      const raw = Buffer.concat(parts);
+      try {
+        const input = JSON.parse(raw.toString("utf8"));
+        if (
+          Object.keys(input).sort().join() !== "approval,password" ||
+          input.approval !==
+            [
+              "runtime",
+              STAGING.projectRef,
+              STAGING.databaseId,
+              STAGING.systemHash,
+            ].join(":") ||
+          typeof input.password !== "string" ||
+          !/^[0-9a-f]{64}$/.test(input.password)
+        )
+          throw Error();
+        url =
+          "postgresql://budograph_runtime." +
+          STAGING.projectRef +
+          ":" +
+          input.password +
+          "@" +
+          host +
+          ":5432/postgres";
+      } finally {
+        raw.fill(0);
+        for (const part of parts) part.fill(0);
+      }
+    } else {
+      if (
+        process.env.D3_RUNTIME_LOGIN_APPROVAL !==
+          "runtime-login:" + STAGING.projectRef ||
+        process.env.DATABASE_TLS_MODE !== "verify-full" ||
+        process.env.DATABASE_TLS_CA_FILE !== STAGING.caFile
+      )
+        throw Error();
+      url = process.env.DATABASE_URL ?? "";
+    }
     validateRuntimeConnection(url, expected);
-    if (
-      new URL(url).hostname !== host ||
-      process.env.DATABASE_TLS_MODE !== "verify-full" ||
-      process.env.DATABASE_TLS_CA_FILE !== "D:\\prod-ca-2021.crt"
-    )
-      throw Error();
+    if (new URL(url).hostname !== host) throw Error();
     if (
       createHash("sha256")
-        .update(await readFile(process.env.DATABASE_TLS_CA_FILE))
+        .update(await readFile(STAGING.caFile))
         .digest("hex") !== caHash
     )
       throw Error();
-    const file = resolve("tmp/d3/D3_RUNTIME_LOGIN_1.json");
-    if (process.env.D3_RUNTIME_REPORT_FILE !== file) throw Error();
-    output = await open(file, "wx");
+    if (!pipe) {
+      const file = resolve("tmp/d3/D3_RUNTIME_LOGIN_1.json");
+      if (process.env.D3_RUNTIME_REPORT_FILE !== file) throw Error();
+      output = await open(file, "wx");
+    }
     pool = createDatabasePool(
       {
         nodeEnv: "production",
         databaseUrl: url,
         databaseTls: {
           mode: "verify-full",
-          caFile: process.env.DATABASE_TLS_CA_FILE,
+          caFile: STAGING.caFile,
         },
       },
       () => {},
       { max: 1 },
+      caHash,
     );
     state.phase = "connect";
     state.connectionAttempts = 1;

@@ -9,14 +9,15 @@ import { registerEmailWorker } from "../src/email/worker.ts";
 import { createApp } from "../src/app.ts";
 
 const directory = resolve("server/migrations");
-test("BudoGraph v6 pins 23 canonical migrations; incomplete history and changed bytes fail closed before catalog or connection", async (t) => {
+test("BudoGraph v8 pins 25 canonical migrations; incomplete history and changed bytes fail closed before catalog or connection", async (t) => {
   const { readProductionContract } = await import("../src/db/production-contract.ts");
   const { manifest, files } = await readProductionContract(directory);
-  assert.equal(files.length, 23);
+  assert.equal(files.length, 25);
   assert.equal(manifest.pins[22]?.version, "0023");
+  assert.equal(manifest.pins[24]?.version, "0025");
   let connections = 0;
   const client = {
-    query: async (input: string | {text: string}) => ({ rows: (typeof input === "string" ? input : input.text).startsWith("SELECT version") ? manifest.pins.slice(0,22) : [] }),
+    query: async (input: string | {text: string}) => ({ rows: (typeof input === "string" ? input : input.text).startsWith("SELECT version") ? manifest.pins.slice(0,24) : [] }),
     release: () => {},
   } as unknown as import("pg").PoolClient;
   const database = { connect: async () => { connections++; return client; } };

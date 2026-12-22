@@ -247,7 +247,7 @@ test("lint contract: runtime rollback mismatch/rejection retains state and first
 });
 
 test("lint contract: all UTF-16 control boundaries and field normalization", { concurrency: false }, () => {
-  const loaded = functions(sources.account, ["hasControlCharacter", "validateFirstAccountFields"]);
+  const loaded = functions(sources.account, ["hasAccountControlCharacter", "validateFirstAccountFields"]);
   const validate = loaded.validateFirstAccountFields!;
   const valid = { email: " person@example.invalid ", name: "Person", password: "Abcdefghijklm" };
   for (let code = 0; code <= 65535; code++) {

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
   "kind": "unpublished-source-candidate",
-  "baseCommit": "eb982b31229674211a4bfccb7b93aead649e541b",
-  "notice": "UNCOMMITTED BudoGraph Next candidate based on the stability hotfix. baseCommit identifies the parent only. SOURCE_FILES.sha256 lists the exact checkout bytes of all tracked files except itself. No publication or deployment is implied."
+  "baseCommit": "17eb10c850dd8f192ee38705dab2b8d649920783",
+  "notice": "Unpublished clean staging derivative. Commit identifies the base only. Inventory covers all distribution files except SOURCE_FILES.sha256 itself. Deployment requires independently bound identity, rebuilt source and explicit approval."
 }

@@ -9,6 +9,7 @@ import { ChangeCommandError } from "../src/changes/model.ts";
 import { createTaskService } from "../src/tasks/service.ts";
 import { createEventService } from "../src/events/service.ts";
 import {
+  assertBusinessPolicies,
   createPostgresFixture,
   rollbackCommandPool,
 } from "./postgres-fixture.ts";
@@ -468,14 +469,7 @@ test(
           ).rows;
           assert.equal(tables.length, 2);
           assert.ok(tables.every((row) => row.relrowsecurity));
-          assert.equal(
-            (
-              await db.query(
-                "SELECT count(*)::int AS n FROM pg_policies WHERE schemaname='public' AND tablename IN ('event_change','change_task')",
-              )
-            ).rows[0].n,
-            0,
-          );
+          await assertBusinessPolicies(db, ["event_change", "change_task"]);
         },
       );
       await db.query("ROLLBACK");

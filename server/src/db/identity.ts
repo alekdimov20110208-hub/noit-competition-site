@@ -1,6 +1,6 @@
 import type { Pool, PoolClient } from "pg";
 import { EnvironmentError } from "../config/env.ts";
-import { assertStagingIdentity } from "../staging/target.ts";
+import { assertStagingIdentity, STAGING } from "../staging/target.ts";
 import { DatabaseDiagnosticError, databaseFailure } from "./diagnostics.ts";
 
 export interface ProductionDatabaseIdentity {
@@ -30,12 +30,15 @@ export function validateRuntimeConnection(
     );
   if (expected.environment === "staging") {
     assertStagingIdentity(expected.projectRef, expected.databaseId);
-    const direct = url.hostname === `db.${expected.projectRef}.supabase.co`;
+    const direct = url.hostname === STAGING.directHost &&
+      decodeURIComponent(url.username) === "budograph_runtime";
     const session =
-      /^aws-\d+-[a-z\d-]+\.pooler\.supabase\.com$/.test(url.hostname) &&
+      url.hostname === STAGING.host &&
       decodeURIComponent(url.username) ===
         `budograph_runtime.${expected.projectRef}`;
     if (
+      !["postgresql:", "postgres:"].includes(url.protocol) ||
+      /[\s\\?#]/.test(databaseUrl) ||
       expected.projectRef === productionProjectRef ||
       url.hostname !== expected.databaseHost ||
       (!direct && !session) ||
@@ -80,9 +83,7 @@ export function readProductionDatabaseIdentity(
       env.EXPECTED_SUPABASE_PROJECT_REF === productionProjectRef ||
       !databaseHost ||
       databaseHost.includes(productionProjectRef) ||
-      (databaseHost !== `db.${env.EXPECTED_SUPABASE_PROJECT_REF}.supabase.co` &&
-        !/^aws-\d+-[a-z\d-]+\.pooler\.supabase\.com$/.test(databaseHost)))
-  )
+      (databaseHost !== STAGING.directHost && databaseHost !== STAGING.host)))
     throw new EnvironmentError(
       "Staging requires NODE_ENV=production, a separate EXPECTED_SUPABASE_PROJECT_REF and verified EXPECTED_DATABASE_HOST.",
     );

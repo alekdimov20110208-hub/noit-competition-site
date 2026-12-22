@@ -4,8 +4,8 @@ SET LOCAL search_path=pg_catalog,pg_temp;
 DO $$ BEGIN
   IF session_user <> 'postgres' OR current_user <> 'budograph_migrator'
     OR current_database() <> 'postgres'
-    OR current_setting('budograph.verified_project_ref',true) IS DISTINCT FROM 'jlladwdqdillryyfvndo'
-    OR current_setting('budograph.staging_database_id',true) IS DISTINCT FROM 'bce50118-4829-42e0-86cd-1cb41de8b1ba'
+    OR current_setting('budograph.verified_project_ref',true) IS DISTINCT FROM 'hrgheeraknrcsasbrkxt'
+    OR current_setting('budograph.staging_database_id',true) IS DISTINCT FROM '39a0dafe-0888-4d0a-96c0-a8afd54c7ed7'
     OR (SELECT count(*) FROM public.schema_migrations) <> 16 THEN
     RAISE EXCEPTION 'Verified staging target and original history required';
   END IF;
@@ -24,4 +24,4 @@ END $$;
 ALTER TABLE budograph_private.environment_identity DROP CONSTRAINT environment_identity_environment_check;
 ALTER TABLE budograph_private.environment_identity ADD CONSTRAINT environment_identity_environment_check CHECK(environment='staging');
 INSERT INTO budograph_private.environment_identity(singleton,database_id,environment,project_ref)
-VALUES(true,'bce50118-4829-42e0-86cd-1cb41de8b1ba','staging','jlladwdqdillryyfvndo');
+VALUES(true,'39a0dafe-0888-4d0a-96c0-a8afd54c7ed7','staging','hrgheeraknrcsasbrkxt');

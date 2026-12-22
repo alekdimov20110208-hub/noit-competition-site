@@ -12,7 +12,7 @@ export function offlineStagingClient(
   const host =
     mode === "direct"
       ? STAGING.directHost
-      : "aws-1-eu-central-1.pooler.supabase.com";
+      : STAGING.host;
   const user =
     mode === "direct" ? "postgres" : `postgres.${STAGING.projectRef}`;
   const stream = new TLSSocket(new Socket());

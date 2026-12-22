@@ -6,6 +6,7 @@ import { createDatabasePool } from "../src/db/pool.ts";
 import { createEventService } from "../src/events/service.ts";
 import { EventCommandError } from "../src/events/model.ts";
 import {
+  assertBusinessPolicies,
   createPostgresFixture,
   rollbackCommandPool,
 } from "./postgres-fixture.ts";
@@ -376,14 +377,7 @@ test(
             )
           ).rows[0];
           assert.equal(relation.relrowsecurity, true);
-          assert.equal(
-            (
-              await client.query(
-                "SELECT count(*)::INT AS n FROM pg_policies WHERE schemaname='public' AND tablename='event_command_receipt'",
-              )
-            ).rows[0].n,
-            0,
-          );
+          await assertBusinessPolicies(client, ["event_command_receipt"]);
           for (const sql of [
             "UPDATE public.event_command_receipt SET request_digest=request_digest WHERE actor_user_id=$1",
           ]) {

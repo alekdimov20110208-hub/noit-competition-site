@@ -10,6 +10,7 @@ export function createDatabasePool(
   limits: { max: number; allowExitOnIdle?: boolean; maxWaiting?: number } = {
     max: config.nodeEnv === "production" ? 4 : 10,
   },
+  caPin?: string,
 ): pg.Pool {
   if (!Number.isInteger(limits.max) || limits.max < 1 || limits.max > 10)
     throw new Error("Database pool maximum must be between 1 and 10.");
@@ -28,7 +29,7 @@ export function createDatabasePool(
   });
   const pool = new pg.Pool({
     connectionString: checked.databaseUrl,
-    ssl: databaseSslOptions(checked.databaseTls),
+    ssl: databaseSslOptions(checked.databaseTls, caPin),
     max: limits.max,
     allowExitOnIdle: limits.allowExitOnIdle ?? false,
     connectionTimeoutMillis: 5_000,

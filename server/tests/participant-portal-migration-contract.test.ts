@@ -17,6 +17,19 @@ async function copy(version: 2 | 3 | 4 = 4) {
   const dir = await mkdtemp(join(tmpdir(),"b2b-contract-"));
   await cp(current,dir,{recursive:true});
   const m = JSON.parse(await readFile(join(dir,"production-manifest.json"),"utf8")) as ProductionContract;
+  // Project v4 from the immutable v8 prefix in a private fixture only.
+  // Never feed later migration files to a historical-contract test.
+  assert.equal(m.contractVersion,8);
+  assert.equal(m.pins.length,25);
+  for (const later of m.pins.slice(21)) {
+    await unlink(join(dir,later.name));
+    const cats=later.version==="0025"?m.catalogs:m.migrationCatalogs[later.version]!;
+    for(const env of ["production","staging"] as const) await unlink(join(dir,cats[env].file));
+    delete m.migrationCatalogs[later.version];
+  }
+  m.contractVersion=4; m.states=["0021"]; m.pins=m.pins.slice(0,21);
+  m.catalogs=m.migrationCatalogs["0021"]!;delete m.migrationCatalogs["0021"];
+  await json(join(dir,"production-manifest.json"),m);
   if (version < 4) {
     await unlink(join(dir,m.pins[20]!.name));
     for (const env of ["production","staging"] as const) await unlink(join(dir,m.catalogs[env].file));
@@ -52,8 +65,8 @@ test("historical v3 requires exact20, immutable19 anchor, ten catalog references
   assert.deepEqual(c.manifest.catalogs.production.file,"catalog-0020-production.json");
   assert.equal(Object.keys(c.catalogs.production).length,10);
 });
-test("current v4 requires exact21, frozen20 and twelve catalog references", async () => {
-  const c=await readProductionContract(current);
+test("historical v4 requires exact21, frozen20 and twelve catalog references", async () => {
+  const c=await readProductionContract((await copy(4)).dir);
   assert.equal(c.manifest.contractVersion,4);assert.equal(c.files.length,21);
   assert.equal(c.files[20]!.name,"0021_participant_portal_access.sql");
   assert.deepEqual(c.profile.upgradePrefixes,[16,17,18,19,20,21]);
@@ -69,7 +82,7 @@ test("historical v2 distribution remains exact19 with eight verified references 
   assert.equal(c.manifest.catalogs.production.file,"catalog-production.json");
 });
 test("unknown contract, wrong target state, omitted prefix and duplicate pin fail before connection", async () => {
-  const a=await copy();await json(join(a.dir,"production-manifest.json"),{...a.m,contractVersion:5});
+  const a=await copy();await json(join(a.dir,"production-manifest.json"),{...a.m,contractVersion:9});
   await refusedBeforeConnection(a.dir,/supported migration contract version/);
   const b=await copy();b.m.states=["0019"];await json(join(b.dir,"production-manifest.json"),b.m);
   await refusedBeforeConnection(b.dir,/exact canonical versioned/);
@@ -153,8 +166,8 @@ test("v3 startup refuses19; a historical v2 directory refuses20", async () => {
   assert.ok(twenty.released());
 });
 test("v4 refuses twenty-history and accepted0020 SQL/catalog tampering including repinning",async()=>{
-  const c=await readProductionContract(current),twenty=historyPool(c.manifest.pins.slice(0,20));
-  await assert.rejects(verifyProductionSchema(twenty.pool,current),/incomplete/);
+  const projected=(await copy(4)).dir,c=await readProductionContract(projected),twenty=historyPool(c.manifest.pins.slice(0,20));
+  await assert.rejects(verifyProductionSchema(twenty.pool,projected),/incomplete/);
   for(const repin of [false,true]){
     const a=await copy(),file=join(a.dir,a.m.pins[19]!.name),changed=Buffer.concat([await readFile(file),Buffer.from("\n")]);
     await writeFile(file,changed);

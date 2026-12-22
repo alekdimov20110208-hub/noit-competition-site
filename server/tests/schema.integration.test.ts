@@ -1,3 +1,4 @@
+import { assertBusinessPolicies } from "./postgres-fixture.ts";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
@@ -134,6 +135,18 @@ test(
           "0011_template_application_receipts.sql",
           "0012_personal_templates.sql",
           "0013_curated_template_catalog.sql",
+          "0014_production_runtime_access.sql",
+          "0015_environment_identity.sql",
+          "0016_durable_email_operational_controls.sql",
+          "0017_persistent_seminar.sql",
+          "0018_seminar_relationship_guards.sql",
+          "0019_seminar_runtime_least_privilege.sql",
+          "0020_participant_portal_intake.sql",
+          "0021_participant_portal_access.sql",
+          "0022_participant_management.sql",
+          "0023_operational_participation.sql",
+          "0024_participant_lifecycle.sql",
+          "0025_participant_publication.sql",
         ],
       );
       client.release();
@@ -145,7 +158,7 @@ test(
           for (let index = 0; index < 2; index += 1) {
             assert.deepEqual(await runMigrations(pool, migrationDirectory), {
               applied: 0,
-              alreadyApplied: 13,
+              alreadyApplied: 25,
             });
           }
         },
@@ -214,8 +227,7 @@ test(
         "auth/business tables exist with RLS enabled and no direct browser policies",
         async () => {
           const { rows } = await database.query(
-            `SELECT relation.relname AS name, relation.relrowsecurity AS row_security,
-                  (SELECT COUNT(*)::INT FROM pg_catalog.pg_policy WHERE polrelid = relation.oid) AS policies
+            `SELECT relation.relname AS name, relation.relrowsecurity AS row_security
            FROM pg_catalog.pg_class AS relation
            JOIN pg_catalog.pg_namespace AS namespace ON namespace.oid = relation.relnamespace
            WHERE namespace.nspname = 'public'
@@ -240,10 +252,10 @@ test(
             ],
           );
           assert.equal(rows.length, 13);
-          assert.ok(
-            rows.every(
-              (row) => row.row_security === true && row.policies === 0,
-            ),
+          assert.ok(rows.every((row) => row.row_security === true));
+          await assertBusinessPolicies(
+            database,
+            rows.map((row) => String(row.name)),
           );
         },
       );

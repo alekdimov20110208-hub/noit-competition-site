@@ -4,7 +4,13 @@ import { open, readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createDatabasePool } from "../src/db/pool.ts";
-import { validateRuntimeConnection } from "../src/db/identity.ts";
+import { readProductionContract } from "../src/db/production-contract.ts";
+import { verifySchemaOnClient } from "../src/db/production-schema.ts";
+import { fileURLToPath } from "node:url";
+import {
+  validateRuntimeConnection,
+  verifyProductionDatabaseIdentity,
+} from "../src/db/identity.ts";
 import {
   FIRST_ACCOUNT,
   firstAccountIdentity,
@@ -17,6 +23,7 @@ import {
 // Private anonymous pipe from the owner's masked PowerShell prompts. These
 // values are never accepted as command arguments or persisted to a file.
 async function privateInput() {
+  if (process.stdin.isTTY) throw new Error("INPUT_REFUSED");
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const chunk of process.stdin) {
@@ -46,13 +53,16 @@ async function main() {
       process.env.NODE_ENV !== "production" ||
       !process.env.LOCALAPPDATA ||
       Object.keys(process.env).some((key) =>
-        /^(PG|DATABASE_|NODE_OPTIONS$|NODE_TLS_REJECT_UNAUTHORIZED$)/.test(key),
+        /^(PG|DATABASE_|NODE_OPTIONS$|NODE_TLS_REJECT_UNAUTHORIZED$|NODE_EXTRA_CA_CERTS$|RENDER|STAGING_|SSLKEYLOGFILE|SUPABASE_)/i.test(
+          key,
+        ),
       )
     )
       throw new Error("ENVIRONMENT_REFUSED");
     payload = await privateInput();
     if (
-      payload.approval !== `create-first-account:${FIRST_ACCOUNT.projectRef}` ||
+      payload.approval !==
+        `create-first-account:${FIRST_ACCOUNT.projectRef}:${FIRST_ACCOUNT.databaseId}` ||
       typeof payload.databaseUrl !== "string"
     )
       throw new Error("APPROVAL_REFUSED");
@@ -75,7 +85,9 @@ async function main() {
     const directory = join(
       process.env.LOCALAPPDATA,
       "BudoGraph",
-      "D4-FirstAccount-1",
+      "Clean-FirstAccount",
+      FIRST_ACCOUNT.projectRef,
+      FIRST_ACCOUNT.databaseId,
     );
     state.phase = "one_shot_reservation";
     // CreateNew is authoritative; neither old claim nor old report is reusable.
@@ -97,9 +109,23 @@ async function main() {
       },
       () => recordAccountFailure(state, "CONNECTION_FAILED"),
       { max: 1 },
+      FIRST_ACCOUNT.caSha256,
     );
+    // Check the whole schema, not just the marker, before issuing any account write.
     // One real checkout; the native auth adapter is bound to that same lease.
-    await bootstrapFirstStagingAccount(pool, fields, state);
+    await bootstrapFirstStagingAccount(pool, fields, state, {
+      preflight: async (client) => {
+        await verifyProductionDatabaseIdentity(client, firstAccountIdentity);
+        const dir = fileURLToPath(new URL("../migrations/", import.meta.url));
+        const schema = await verifySchemaOnClient(
+          client,
+          await readProductionContract(dir),
+          "staging",
+        );
+        if (schema.applied !== 25 || schema.recognized !== 25)
+          throw new Error("INCOMPLETE");
+      },
+    });
   } catch (error) {
     recordAccountFailure(state, "LOCAL_OR_ACCOUNT_OPERATION_REFUSED", error);
   } finally {

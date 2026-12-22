@@ -1,8 +1,8 @@
--- D2.3 only. Called after read-only target/catalog verification, in a transaction.
+-- Clean staging only. Called after read-only target/catalog verification, in a transaction.
 DO $$ BEGIN
   IF session_user <> 'postgres' OR current_user <> 'postgres'
     OR current_database() <> 'postgres'
-    OR current_setting('budograph.verified_project_ref',true) IS DISTINCT FROM 'jlladwdqdillryyfvndo'
+    OR current_setting('budograph.verified_project_ref',true) IS DISTINCT FROM 'hrgheeraknrcsasbrkxt'
     OR EXISTS(SELECT 1 FROM pg_roles WHERE rolname IN ('budograph_migrator','budograph_runtime')) THEN
     RAISE EXCEPTION 'Fresh verified staging owner required';
   END IF;

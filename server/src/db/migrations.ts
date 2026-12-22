@@ -5,7 +5,7 @@ import { TextDecoder } from "node:util";
 
 const migrationFilename = /^(\d{4})_[a-z][a-z0-9]*(?:_[a-z0-9]+)*\.sql$/;
 const migrationLock = [0x4255444f, 0x47524150];
-const createMetadataTable = `
+export const createMetadataTable = `
   CREATE TABLE public.schema_migrations (
     version TEXT PRIMARY KEY CHECK (version ~ '^[0-9]{4}$' AND version <> '0000'),
     name TEXT NOT NULL UNIQUE,

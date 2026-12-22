@@ -34,6 +34,8 @@ const refuse = () => {
 };
 try {
   if (process.argv.length !== 3 || mode === "unknown") refuse();
+  // Legacy 0016 diagnostics survive solely for the reserved .invalid fixtures.
+  if (!STAGING.offline || process.env.RENDER !== undefined) refuse();
   const env = process.env;
   diagnostics.phase = "approval";
   if (

@@ -14,10 +14,7 @@ import { STAGING } from "./target.ts";
 
 export const FIRST_ACCOUNT = Object.freeze({
   ...STAGING,
-  host: "aws-1-eu-central-1.pooler.supabase.com",
-  backend: "https://budograph-staging-d3.onrender.com",
-  caFile: "D:\\prod-ca-2021.crt",
-  caSha256: "700723581420dd1ac98fd7e9ac529f0ef210eadcaf87fc868a3ad7d114c2f3b7",
+  backend: STAGING.origin,
 });
 const expected = Object.freeze({
   projectRef: FIRST_ACCOUNT.projectRef,
@@ -217,7 +214,7 @@ export async function bootstrapFirstStagingAccount(
   input: FirstAccountFields,
   state: AccountBootstrapState,
   // Explicit offline transport seam; the owner CLI cannot supply overrides.
-  dependencies: { verifyTls?: typeof verifyFirstAccountTls } = {},
+  dependencies: { verifyTls?: typeof verifyFirstAccountTls; preflight?: (db: PoolClient) => Promise<void> } = {},
 ) {
   const fields = validateFirstAccountFields(input);
   const guarded = {
@@ -231,6 +228,7 @@ export async function bootstrapFirstStagingAccount(
         (dependencies.verifyTls ?? verifyFirstAccountTls)(client);
         state.tlsVerified = true;
         state.phase = "identity";
+        if (dependencies.preflight) await dependencies.preflight(client);
         return {
           on: client.on.bind(client),
           removeListener: client.removeListener.bind(client),

@@ -8,7 +8,7 @@ import {
 } from "../src/staging/target.ts";
 import { pinnedMigrations } from "../src/staging/activation.ts";
 
-test("D2.3 pins one unique UUIDv4/project and all 16 immutable checksums", async () => {
+test("Historical prefix pins one unique UUIDv4/project and all 16 immutable checksums", async () => {
   assert.match(
     STAGING.databaseId,
     /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/,
@@ -25,7 +25,7 @@ test("D2.3 pins one unique UUIDv4/project and all 16 immutable checksums", async
 });
 
 test("Owner URL direct/session allowlist excludes Production and override aliases", () => {
-  const session = "aws-0-eu-central-1.pooler.supabase.com";
+  const session = STAGING.host;
   stagingOwnerTarget(
     `postgresql://postgres.${STAGING.projectRef}:test@${session}/postgres`,
     session,
