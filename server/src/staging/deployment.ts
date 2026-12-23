@@ -1,9 +1,16 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { EnvironmentError } from "../config/env.ts";
+import { EnvironmentError } from "../config/environment-error.ts";
 import { STAGING } from "./target.ts";
 
-export function assertCleanDeployment(env: NodeJS.ProcessEnv = process.env) {
+import { portalMode, type PilotRelease } from "../participant-portal/profile.ts";
+
+const verified = new WeakSet<PilotRelease>();
+export function verifiedD3(release: PilotRelease) {
+  return verified.has(release);
+}
+
+export function assertCleanDeployment(env: Readonly<NodeJS.ProcessEnv> = process.env) {
   const render =
     env.RENDER !== undefined ||
     env.RENDER_SERVICE_ID !== undefined ||
@@ -12,7 +19,11 @@ export function assertCleanDeployment(env: NodeJS.ProcessEnv = process.env) {
     env.RENDER_SERVICE_ID === STAGING.service ||
     env.RENDER_EXTERNAL_URL === STAGING.origin;
   const staging = env.BUDOGRAPH_DEPLOYMENT_ENV === "staging";
-  if (!staging && !d3) return;
+  if (!staging && !d3) {
+    if (env.NODE_ENV === "production" && portalMode(env) !== "OFF")
+      throw new EnvironmentError("Portal deployment refused outside D3.");
+    return;
+  }
   // Keep the original short-circuit order. Only fixed codes may reach the log.
   const refuse = (code: string) => {
     throw new EnvironmentError(
@@ -28,7 +39,9 @@ export function assertCleanDeployment(env: NodeJS.ProcessEnv = process.env) {
   if (resolve(env.DATABASE_TLS_CA_FILE ?? "") !== STAGING.caFile) refuse("A07");
   if (env.PUBLIC_APP_URL !== STAGING.origin) refuse("A08");
   if (env.BETTER_AUTH_URL !== STAGING.origin) refuse("A09");
-  if (env.BUDOGRAPH_PARTICIPANT_PORTAL_ENABLED !== "false") refuse("A10");
+  const mode = portalMode(env);
+  if (!(mode === "OFF" && env.BUDOGRAPH_PARTICIPANT_PORTAL_ENABLED === "false") &&
+      !(mode === "D3" && !STAGING.offline && render)) refuse("A10");
   if (env.BUDOGRAPH_PUBLIC_SIGNUP_ENABLED !== "false") refuse("A11");
   if (env.REMINDER_WORKER_ENABLED !== "false") refuse("A12");
   if (env.EMAIL_MODE !== "resend") refuse("A13");
@@ -72,4 +85,12 @@ export function assertCleanDeployment(env: NodeJS.ProcessEnv = process.env) {
     refuse("C04");
   if (receipt.node !== "v24.16.0") refuse("C05");
   if (receipt.packageManager !== "pnpm@11.9.0") refuse("C06");
+  const release: PilotRelease = Object.freeze({
+    origin: STAGING.origin,
+    commit: env.RENDER_GIT_COMMIT!,
+    source: env.BUDOGRAPH_EXPECTED_SOURCE_SHA256!,
+    ...(mode === "D3" ? { window: env.BUDOGRAPH_PORTAL_WINDOW! } : {}),
+  });
+  verified.add(release);
+  return release;
 }

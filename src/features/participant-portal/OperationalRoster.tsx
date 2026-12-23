@@ -13,7 +13,7 @@ import "./lifecycle.css";
 
 type Snapshot={state:OperationalState;rows:ManagementRow[]};
 type Result=NonNullable<ReturnType<typeof committed>>;
-export function OperationalRoster({queue,eventId,actorId}:{queue:Queue;eventId:string;actorId:string}){
+export function OperationalRoster({queue,eventId,actorId,syntheticOnly=false}:{queue:Queue;eventId:string;actorId:string;syntheticOnly?:boolean}){
  const {language,t}=useI18n(),l=useLabelsFor(language);
  const api=useMemo(()=>participantManagementApi(eventId),[eventId]);
  const key="budograph:roster:v1:"+eventId+":"+actorId,derived=queue.attendanceMode==="DERIVED";
@@ -166,7 +166,7 @@ export function OperationalRoster({queue,eventId,actorId}:{queue:Queue;eventId:s
      </button>):<p className="management-empty" role="status">{l("Няма видими заявки в тази категория.","No visible requests in this category.")}</p>}</div>
    </>}
   </>}
-  {(review||plan)&&<RosterDecision {...{queue,rows,review,plan,close,busy,preview,valid,error}} approve={()=>execute(plan?.choice?.action??"CUTOVER")}/>}
+  {(review||plan)&&<RosterDecision pilotEvent={syntheticOnly?eventId:undefined} {...{queue,rows,review,plan,close,busy,preview,valid,error}} approve={()=>execute(plan?.choice?.action??"CUTOVER")}/>}
   {resources&&<ResourceRepair {...{close,busy,error}} data={resources} submit={repair=>execute(repair.action,repair)}/>}
  </section>;
 }

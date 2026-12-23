@@ -5,7 +5,7 @@ import { privateIdentifier } from "../operations/crypto.ts";
 import { PortalError } from "./contracts.ts";
 
 type Scope = "START15" | "START24" | "MUTATION" | "READ_SESSION" | "READ_EVENT" | "REVIEW_PREVIEW" | "REVIEW_WRITE";
-export function createPortalControls(database: AuthorizationDatabase, hmacKey: string, trustedNetwork = true) {
+export function createPortalControls(database: AuthorizationDatabase, hmacKey: string, trustedNetwork = true, sharedNetwork = false) {
   if (!/^[A-Za-z0-9+/]{43}=$/.test(hmacKey) || Buffer.from(hmacKey, "base64").length !== 32)
     throw new PortalError(503, "CONTROLS_UNAVAILABLE");
   const rule = (scope: Scope, eventId: string, subject: string) => ({
@@ -14,7 +14,7 @@ export function createPortalControls(database: AuthorizationDatabase, hmacKey: s
   async function requireRules(rules: { key: string; scope: Scope }[]) {
     let value: unknown;
     try { value = (await database.query("SELECT budograph_private.consume_portal_limits($1::jsonb) result", [JSON.stringify(rules)])).rows[0]; }
-    catch { throw new PortalError(503, "CONTROLS_UNAVAILABLE"); }
+    catch (error) { if (error instanceof PortalError) throw error; throw new PortalError(503, "CONTROLS_UNAVAILABLE"); }
     const result = (value as { result?: { allowed?: unknown; retryAfter?: unknown } } | undefined)?.result;
     if (typeof result?.allowed !== "boolean" || !Number.isInteger(result.retryAfter) || (result.retryAfter as number) < 0)
       throw new PortalError(503, "CONTROLS_UNAVAILABLE");
@@ -23,7 +23,7 @@ export function createPortalControls(database: AuthorizationDatabase, hmacKey: s
   return {
     async start(eventId: string, ip: string) {
       let network: string;
-      try { if (!trustedNetwork) throw Error(); network = clientNetwork(ip); }
+      try { if (!trustedNetwork) throw Error(); network = sharedNetwork ? "d3:all" : clientNetwork(ip); }
       catch { throw new PortalError(503, "CONTROLS_UNAVAILABLE"); }
       await requireRules([rule("START15", eventId, network), rule("START24", eventId, network)]);
     },

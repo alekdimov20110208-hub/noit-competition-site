@@ -1,4 +1,4 @@
-import { EnvironmentError } from "../config/env.ts";
+import { EnvironmentError } from "../config/environment-error.ts";
 import { fileURLToPath } from "node:url";
 import { binding } from "./release-target.ts";
 

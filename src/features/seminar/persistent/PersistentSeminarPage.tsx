@@ -108,7 +108,12 @@ function SeminarWorkspace({ eventId, userId, verified }: {
   const [requests] = useState(() => new SeminarRequestScope(eventId));
   const applyAttempts = useRef<Record<string, Record<string, unknown>>>({});
   const explain = (code: string) =>
-    [
+    code === "DERIVED_WRITER_BLOCKED"
+      ? c(
+          "Групата се управлява чрез потвърдения списък. За промяна на броя отворете управлението на участниците.",
+          "The confirmed roster controls this group. To change the count, open participant management.",
+        )
+      : [
       "STALE_SOURCE",
       "STALE_DRAFT",
       "STALE_APPROVAL",

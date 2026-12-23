@@ -87,7 +87,14 @@ async function conflictedFixture(db:PublicationDatabase){
   // Exclude trigger DDL while permitting the ordinary fixture inserts on a second connection.
   await c.query("LOCK TABLE public.seminar_program IN SHARE UPDATE EXCLUSIVE MODE");
   const before=await guard();
-  const f=await seedParticipation(db,{people:0,prepare:false,supply:10});
+  const f=await seedParticipation(db,{people:0,prepare:false,supply:10,closedForConflict:true});
+  // A fresh intake for this historical R08 state is now forbidden.
+  await assert.rejects(f.service.setAvailability(f.user,f.event,{
+    expectedConfigVersion:f.opened.configVersion,availability:"OPEN",operationKey:randomUUID()
+  }),{code:"NATIVE_INPUT_UNAVAILABLE"});
+  const retained=await f.service.adminConfiguration(f.user,f.event);
+  assert.equal(retained.state?.config.availability,"CLOSED");
+  assert.equal(retained.state?.publicEntryEnabled,false);
   
   const x=(await c.query(`SELECT to_jsonb(e) AS event,p.document AS program,p.revision AS "programRevision",
    (SELECT jsonb_agg(to_jsonb(t) ORDER BY t.id) FROM public.task t WHERE t.event_id=e.id AND t.deleted_at IS NULL) tasks

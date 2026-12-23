@@ -1,5 +1,5 @@
 import type { Pool, PoolClient } from "pg";
-import { EnvironmentError } from "../config/env.ts";
+import { EnvironmentError } from "../config/environment-error.ts";
 import { assertStagingIdentity, STAGING } from "../staging/target.ts";
 import { DatabaseDiagnosticError, databaseFailure } from "./diagnostics.ts";
 

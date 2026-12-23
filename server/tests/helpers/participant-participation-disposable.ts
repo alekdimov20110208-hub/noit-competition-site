@@ -31,7 +31,7 @@ export function programFixture(options:{single?:boolean;manual?:number;supply?:n
   equipment:slot===0?[{poolId:fixtureId(50),quantity:options.reservation??8}]:[],assignmentConfirmed:true});
  return p;
 }
-export async function seedParticipation(db:ParticipationDisposable,options:Parameters<typeof programFixture>[0]&{people?:number;prepare?:boolean;oldNotice?:boolean}={}){
+export async function seedParticipation(db:ParticipationDisposable,options:Parameters<typeof programFixture>[0]&{people?:number;prepare?:boolean;oldNotice?:boolean;closedForConflict?:boolean}={}){
  const event=randomUUID(),member=randomUUID(),block=randomUUID(),userId="synthetic-"+randomUUID();
  const user={id:userId,name:"Synthetic organizer",email:userId+"@example.invalid"};
  const program=programFixture(options),task=randomUUID();
@@ -47,12 +47,16 @@ export async function seedParticipation(db:ParticipationDisposable,options:Param
  }catch(e){await c.query("ROLLBACK");throw e;}finally{c.release();}
  const optionsForService={publicAppUrl:"https://127.0.0.1:55602",hmacKey:randomBytes(32).toString("base64"),trustedNetwork:true};
  const service=createParticipantPortalService(db.runtime,optionsForService);
- await service.configure(user,event,{expectedConfigVersion:null,expectedEventVersion:1,expectedProgramRevision:1,
+ const configured=await service.configure(user,event,{expectedConfigVersion:null,expectedEventVersion:1,expectedProgramRevision:1,
   config:{block:{id:block,startAt:"2027-02-13T06:00:00.000Z",endAt:"2027-02-13T16:00:00.000Z",label:"Synthetic full block"},
    allowedGroupIds:program.groups.map(g=>g.id),disciplineKey:"aikido",fieldPolicy:{contactEmail:true,experienceText:true,preferredGroupId:true,personalEquipment:true}},
   groupDisplay:program.groups.map(g=>({groupId:g.id,publicName:g.label,description:null,eligibilityText:null})),
   publicInfo:{place:"Synthetic hall",disciplineLabel:"Aikido",noticeText:"Synthetic local development only."},operationKey:randomUUID()});
- let opened=await service.setAvailability(user,event,{expectedConfigVersion:1,availability:"OPEN",operationKey:randomUUID()});
+ // A negative legacy snapshot can be built from a saved CLOSED config.
+ // No portal request or prepared decision may be seeded in that mode.
+ if(options.closedForConflict && (options.people!==0 || options.prepare!==false || options.oldNotice || configured.availability!=="CLOSED"))
+   throw new Error("Conflict fixture requires an empty, closed configuration");
+ let opened=options.closedForConflict?configured:await service.setAvailability(user,event,{expectedConfigVersion:1,availability:"OPEN",operationKey:randomUUID()});
  const entries:{id:string;secret:string;code:string;groupId:string;clubId:string;revision:number;version:number}[]=[];
  for(let g=0;g<program.groups.length;g++)for(let n=0;n<(options.people??8);n++){
   const start=await service.start(event,{expectedConfigVersion:opened.configVersion},"192.0.2."+(10+g*60+n));

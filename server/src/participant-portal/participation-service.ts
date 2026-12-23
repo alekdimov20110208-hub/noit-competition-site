@@ -2,6 +2,8 @@
 import { createHash,timingSafeEqual } from "node:crypto";
 import type { TransactionPool } from "../db/transaction.ts";
 import type { AuthenticatedUser } from "../auth/session.ts";
+import { requireOperational } from "./eligibility.ts";
+import type { PilotScope } from "./hosted.ts";
 import { privateIdentifier } from "../operations/crypto.ts";
 import { PortalError,record,businessId,boundedDto } from "./contracts.ts";
 import { PortalDomainError } from "./model.ts";
@@ -24,10 +26,10 @@ function outward(r:ParticipationReceipt) {
   businessId(r.operationKey);e.counts.forEach(c=>businessId(c.groupId));
   return boundedDto({outcome:"COMMITTED" as const,operationKey:r.operationKey,effect:e});
 }
-export function createParticipationService(pool:TransactionPool,options:{hmacKey:string;trustedNetwork:boolean}) {
+export function createParticipationService(pool:TransactionPool,options:{hmacKey:string;trustedNetwork:boolean;pilot?:PilotScope}) {
   const repo=createParticipationRepository(pool),sourceRepo=createPortalRepository(pool);
   const controls=createPortalControls(sourceRepo,options.hmacKey,options.trustedNetwork);
-  const sign=(payload:string)=>privateIdentifier(options.hmacKey,"participant-cutover-preview-v1",payload);
+  const sign=(payload:string)=>privateIdentifier(options.hmacKey,"participant-cutover-preview-v1",options.pilot?options.pilot.binding+":"+payload:payload);
   const fingerprint=(v:unknown)=>createHash("sha256").update(canonicalJson(v)).digest("hex");
   async function principal(user:AuthenticatedUser,eventInput:unknown){
     if(!user?.id)throw new PortalError(401,"ACCESS_UNAVAILABLE");
@@ -36,6 +38,7 @@ export function createParticipationService(pool:TransactionPool,options:{hmacKey
     return {event,actor:user.id};
   }
   function prepare(source:ParticipationSource){
+    if(options.pilot)requireOperational(source.portal.config);
     try{return prepareParticipation(source);}
     catch(e){
       if(e instanceof PortalError)throw e;

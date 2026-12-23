@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useState,useEffect } from "react";
+import { PilotAccess } from "../features/participant-portal/PilotAccess.tsx";
+import { organizerDestinations } from "../services/participantPortal.ts";
 import { EventArchiveDialog } from "../components/EventArchiveDialog.tsx";
 import { EventClearDialog } from "../components/EventClearDialog.tsx";
 import {
@@ -56,6 +58,30 @@ export function EventManagementPage({
   ) => Promise<ClearResult>;
 }) {
   const { t, formatDate } = useI18n();
+  const [destinations,setDestinations]=useState<Awaited<ReturnType<typeof organizerDestinations>>|null>(null);
+  const controllerEvent=status==="ready" ? events.find(canEditEvent)?.id : undefined;
+  useEffect(()=>{
+    let current:AbortController|undefined;
+    function load(){
+      current?.abort();
+      setDestinations(null);
+      if(!controllerEvent || document.visibilityState!=="visible" || !navigator.onLine)return;
+      const request=current=new AbortController();
+      void organizerDestinations(request.signal).then(result=>{
+        if(!request.signal.aborted)setDestinations(result);
+      }).catch(()=>{if(!request.signal.aborted)setDestinations(null);});
+    }
+    load();
+    document.addEventListener("visibilitychange",load);
+    window.addEventListener("offline",load);
+    window.addEventListener("online",load);
+    return ()=>{
+      current?.abort();
+      document.removeEventListener("visibilitychange",load);
+      window.removeEventListener("offline",load);
+      window.removeEventListener("online",load);
+    };
+  },[controllerEvent,identityId]);
   const [archived, setArchived] = useState(false);
   const [query, setQuery] = useState("");
   const [archiveTarget, setArchiveTarget] = useState<TaskEvent | null>(null);
@@ -108,6 +134,7 @@ export function EventManagementPage({
           </AppLink>
         }
       />
+      {controllerEvent && destinations?.canPrepareWindow && <PilotAccess key={controllerEvent} eventId={controllerEvent} kind="window"/>}
       {success && (
         <p className="notice" role="status">
           {t(
@@ -273,7 +300,7 @@ export function EventManagementPage({
                   >
                     {t(event.archived ? "events.openArchived" : "events.open")}
                   </AppLink>
-                  {canEditEvent(event) && (
+                  {canEditEvent(event) && destinations?.available.includes(event.id) && (
                     <><AppLink href={eventHref(event.id,"/participant-portal")} onNavigate={onNavigate} className="button button--secondary">{t("portal.settings")}</AppLink>
                     <AppLink href={eventHref(event.id,"/participant-management")} onNavigate={onNavigate} className="button button--secondary">{t("management.title")}</AppLink></>
                   )}

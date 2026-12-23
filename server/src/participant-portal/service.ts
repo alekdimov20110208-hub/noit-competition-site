@@ -1,5 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { randomUUID } from "node:crypto";
+import {STAGING} from "../staging/target.ts";
+import type { PilotScope } from "./hosted.ts";
+import {lockedSource,onlySynthetic,openingBlocker,supported} from "./eligibility.ts";
+import {guardedPortalPool,portalTransaction} from "./transaction.ts";
+import {safeDatabaseFailure} from "./repository.ts";
 import { createParticipantManagementService } from "./management-service.ts";
 import { createPublicationService } from "./publication-service.ts";
 import { createLifecycleService } from "./lifecycle-service.ts";
@@ -14,12 +19,15 @@ import { createPortalControls } from "./rate-controls.ts";
 import { credentialDigest, newPrivateSecret } from "./access.ts";
 import { record, businessId, revision, availability, operationKind, operationFingerprint, boundedDto, PortalError, type AccessFact } from "./contracts.ts";
 
-export function createParticipantPortalService(pool: TransactionPool, options: { publicAppUrl: string; hmacKey: string; trustedNetwork: boolean }) {
+export function createParticipantPortalService(database: TransactionPool, options: { publicAppUrl: string; hmacKey: string; trustedNetwork: boolean; pilot?:PilotScope }) {
+  const pilot = options.pilot;
+  const pool = pilot ? guardedPortalPool(database,pilot.guard) : database;
   const origin = new URL(options.publicAppUrl);
-  if (origin.protocol !== "https:" || !["127.0.0.1", "localhost", "[::1]"].includes(origin.hostname) || origin.origin !== options.publicAppUrl)
+  if (origin.protocol !== "https:" || (pilot ? STAGING.offline || origin.origin!==STAGING.origin : !["127.0.0.1", "localhost", "[::1]"].includes(origin.hostname)) || origin.origin !== options.publicAppUrl)
     throw new PortalError(503, "LOCAL_PORTAL_REQUIRED");
-  const repo = createPortalRepository(pool), controls = createPortalControls(repo, options.hmacKey, options.trustedNetwork);
-  const hash = (event: string, value: unknown) => credentialDigest("SESSION", event, value);
+  const repo = createPortalRepository(pool), controls = createPortalControls(repo, options.hmacKey, options.trustedNetwork,!!pilot);
+  const digest = pilot?.digest ?? credentialDigest;
+  const hash = (event: string, value: unknown) => digest("SESSION", event, value);
   const requireActor = (user: AuthenticatedUser) => {
     if (!user?.id) throw new PortalError(401, "ACCESS_UNAVAILABLE");
     return user.id;
@@ -33,7 +41,12 @@ export function createParticipantPortalService(pool: TransactionPool, options: {
     lastDecision: a.lastDecision ?? "NONE", canResubmit: a.canResubmit === true,
     ...(a.participationVersion===undefined?{}:{pendingRevision:a.pendingRevision??null,participationVersion:a.participationVersion,acceptedRevision:a.acceptedRevision??null,participationStatus:a.participationStatus??null}) });
   async function publicInformation(eventInput: unknown) {
-    const event = businessId(eventInput), source = await repo.source(event);
+    const event = businessId(eventInput);
+    if(pilot){
+      if(pilot.pass?.event!==event)throw new PortalError(403,"TEST_PASS_REQUIRED");
+      await controls.organizerRead(event);
+    }
+    const source=await repo.source(event);
     const state = source?.state;
     if (!source || source.event.archived || !state?.publicEntryEnabled || !state.publicInfo || !state.groupDisplay)
       throw new PortalError(404, "NOT_FOUND");
@@ -44,18 +57,38 @@ export function createParticipantPortalService(pool: TransactionPool, options: {
       configVersion: state.config.version, noticeVersion: state.config.version,
       block: state.config.block, fieldPolicy: state.config.fieldPolicy, groups: display.map(g => ({ ...g,
         clubId: current.program.groups.find(p => p.id === g.groupId)?.clubId ?? null })),
+      ...(pilot?{syntheticAlias:pilot.alias,returningPass:pilot.pass!.returning,passExpiresAt:new Date(pilot.pass!.expires).toISOString()}:{}),
       canStart: state.config.availability === "OPEN" });
   }
+  async function destinations(user:AuthenticatedUser) {
+    const actor=requireActor(user);
+    return portalTransaction(pool,async tx=>{
+      const rows=(await tx.query(`SELECT e.id FROM public.event e JOIN public.event_member m ON e.id=m.event_id
+        JOIN public."user" u ON u.id=m.user_id JOIN public.seminar_program p ON p.event_id=e.id
+        WHERE u.id=$1 AND e.archived_at IS NULL AND u.active AND m.active AND m.deactivated_at IS NULL
+          AND m.access_role='ORGANIZER' ORDER BY e.id`,[actor])).rows as {id:string}[];
+      return rows.map(row=>row.id);
+    }).catch(safeDatabaseFailure);
+  }
+  async function navigation(user:AuthenticatedUser,eventInput:unknown){
+    const source=await repo.source(businessId(eventInput),requireActor(user));
+    if(!source || source.event.archived)throw new PortalError(403,"ORGANIZER_REQUIRED");
+  }
   async function adminConfiguration(user: AuthenticatedUser, eventInput: unknown) {
-    const actor = requireActor(user), event = businessId(eventInput), source = await repo.source(event, actor);
-    if (!source || source.event.archived) throw new PortalError(403, "ORGANIZER_REQUIRED");
+    const actor = requireActor(user), event = businessId(eventInput);
+    const {source,blocker}=await portalTransaction(pool,async tx=>{
+      const facts=await lockedSource(tx,repo,event,actor);
+      const blocker=facts.source.state?await openingBlocker(tx,facts,!!pilot):null;
+      return {source:facts.source,blocker};
+    }).catch(safeDatabaseFailure);
     const { event: current } = source;
     const groups = current.program.groups.map(g => ({ id: g.id, label: g.label, clubId: g.clubId,
       clubLabel: current.program.clubs.find(c => c.id === g.clubId)?.label ?? "", compositionConfirmed: g.compositionConfirmed,
       clubConfirmed: current.program.clubs.find(c => c.id === g.clubId)?.confirmation === "confirmed" }));
     return boundedDto({ eventId: event, eventName: current.name, startDate: current.startDate, endDate: current.endDate,
       timeZone: current.timeZone, eventVersion: current.version, programRevision: current.programRevision,
-      groups, state: source.state, publicUrl: new URL("/register/" + event, origin).href });
+      groups, state: source.state, openingBlocker:blocker,
+      ...(pilot?{syntheticOnly:true}:{}), publicUrl: new URL("/register/" + event, origin).href });
   }
   async function configure(user: AuthenticatedUser, eventInput: unknown, input: unknown) {
     const actor = requireActor(user), event = businessId(eventInput);
@@ -63,6 +96,9 @@ export function createParticipantPortalService(pool: TransactionPool, options: {
     const expected = b.expectedConfigVersion === null ? null : revision(b.expectedConfigVersion);
     const ev = revision(b.expectedEventVersion), pr = revision(b.expectedProgramRevision), key = businessId(b.operationKey);
     const normalized = normalizeConfiguration(b.config, b.groupDisplay, b.publicInfo);
+    // Closed legacy intake configurations remain readable locally. An
+    // operational opening always needs the exact supported discipline.
+    if (pilot && !supported(normalized.config,true))throw new PortalError(400,"UNSUPPORTED_CONFIGURATION");
     const intent = { expectedConfigVersion: expected, expectedEventVersion: ev, expectedProgramRevision: pr, ...normalized };
     const source = await repo.source(event, actor);
     if (!source || source.event.archived) throw new PortalError(403, "ORGANIZER_REQUIRED");
@@ -76,21 +112,41 @@ export function createParticipantPortalService(pool: TransactionPool, options: {
   async function setAvailability(user: AuthenticatedUser, eventInput: unknown, input: unknown) {
     const actor = requireActor(user), event = businessId(eventInput), b = record(input, ["expectedConfigVersion", "availability", "operationKey"]);
     const intent = { expectedConfigVersion: revision(b.expectedConfigVersion), availability: availability(b.availability) };
-    return repo.call<{configVersion:number;availability:string;publicEntryEnabled:boolean;replayed:boolean}>("availability", [event, actor, intent.expectedConfigVersion, intent.availability, businessId(b.operationKey), operationFingerprint(event, actor, "AVAILABILITY", intent)]);
+    return repo.call<{configVersion:number;availability:string;publicEntryEnabled:boolean;replayed:boolean}>("availability", [event, actor, intent.expectedConfigVersion, intent.availability, businessId(b.operationKey), operationFingerprint(event, actor, "AVAILABILITY", intent)],true,async tx=>{
+      if(intent.availability==="CLOSED" || (intent.availability==="PAUSED" && !pilot))return;
+      const facts=await lockedSource(tx,repo,event,actor);
+      const state=facts.source.state;
+      // Preserve idempotency. Only SQL can distinguish receipt replay from
+      // stale input. It will never execute a command with an old version.
+      if(state?.config.version!==intent.expectedConfigVersion)return;
+      if(pilot && state.config.availability==="CLOSED" && state.publicEntryEnabled){
+        if(intent.availability!=="OPEN")throw new PortalError(409,"REGISTRATION_CLOSED");
+        if(!user.sessionId)throw new PortalError(401,"ACCESS_UNAVAILABLE");
+        if(state.config.attendanceMode==="DERIVED"){
+          const row=(await tx.query("SELECT budograph_private.portal_publication_context($1,$2,$3,false)#>>'{head,state}' AS state",
+              [event,actor,user.sessionId])).rows[0] as {state:string}|undefined;
+          if(!row || !["NONE","SUSPENDED"].includes(row.state))throw new PortalError(409,"SUSPEND_BEFORE_REOPEN");
+        }
+      }
+      if(intent.availability!=="OPEN")return;
+      const denied=await openingBlocker(tx,facts,!!pilot);
+      if(denied)throw new PortalError(409,denied);
+    });
   }
   async function start(eventInput: unknown, input: unknown, ip: string) {
     const event = businessId(eventInput), b = record(input, ["expectedConfigVersion"]), expected = revision(b.expectedConfigVersion);
+    if(pilot && (!pilot.pass || pilot.pass.returning))throw new PortalError(403,"TEST_PASS_REQUIRED");
     await controls.start(event, ip);
     const code = newPrivateSecret(), secret = newPrivateSecret();
     let fact: AccessFact;
-    try { fact = await repo.call<AccessFact>("start", [event, expected, randomUUID(), randomUUID(), credentialDigest("CODE", event, code), randomUUID(), hash(event, secret)]); }
+    try { fact = await repo.call<AccessFact>("start", [event, expected, pilot?.pass?.slot??randomUUID(), randomUUID(), digest("CODE", event, code), randomUUID(), hash(event, secret)]); }
     catch (error) { if (error instanceof PortalError && error.statusCode === 401) throw new PortalError(404, "NOT_FOUND"); throw error; }
     return { body: { ...safeAccess(fact), privateCode: code }, sessionSecret: secret, cookieExpiresAt: fact.cookieExpiresAt };
   }
   async function exchange(eventInput: unknown, input: unknown, ip: string) {
     const event = businessId(eventInput), b = record(input, ["code"]);
     await controls.start(event, ip);
-    const codeHash = credentialDigest("CODE", event, b.code), secret = newPrivateSecret();
+    const codeHash = digest("CODE", event, b.code), secret = newPrivateSecret();
     const fact = await repo.call<AccessFact>("exchange", [event, codeHash, randomUUID(), hash(event, secret)]);
     return { body: safeAccess(fact), sessionSecret: secret, cookieExpiresAt: fact.cookieExpiresAt };
   }
@@ -104,6 +160,7 @@ export function createParticipantPortalService(pool: TransactionPool, options: {
     const a = await access(event, secret);
     const intent = { expectedRequestVersion: revision(b.expectedRequestVersion), expectedConfigVersion: revision(b.expectedConfigVersion),
       privateCodeSaved: b.privateCodeSaved, declaration: normalizeDeclaration(b.declaration) };
+    if(pilot)onlySynthetic(intent.declaration,pilot.alias!);
     if (intent.privateCodeSaved !== true) throw new PortalError(400, "INVALID_INPUT");
     await controls.mutation(event, a.codeId);
     const source = await repo.source(event);
@@ -121,6 +178,7 @@ export function createParticipantPortalService(pool: TransactionPool, options: {
     if(b.kind==="WITHDRAWAL"&&b.declaration!==undefined&&b.declaration!==null)throw new PortalError(400,"INVALID_INPUT");
     const a=await access(event,secret),kind=b.kind,intent={kind,expectedRequestVersion:revision(b.expectedRequestVersion),expectedConfigVersion:revision(b.expectedConfigVersion),expectedParticipationVersion:revision(b.expectedParticipationVersion),declaration:kind==="CORRECTION"?normalizeDeclaration(b.declaration):null};
     await controls.mutation(event,a.codeId);
+    if(pilot && intent.declaration)onlySynthetic(intent.declaration,pilot.alias!);
     // SQL reauthorizes this exact private root and checks the original receipt
     // before freshness. Current policy/reference admission is checked by SQL;
     // a stale notice never rewrites an earlier declaration on retry.
@@ -159,7 +217,7 @@ export function createParticipantPortalService(pool: TransactionPool, options: {
   const management = createParticipantManagementService(pool,options);
   const participation = createParticipationService(pool,options);
   const lifecycle = createLifecycleService(pool,options);
-  const publication = createPublicationService(pool,controls,options.hmacKey);
-  return { publication, publicInformation, adminConfiguration, configure, setAvailability, start, exchange, self, submit, change, refresh, logout, revoke, operation, management, participation, lifecycle };
+  const publication = createPublicationService(pool,controls,options.hmacKey,pilot);
+  return { publication, destinations, navigation, publicInformation, adminConfiguration, configure, setAvailability, start, exchange, self, submit, change, refresh, logout, revoke, operation, management, participation, lifecycle };
 }
 export type ParticipantPortalService = ReturnType<typeof createParticipantPortalService>;

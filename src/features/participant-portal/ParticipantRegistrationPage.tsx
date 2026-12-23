@@ -6,15 +6,16 @@ import {PageHeader} from "../../components/PageHeader.tsx";
 import {PreferencesControls} from "../../components/PreferencesControls.tsx";
 import {CalendarDays,MapPin,Clock3,ArrowRight,KeyRound,LockKeyhole,AlertCircle,LoaderCircle,Check} from "lucide-react";
 import {useI18n,type MessageKey} from "../../i18n/index.ts";
-import {portalApi,PortalClientError,type PublicPortal,type OwnAccess,type Declaration,type InitialIntent} from "../../services/participantPortal.ts";
+import {portalTab,portalApi,PortalClientError,type PublicPortal,type OwnAccess,type Declaration,type InitialIntent} from "../../services/participantPortal.ts";
 import {CodeSaveStep} from "./CodeSaveStep.tsx";
 import {RegistrationForm} from "./RegistrationForm.tsx";
 import {OwnRequestStatus} from "./OwnRequestStatus.tsx";
 import {pendingOperation,rememberOperation,forgetOperation,type PendingOperation,safePanel} from "./state.ts";
 import {PersonalSchedule} from "./PersonalSchedule.tsx";
+import { TesterEntry } from "./PilotAccess.tsx";
 import "./portal.css";
 
-type View="correct"|"loading"|"entry"|"code"|"form"|"status"|"unknown"|"unavailable";
+type View="pass"|"correct"|"loading"|"entry"|"code"|"form"|"status"|"unknown"|"unavailable";
 function tabStorage(){try{return window.sessionStorage;}catch{return undefined;}}
 export function ParticipantRegistrationPage({eventId}:{eventId:string}){
  const {t,language}=useI18n(),api=useMemo(()=>portalApi(eventId),[eventId]);
@@ -24,18 +25,60 @@ export function ParticipantRegistrationPage({eventId}:{eventId:string}){
  const [submitted,setSubmitted]=useState<{request:string;revision:number;kind:"CORRECTION"|"WITHDRAWAL"}|null>(null);
  const attempt=useRef<InitialIntent|null>(null),epoch=useRef(0),errorRef=useRef<HTMLDivElement>(null),busyRef=useRef(false);
  const invalidate=useCallback(()=>{epoch.current++;},[]);
- const error=useCallback((e:unknown)=>{if(e instanceof PortalClientError&&e.status===401){setAccess(null);setCode("");setView("entry");attempt.current=null;}setMessage(e instanceof PortalClientError&&e.status===429?{key:"portal.rate",params:{seconds:e.retryAfter??60}}:e instanceof PortalClientError&&["STALE_CONFIG","STALE_REQUEST","CONFIG_REFRESH_REQUIRED"].includes(e.code)?{key:"portal.stale"}:e instanceof PortalClientError&&e.status===401?{key:"portal.unavailable"}:{key:"portal.error"});requestAnimationFrame(()=>errorRef.current?.focus());},[]);
+ const error=useCallback((e:unknown)=>{
+  if(e instanceof PortalClientError && (e.code==="TEST_PASS_REQUIRED"||e.status===404)){
+    setInfo(null);setAccess(null);setCode("");setEnteredCode("");setExchange(false);attempt.current=null;
+    setView(e.code==="TEST_PASS_REQUIRED"?"pass":"unavailable");return;
+  }
+  if(e instanceof PortalClientError&&e.status===401){setAccess(null);setCode("");setView("entry");attempt.current=null;}setMessage(e instanceof PortalClientError&&e.code==="PASS_ALREADY_USED"?{key:"pilot.used"}:e instanceof PortalClientError&&e.status===429?{key:"portal.rate",params:{seconds:e.retryAfter??60}}:e instanceof PortalClientError&&["STALE_CONFIG","STALE_REQUEST","CONFIG_REFRESH_REQUIRED"].includes(e.code)?{key:"portal.stale"}:e instanceof PortalClientError&&e.status===401?{key:"portal.unavailable"}:{key:"portal.error"});requestAnimationFrame(()=>errorRef.current?.focus());},[]);
  const blank=useCallback(()=>{epoch.current++;setSubmitted(null);attempt.current=null;setCode("");setEnteredCode("");setAccess(null);setView("loading");setBusy(false);busyRef.current=false;},[]);
  const load=useCallback(async()=>{
   const generation=++epoch.current;setView("loading");setAccess(null);setCode("");
   const [publicResult,privateResult]=await Promise.allSettled([api.information(),api.self()]);if(generation!==epoch.current)return;
   const publicInfo=publicResult.status==="fulfilled"&&"eventId" in publicResult.value?publicResult.value:null;
+  if(publicResult.status==="rejected" && publicResult.reason instanceof PortalClientError && publicResult.reason.code==="TEST_PASS_REQUIRED"){
+    setAccess(null);setInfo(null);setExchange(false);setView("pass");return;
+  }
   setInfo(publicInfo);const current=privateResult.status==="fulfilled"?privateResult.value:null;
   setUnverified(false);setAccess(current);const pointer=pendingOperation(eventId,tabStorage(),true);setPending(pointer);
   if(pointer){setView("unknown");return;}
+  if(publicInfo?.returningPass&&!current)setExchange(true);
   const panel=safePanel(current);setView(panel==="status"?"status":publicInfo?"entry":current?"entry":"unavailable");
  },[api,eventId]);
- useEffect(()=>{void load();const hide=()=>{flushSync(blank);};const show=()=>{blank();void load();};const visibility=()=>{if(document.visibilityState==="hidden")hide();else show();};window.addEventListener("pagehide",hide);window.addEventListener("pageshow",show);window.addEventListener("popstate",show);document.addEventListener("visibilitychange",visibility);return()=>{invalidate();window.removeEventListener("pagehide",hide);window.removeEventListener("pageshow",show);window.removeEventListener("popstate",show);document.removeEventListener("visibilitychange",visibility);};},[blank,load,invalidate]);
+ useEffect(()=>{
+   function hide(){flushSync(()=>{blank();setExchange(false);setMessage(null);setInfo(null);});}
+   function show(){if(document.visibilityState==="visible"){hide();void load();}}
+   function restore(e:PageTransitionEvent){if(e.persisted)show();}
+   function visibility(){if(document.visibilityState==="hidden")hide();else show();}
+   function offline(){hide();setView("unavailable");}
+   const channel=typeof BroadcastChannel==="function"?new BroadcastChannel("budograph:private-session"):null;
+   if(channel)channel.onmessage=e=>{if(e.data?.from!==portalTab){hide();setView("unavailable");}};
+   if(document.visibilityState==="visible")void load();
+   window.addEventListener("pagehide",hide);window.addEventListener("pageshow",restore);
+   window.addEventListener("offline",offline);window.addEventListener("online",show);
+   window.addEventListener("popstate",show);document.addEventListener("visibilitychange",visibility);
+   return()=>{invalidate();channel?.close();window.removeEventListener("pagehide",hide);window.removeEventListener("pageshow",restore);
+     window.removeEventListener("offline",offline);window.removeEventListener("online",show);
+     window.removeEventListener("popstate",show);document.removeEventListener("visibilitychange",visibility);};
+ },[blank,load,invalidate]);
+ useEffect(()=>{
+   if(!info?.syntheticAlias||!info.passExpiresAt)return;
+   let active=true;
+   const until=Date.parse(info.passExpiresAt);
+   const clear=()=>{if(active){blank();setInfo(null);setExchange(false);setView("pass");}};
+   const timeout=window.setTimeout(clear,Math.max(0,until-Date.now()));
+   // Re-check the revocable grant while a tester is reading or editing.
+   // Never automatically replay a command or extend the session here.
+   const timer=window.setInterval(async()=>{
+     if(document.visibilityState!=="visible" || busyRef.current)return;
+     try {
+       const next=await api.information();
+       if(!("eventId" in next)||next.syntheticAlias!==info.syntheticAlias)clear();
+       else if(access && (await api.self()).requestId!==access.requestId)clear();
+     } catch {clear();}
+   },30000);
+   return()=>{active=false;window.clearTimeout(timeout);window.clearInterval(timer);};
+ },[info,access,api,blank]);
  useEffect(()=>{if(!access)return;const timeout=window.setTimeout(()=>{blank();setView("entry");setMessage({key:"portal.unavailable"});},Math.max(0,new Date(access.expiresAt).getTime()-Date.now()));return()=>window.clearTimeout(timeout);},[access,blank]);
  async function work(fn:(generation:number)=>Promise<void>){if(busyRef.current)return;busyRef.current=true;setBusy(true);setMessage(null);const generation=epoch.current;try{await fn(generation);}catch(e){if(generation===epoch.current)error(e);}finally{if(generation===epoch.current){busyRef.current=false;setBusy(false);}}}
  const current=(generation:number)=>generation===epoch.current;
@@ -82,10 +125,10 @@ export function ParticipantRegistrationPage({eventId}:{eventId:string}){
  }
  async function resolve(){if(!pending)return;await work(async generation=>{const receipt=await api.operation(pending.kind,pending.key);if(!current(generation))return;if(receipt.outcome!=="COMMITTED"){setMessage({key:"portal.unknown"});return;}forgetOperation(tabStorage(),eventId);setPending(null);attempt.current=null;const a=await api.self();if(!current(generation))return;setAccess(a);setView(a.workflow==="DRAFT"?"entry":"status");setMessage({key:"portal.operationDone"});});}
  async function refresh(){if(!access||document.visibilityState!=="visible")return;await work(async generation=>{const pointer={eventId,kind:"REFRESH" as const,key:crypto.randomUUID()};rememberOperation(pointer,tabStorage());setPending(pointer);try{const result=await api.refresh({action:"REFRESH",expectedSessionVersion:access.sessionVersion,operationKey:pointer.key});if(!current(generation))return;forgetOperation(tabStorage(),eventId);setPending(null);setAccess({...access,...result});}catch(e){if(current(generation)){if(e instanceof PortalClientError&&!e.uncertain&&e.status>=400&&e.status<500){forgetOperation(tabStorage(),eventId);setPending(null);}else setView("unknown");}throw e;}});}
- async function logout(){setSubmitted(null);setAccess(null);setCode("");attempt.current=null;setView(info?"entry":"unavailable");await work(async generation=>{await api.logout(crypto.randomUUID());if(!current(generation))return;forgetOperation(tabStorage(),eventId);setPending(null);});}
+ async function logout(){setSubmitted(null);setAccess(null);setCode("");attempt.current=null;setView(info?.syntheticAlias?"pass":info?"entry":"unavailable");if(info?.syntheticAlias){setInfo(null);setExchange(false);}await work(async generation=>{await api.logout(crypto.randomUUID());if(!current(generation))return;forgetOperation(tabStorage(),eventId);setPending(null);});}
  return <main className="portal portal-public" aria-busy={busy||view==="loading"}>
   <header className="portal-top"><BrandWordmark compact/><PreferencesControls/></header>
-  <p className="portal-local"><LockKeyhole size={15} aria-hidden="true"/>{t("portal.local")}</p>
+  <p className="portal-local"><LockKeyhole size={15} aria-hidden="true"/>{t(info&&!info.syntheticAlias?"portal.local":"pilot.access")}</p>
   <PageHeader title={info?.eventName??t("portal.title")} description={view==="status"?(language==="bg"?"Личен статус на заявката":"Your request status"):view==="correct"?(language==="bg"?"Промяна на потвърдени данни":"Change confirmed details"):t("portal.intro")}/>
   {info&&["entry","form","code"].includes(view)?<section className={"portal-card portal-overview "+(view==="entry"?"":"portal-overview--compact")} aria-label={t("portal.eventDetails")}>
    <div className="portal-event-facts"><p><CalendarDays size={18} aria-hidden="true"/><span>{info.startDate} – {info.endDate}</span></p><p><Clock3 size={18} aria-hidden="true"/><span>{info.timeZone}</span></p>{info.place?<p><MapPin size={18} aria-hidden="true"/><span>{info.place}</span></p>:null}{info.disciplineLabel?<p className="portal-discipline">{info.disciplineLabel}</p>:null}</div>
@@ -95,8 +138,9 @@ export function ParticipantRegistrationPage({eventId}:{eventId:string}){
   </section>:null}
   {view==="code"||view==="form"||view==="status"&&access?.workflow==="PENDING"&&access.participationStatus!=="ACTIVE"?<PortalProgress step={view==="code"?0:view==="form"?1:2}/>:null}
   {message?<div ref={errorRef} tabIndex={-1} className="portal-alert" role="alert"><AlertCircle size={19} aria-hidden="true"/><span>{t(message.key,message.params)}</span></div>:null}
+  {view==="pass"&&<TesterEntry eventId={eventId} onAdmission={()=>{setMessage(null);void load();}}/>}
   {view==="loading"?<section className="portal-card portal-state"><LoaderCircle className="portal-loading-icon" size={27} aria-hidden="true"/><p role="status">{t("portal.loading")}</p></section>:null}
-  {view==="entry"?<section className="portal-card portal-entry-actions">{access?.workflow==="DRAFT"?<p>{t("portal.draft")}</p>:null}{lostStart?<p role="alert" className="portal-alert">{t("portal.lostStart")}</p>:null}<div className="portal-actions">{info?.canStart?<button className="button button--primary" disabled={busy||!!pending} onClick={()=>void start()}>{t(lostStart||access?.workflow==="DRAFT"?"portal.replace":"portal.start")}<ArrowRight size={17} aria-hidden="true"/></button>:null}<button className="button button--secondary" disabled={busy} onClick={()=>setExchange(true)}><KeyRound size={17} aria-hidden="true"/>{t("portal.exchange")}</button></div><p className="portal-secondary">{t("portal.privacyNote")}</p></section>:null}
+  {view==="entry"?<section className="portal-card portal-entry-actions">{access?.workflow==="DRAFT"?<p>{t("portal.draft")}</p>:null}{lostStart?<p role="alert" className="portal-alert">{t("portal.lostStart")}</p>:null}<div className="portal-actions">{info?.returningPass?<p>{t("pilot.returnOnly")}</p>:null}{info?.canStart&&!info.returningPass&&!(info.syntheticAlias&&(lostStart||access?.workflow==="DRAFT"))?<button className="button button--primary" disabled={busy||!!pending} onClick={()=>void start()}>{t(lostStart||access?.workflow==="DRAFT"?"portal.replace":"portal.start")}<ArrowRight size={17} aria-hidden="true"/></button>:null}<button className="button button--secondary" disabled={busy} onClick={()=>setExchange(true)}><KeyRound size={17} aria-hidden="true"/>{t("portal.exchange")}</button></div><p className="portal-secondary">{t("portal.privacyNote")}</p></section>:null}
   {view==="code"&&code?<CodeSaveStep code={code} onContinue={()=>{setCode("");setView("form");}}/>:null}
   {view==="form"&&info&&access?<><RegistrationForm key={info.configVersion} info={info} busy={busy||!!pending} onSubmit={d=>void submit(d)}/><div className="portal-form-exit"><button className="button portal-button--danger" disabled={busy} onClick={()=>void logout()}>{t("portal.logout")}</button></div></>:null}
   {view==="correct"&&info&&access?<><RegistrationForm correction info={info} busy={busy||!!pending} onSubmit={d=>void change(d)}/>
@@ -113,7 +157,7 @@ export function ParticipantRegistrationPage({eventId}:{eventId:string}){
    onWithdrawal={info?()=>void change():undefined} onRefresh={()=>void refresh()} onLogout={()=>void logout()} onResubmit={()=>{if(access.canResubmit&&info?.canStart&&!pending){attempt.current=null;setView("form");}}}/>:null}
   {view==="unknown"?<section className="portal-card portal-state portal-state--unknown"><AlertCircle size={27} aria-hidden="true"/><p role="status">{t("portal.unknown")}</p><div className="portal-actions"><button className="button button--primary" disabled={busy||!access} onClick={()=>void resolve()}>{t("portal.resolve")}</button>{attempt.current?<button className="button button--secondary" disabled={busy||!access} onClick={()=>void sendInitial(attempt.current!)}>{t("portal.retryOriginal")}</button>:null}<button className="button button--secondary" disabled={busy} onClick={()=>setExchange(true)}><KeyRound size={17} aria-hidden="true"/>{t("portal.exchange")}</button></div></section>:null}
   {view==="unavailable"?<section className="portal-card portal-state"><LockKeyhole size={29} aria-hidden="true"/><p role="alert">{t("portal.unavailable")}</p><div className="portal-actions"><button className="button button--primary" onClick={()=>void load()}>{t("portal.retry")}</button><button className="button button--secondary" onClick={()=>setExchange(true)}><KeyRound size={17} aria-hidden="true"/>{t("portal.exchange")}</button></div></section>:null}
-  {exchange?<form className="portal-card portal-recovery" onSubmit={e=>{e.preventDefault();void exchangeCode();}}><div className="portal-section-heading"><span className="portal-icon-badge"><KeyRound size={21} aria-hidden="true"/></span><h2>{t("portal.exchange")}</h2></div><label htmlFor="portal-enter-code">{t("portal.code")}</label><div className="portal-copy-field"><input id="portal-enter-code" autoComplete="off" spellCheck={false} value={enteredCode} onChange={e=>setEnteredCode(e.target.value)} maxLength={43} required pattern="[A-Za-z0-9_-]{43}"/><button className="button button--primary" disabled={busy} type="submit">{t("portal.enterCode")}<ArrowRight size={17} aria-hidden="true"/></button></div></form>:null}
+  {exchange&&view!=="pass"?<form className="portal-card portal-recovery" onSubmit={e=>{e.preventDefault();void exchangeCode();}}><div className="portal-section-heading"><span className="portal-icon-badge"><KeyRound size={21} aria-hidden="true"/></span><h2>{t("portal.exchange")}</h2></div><label htmlFor="portal-enter-code">{t("portal.code")}</label><div className="portal-copy-field"><input id="portal-enter-code" type="password" autoComplete="off" spellCheck={false} value={enteredCode} onChange={e=>setEnteredCode(e.target.value)} maxLength={43} required pattern="[A-Za-z0-9_-]{43}"/><button className="button button--primary" disabled={busy} type="submit">{t("portal.enterCode")}<ArrowRight size={17} aria-hidden="true"/></button></div></form>:null}
  </main>;
 }
 function PortalProgress({step}:{step:0|1|2}){

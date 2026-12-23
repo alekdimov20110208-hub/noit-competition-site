@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
-import { inTransaction,type TransactionPool,type TransactionDatabase } from "../db/transaction.ts";
+import { portalTransaction as inTransaction } from "./transaction.ts";
+import {type TransactionPool,type TransactionDatabase } from "../db/transaction.ts";
 import { PortalError } from "./contracts.ts";
 import { safeDatabaseFailure } from "./repository.ts";
 import type { LifecycleSource,LifecycleChoice,NativeProof,ResourceKind,ResourceAction,LifecycleAction } from "./native-validation.ts";

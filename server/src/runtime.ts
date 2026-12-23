@@ -25,6 +25,11 @@ import { localSignupIdentity } from "./auth/signup.ts";
 
 import { pauseEmailDispatch } from "./operations/maintenance.ts";
 import {createParticipantPortalService} from "./participant-portal/service.ts";
+import {createHostedPilot,prepareController} from "./participant-portal/hosted.ts";
+import type {PilotRelease} from "./participant-portal/profile.ts";
+import {verifiedD3} from "./staging/deployment.ts";
+import {STAGING} from "./staging/target.ts";
+import {validateRuntimeConnection} from "./db/identity.ts";
 
 // Shared composition only. No listener, timer, signal handler, environment load,
 // provisioning or migration execution belongs in this module.
@@ -34,7 +39,7 @@ export function createApplicationServices(
   emailTasks: NonNullable<AuthOptions["emailTasks"]>,
   safeEmailLog: (kind: EmailKind | "outbox") => void,
   trustedClientIp = true,
-  operational: { emailDispatchPaused?: boolean; emailCleanupPaused?: boolean } = {},
+  operational: { emailDispatchPaused?: boolean; emailCleanupPaused?: boolean; release?:PilotRelease } = {},
 ): Pick<
   AppOptions,
   | "seminar"
@@ -49,6 +54,7 @@ export function createApplicationServices(
   | "authentication"
   | "checkDatabase"
   | "participantPortal"
+  | "portalController"
 > & {
   emailOperations?: {
     dispatch(): Promise<unknown>;
@@ -57,7 +63,22 @@ export function createApplicationServices(
 } {
   if (config.nodeEnv === "production" && !config.operations)
     throw new Error("Production operational controls are required.");
-  if(config.participantPortalEnabled&&(!config.operations||config.emailMode!=="disabled"||config.nodeEnv==="production"))throw new Error("Isolated local participant portal controls required.");
+  const {release}=operational;
+  if(release) {
+    if(!verifiedD3(release) || config.nodeEnv!=="production" || !config.operations || config.emailMode!=="resend" ||
+       config.publicSignupEnabled!==false || config.publicAppUrl!==STAGING.origin || config.betterAuthUrl!==STAGING.origin ||
+       config.databaseTls.mode!=="verify-full" || config.participantPortalEnabled!==Boolean(release.window))
+       throw new Error("Staging portal configuration refused.");
+    validateRuntimeConnection(config.databaseUrl,{environment:"staging",databaseId:STAGING.databaseId,
+      projectRef:STAGING.projectRef,databaseHost:STAGING.host});
+  }
+  if(config.participantPortalEnabled && !release &&
+     (!config.operations || config.emailMode!=="disabled" || config.nodeEnv==="production" ||
+      !["127.0.0.1","localhost","::1"].includes(config.host) ||
+      !["127.0.0.1","localhost","[::1]"].includes(new URL(config.databaseUrl).hostname)))
+      throw new Error("Isolated local participant portal controls required.");
+  const pilot = release?.window ? createHostedPilot(database,release,config.operations!.hmacKey):undefined;
+  const portalOptions=()=>({publicAppUrl:config.publicAppUrl,hmacKey:config.operations!.hmacKey,trustedNetwork:trustedClientIp});
   const controls = config.operations
     ? createSharedControls(database, config.operations.hmacKey, trustedClientIp)
     : undefined;
@@ -92,7 +113,16 @@ export function createApplicationServices(
       "Local public signup requires durable email and shared controls.",
     );
   return {
-    ...(config.participantPortalEnabled?{participantPortal:{origin:config.publicAppUrl,service:createParticipantPortalService(database,{publicAppUrl:config.publicAppUrl,hmacKey:config.operations!.hmacKey,trustedNetwork:trustedClientIp})}}:{}),
+    ...(release?{portalController:{origin:release.origin,prepare:prepareController(database,release,config.operations!.hmacKey)}}:{}),
+    ...(config.participantPortalEnabled?{participantPortal:{
+      origin:config.publicAppUrl,
+      service:createParticipantPortalService(database,{...portalOptions(),...(pilot?{pilot:pilot.admin}:{})}),
+      ...(pilot?{hosted:{
+        pilot,
+        participant:(event:string,pass:string|null)=>createParticipantPortalService(database,{
+          ...portalOptions(),pilot:pilot.authorize(event,pass)}),
+      }}:{}),
+    }}:{}),
     ...(email.dispatch && controls
       ? {
           emailOperations: {
@@ -101,7 +131,7 @@ export function createApplicationServices(
           },
         }
       : {}),
-    seminar:createSeminarService(database),
+    seminar:createSeminarService(database,pilot?.admin.guard ?? (config.participantPortalEnabled?"LOCAL":"OFF")),
     personalTemplates: createPersonalTemplateService(database),
     templates: createTemplateApplicationService(database),
     email,

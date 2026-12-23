@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
   "kind": "unpublished-source-candidate",
-  "baseCommit": "17eb10c850dd8f192ee38705dab2b8d649920783",
+  "baseCommit": "f649b9f10b8d4e23fd4ebd27a3422b234d1b7205",
   "notice": "Unpublished clean staging derivative. Commit identifies the base only. Inventory covers all distribution files except SOURCE_FILES.sha256 itself. Deployment requires independently bound identity, rebuilt source and explicit approval."
 }

@@ -103,14 +103,14 @@ test("Event HTTP read has safe unauthenticated, empty and backend-failure respon
 });
 
 test("participant navigation metadata reuses current Event and Program authority without exposing configuration",async t=>{
- let signedIn=true,active=true,role="ORGANIZER",archived=false,program=true,unavailable=false,configReads=0;
+ let signedIn=true,active=true,role="ORGANIZER",archived=false,program=true,unavailable=false,navigationReads=0;
  const authentication={baseURL:"https://127.0.0.1:55602",auth:{handler:async()=>new Response(),api:{getSession:async()=>signedIn?{user:{...user,active}}:null}}} as AuthIntegration;
  const events=createEventReadService({query:async()=>({rows:[{...row,access_role:role,archived_at:archived?new Date():null}]})});
- const service={adminConfiguration:async()=>{configReads++;if(!program)throw new PortalError(403,"ORGANIZER_REQUIRED");if(unavailable)throw new PortalError(503,"CONTROLS_UNAVAILABLE");return {privateConfiguration:"SYNTHETIC_PRIVATE"};}} as unknown as ParticipantPortalService;
+ const service={adminConfiguration:async()=>{throw new Error("Navigation must not load a full configuration");},navigation:async()=>{navigationReads++;if(!program)throw new PortalError(403,"ORGANIZER_REQUIRED");if(unavailable)throw new PortalError(503,"CONTROLS_UNAVAILABLE");return {privateConfiguration:"SYNTHETIC_PRIVATE"};}} as unknown as ParticipantPortalService;
  const app=createApp({checkDatabase:async()=>{},authentication,events,participantPortal:{origin:authentication.baseURL,service}});t.after(()=>app.close());
  const url=`/api/events/${row.id}/participant-portal/navigation`;
  const enabled=await app.inject({url});assert.equal(enabled.statusCode,200);assert.deepEqual(enabled.json(),{eventId:row.id,available:true});assert.equal(enabled.headers["cache-control"],"no-store");assert.equal(enabled.headers["referrer-policy"],"no-referrer");assert.doesNotMatch(enabled.body,/SYNTHETIC_PRIVATE|privateConfiguration/);
- const reads=configReads;role="MEMBER";assert.deepEqual((await app.inject({url})).json(),{eventId:row.id,available:false});role="ORGANIZER";archived=true;assert.equal((await app.inject({url})).json().available,false);archived=false;assert.equal(configReads,reads);
+ assert.equal(navigationReads,1);const reads=navigationReads;role="MEMBER";assert.deepEqual((await app.inject({url})).json(),{eventId:row.id,available:false});role="ORGANIZER";archived=true;assert.equal((await app.inject({url})).json().available,false);archived=false;assert.equal(navigationReads,reads);
  program=false;assert.equal((await app.inject({url})).json().available,false);program=true;
  assert.equal((await app.inject({url:`/api/events/${randomUUID()}/participant-portal/navigation`})).statusCode,404);
  assert.equal((await app.inject({url:url+"?available=true"})).statusCode,400);assert.equal((await app.inject({url:"/api/events/invalid/participant-portal/navigation"})).statusCode,400);

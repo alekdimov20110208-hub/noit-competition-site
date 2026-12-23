@@ -7,7 +7,7 @@ import type {Declaration,PublicPortal} from "../../services/participantPortal.ts
 import {compatibleGroups,validateDeclaration} from "./state.ts";
 
 export function RegistrationForm({info,busy,onSubmit,correction=false}:{correction?:boolean;info:PublicPortal;busy:boolean;onSubmit:(declaration:Declaration)=>void}){
- const {t,language}=useI18n(),[name,setName]=useState(""),[club,setClub]=useState(info.clubs[0]?.id??""),[adult,setAdult]=useState(false),[email,setEmail]=useState(""),[experience,setExperience]=useState(""),[preference,setPreference]=useState(""),[jo,setJo]=useState(0),[bokken,setBokken]=useState(0),[other,setOther]=useState(""),[otherQuantity,setOtherQuantity]=useState(0),[errors,setErrors]=useState<string[]>([]),summary=useRef<HTMLDivElement>(null);
+ const {t,language}=useI18n(),[name,setName]=useState(info.syntheticAlias??""),[club,setClub]=useState(info.clubs[0]?.id??""),[adult,setAdult]=useState(false),[email,setEmail]=useState(""),[experience,setExperience]=useState(""),[preference,setPreference]=useState(""),[jo,setJo]=useState(0),[bokken,setBokken]=useState(0),[other,setOther]=useState(""),[otherQuantity,setOtherQuantity]=useState(0),[errors,setErrors]=useState<string[]>([]),summary=useRef<HTMLDivElement>(null);
  const groups=compatibleGroups(info,club),policy=info.fieldPolicy;
  const nameInput=useRef<HTMLInputElement>(null);
  useEffect(()=>{nameInput.current?.focus();},[]);
@@ -29,7 +29,7 @@ export function RegistrationForm({info,busy,onSubmit,correction=false}:{correcti
    <section className="portal-form-section" aria-labelledby="portal-personal-title">
     <h3 id="portal-personal-title"><UserRound size={18} aria-hidden="true"/>{t("portal.personalDetails")}</h3>
     <div className="portal-form-grid">
-     <div className="portal-field"><label htmlFor="portal-name">{t("portal.name")}</label><input id="portal-name" ref={nameInput} value={name} onChange={e=>setName(e.target.value)} maxLength={120} required autoComplete="off" aria-invalid={errors.includes("name")} aria-describedby={err("name")}/></div>
+     <div className="portal-field"><label htmlFor="portal-name">{t(info.syntheticAlias?"pilot.alias":"portal.name")}</label><input id="portal-name" readOnly={!!info.syntheticAlias} ref={nameInput} value={name} onChange={e=>setName(e.target.value)} maxLength={120} required autoComplete="off" aria-invalid={errors.includes("name")} aria-describedby={err("name")}/></div>
      {info.clubs.length>1?<BudoSelect id="portal-club" label={t("portal.club")} value={club} options={info.clubs.map(c=>({value:c.id,label:c.label}))} onChange={value=>{setClub(value);setPreference("");}} invalid={errors.includes("club")} describedBy={err("club")}/>:<div className="portal-field"><span className="portal-field-label">{t("portal.club")}</span><p className="portal-readonly">{info.clubs[0]?.label}</p></div>}
     </div>
    </section>

@@ -41,3 +41,17 @@
 @media(max-width:1180px){.portal-editor-layout{grid-template-columns:minmax(0,1fr)}.portal-preview{position:static}.portal-preview-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.portal-preview-groups article+article{border:0;padding:0;margin:0}.portal-preview .portal-information{margin-top:1rem}}
 @media(max-width:640px){.portal-overview-heading{flex-direction:column}.portal-status-stack{align-items:flex-start;flex-direction:row;flex-wrap:wrap}.portal-group-grid,.portal-form-grid,.portal-policy-grid,.portal-access-facts,.portal-preview-groups{grid-template-columns:minmax(0,1fr)}.portal-save-bar{flex-direction:column;align-items:stretch}.portal-availability-actions>.button{flex:1 1 11rem}.portal-save-bar .button{width:100%}.portal-copy-field{flex-wrap:wrap}.portal-copy-field input{flex-basis:100%}.portal-copy-field>.button{flex:1}.portal-progress{gap:.4rem}.portal-progress li{flex-direction:column;align-items:flex-start;gap:.45rem;font-size:.75rem}.portal-status-card .portal-actions>.button{flex:1 1 100%}.portal-code-step .portal-section-heading{align-items:flex-start}.portal-code-box{padding:.8rem}.portal-equipment-grid{grid-template-columns:1fr}.portal-submit-row>.button{width:100%}.portal-top{align-items:center}.portal-top .preference-controls{margin-left:auto}}
 @media(max-width:400px){.portal-card{padding:1rem}.portal-actions>.button{flex:1 1 100%}.portal-event-facts{flex-direction:column}.portal textarea.portal-code{font-size:.9375rem}.portal-top{gap:.75rem}.portal-code-label .button{padding:.6rem .7rem}.portal-preview-event h3{font-size:1.1rem}}
+
+.pilot-access {
+  display: grid;
+  min-width: 0;
+  gap: .75rem;
+  margin-block: .75rem;
+  overflow-wrap: anywhere;
+}
+.pilot-access summary {cursor:pointer;font-weight:650;}
+.pilot-access > * + * {margin-block-start:.75rem;}
+.pilot-access input[readonly] {display:block;width:100%;min-width:0;font:inherit;}
+.pilot-access .portal-check {display:flex;align-items:flex-start;gap:.65rem;}
+.pilot-access .portal-check input {flex-shrink:0;}
+@media print { .pilot-access, #pilot-pass {display:none!important;} }

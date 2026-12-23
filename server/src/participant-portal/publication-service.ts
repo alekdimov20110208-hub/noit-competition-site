@@ -2,6 +2,8 @@
 import { timingSafeEqual } from "node:crypto";
 import type { AuthenticatedUser } from "../auth/session.ts";
 import { TransactionOutcomeUnknownError, type TransactionPool } from "../db/transaction.ts";
+import { requireOperational } from "./eligibility.ts";
+import type { PilotScope } from "./hosted.ts";
 import { privateIdentifier } from "../operations/crypto.ts";
 import { credentialDigest } from "./access.ts";
 import { boundedDto, businessId, PortalError, record, revision } from "./contracts.ts";
@@ -58,9 +60,9 @@ function publicHead(head:PublicationHead) {
   };
 }
 
-export function createPublicationService(pool:TransactionPool,controls:PortalControls,hmacKey:string) {
+export function createPublicationService(pool:TransactionPool,controls:PortalControls,hmacKey:string,pilot?:PilotScope) {
   const repo = createPublicationRepository(pool);
-  const mac = (payload:string) => privateIdentifier(hmacKey,"portal-publication-preview-v1",payload);
+  const mac = (payload:string) => privateIdentifier(hmacKey,"portal-publication-preview-v1",pilot?pilot.binding+":"+payload:payload);
   function binding(event:string, who:PublicationActor) {
     return privateIdentifier(hmacKey,"portal-publication-session-v1",canonicalJson([event,who.userId,who.sessionId]));
   }
@@ -88,14 +90,16 @@ export function createPublicationService(pool:TransactionPool,controls:PortalCon
     return repo.organizer(event,who,async ctx => {
       const {head,fresh}=await ctx.state();
       checkPublicationHead(head,event);
-      return { head:publicHead(head), status:head.state==="ACTIVE" && fresh!==true ? "STALE" : head.state };
+      return { head:publicHead(head), status:head.state==="ACTIVE" && (fresh!==true || (pilot && Date.parse(head.changedAt)<pilot.issued)) ? "STALE" : head.state };
     });
   }
   async function preview(user:AuthenticatedUser,eventInput:unknown,input:unknown) {
     const event=businessId(eventInput), who=actor(user);
     record(input,[]); await controls.organizerPreview(event,who.userId);
     return repo.organizer(event,who,async ctx => {
-      const c=build(event,await ctx.preview());
+      const facts=await ctx.preview();
+      if(pilot)requireOperational(facts.source.portal.config);
+      const c=build(event,facts);
       const payload=Buffer.from(canonicalJson(manifest(event,who,c))).toString("base64url");
       return boundedDto({ token:payload+"."+mac(payload), expiresAt:c.expiresAt, head:publicHead(c.head),
         nextRevision:c.head.revision+1, nativeValidation:c.nativeValidation, actualAttendance:c.actualAttendance,
@@ -138,6 +142,7 @@ export function createPublicationService(pool:TransactionPool,controls:PortalCon
         }
         if (typeof body.token!=="string" || body.token.length>4096) throw invalid();
         const facts=await ctx.preview(), signed=verify(body.token,event,who,facts.source.now);
+        if(pilot)requireOperational(facts.source.portal.config);
         const fresh=build(event,facts);
         const exact={ ...fresh, issuedAt:signed.issuedAt, expiresAt:signed.expiresAt };
         if (canonicalJson(manifest(event,who,exact))!==canonicalJson(signed) || !fitsPublicationLimit("candidateBytes",exact))
@@ -150,7 +155,7 @@ export function createPublicationService(pool:TransactionPool,controls:PortalCon
     }
   }
   async function schedule(eventInput:unknown,secret:unknown): Promise<PersonalSchedule> {
-    const event=businessId(eventInput),hash=credentialDigest("SESSION",event,secret);
+    const event=businessId(eventInput),hash=(pilot?.digest??credentialDigest)("SESSION",event,secret);
     await controls.read(event,hash);
     const facts=await repo.own(event,hash);
     if ("hidden" in facts) {
@@ -158,6 +163,7 @@ export function createPublicationService(pool:TransactionPool,controls:PortalCon
       if (facts.hidden==="WITHDRAWAL_PENDING") return {state:facts.hidden,action:"NONE"};
       return {state:facts.hidden==="SUSPENDED"?"SUSPENDED":"STALE",action:"CONTACT_ORGANIZER"};
     }
+    if(pilot && !(Date.parse(facts.approval.publishedAt)>=pilot.issued))return {state:"STALE",action:"CONTACT_ORGANIZER"};
     const result=projectPersonalSchedule({ ...facts, basis:basis(event,facts) });
     return boundedDto(result);
   }

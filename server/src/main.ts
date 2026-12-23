@@ -67,7 +67,7 @@ async function main() {
       ? readProductionDatabaseIdentity()
       : undefined;
     if (identity) validateRuntimeConnection(config.databaseUrl, identity);
-    assertCleanDeployment();
+    const release = assertCleanDeployment();
     // The staging role has four physical leases. Reserve one for the one-shot
     // account bootstrap while the web process and its mail worker are live.
     const staging = identity?.environment === "staging";
@@ -99,7 +99,7 @@ async function main() {
       emailTasks,
       (kind) => app?.log.warn({ kind }, "Transactional email delivery failed"),
       true,
-      deployment,
+      { ...deployment, ...(release ? {release} : {}) },
     );
     app = createApp({
       production: deployment.production,

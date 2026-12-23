@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import type { TransactionPool } from "../db/transaction.ts";
-import { inTransaction, TransactionOutcomeUnknownError } from "../db/transaction.ts";
+import { portalTransaction as inTransaction } from "./transaction.ts";
+import { TransactionOutcomeUnknownError } from "../db/transaction.ts";
 import { PortalError } from "./contracts.ts";
 import { safeDatabaseFailure } from "./repository.ts";
 import { lifecycleContext } from "./lifecycle-repository.ts";

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import type { TransactionPool, TransactionDatabase } from "../db/transaction.ts";
-import { inTransaction, TransactionOutcomeUnknownError } from "../db/transaction.ts";
+import { portalTransaction as inTransaction, hasGuard } from "./transaction.ts";
+import { TransactionOutcomeUnknownError } from "../db/transaction.ts";
 import type { EventSource, PublicInfo, GroupDisplay } from "./public-config.ts";
 import type { PortalConfig } from "./model.ts";
 import { PortalError } from "./contracts.ts";
@@ -40,22 +41,37 @@ export function safeDatabaseFailure(error: unknown): never {
 
 export function createPortalRepository(pool: TransactionPool) {
   async function query(text: string, values: unknown[]) {
+    // Independent rate charges are also portal writes. The controller must
+    // still be active when the quota is debited, including after a restart.
+    if (hasGuard(pool)) {
+      try { return await inTransaction(pool, tx => tx.query(text, values)); }
+      catch (error) { return safeDatabaseFailure(error); }
+    }
     const client = await pool.connect().catch(safeDatabaseFailure);
     try { return await client.query(text, values); }
     catch (error) { return safeDatabaseFailure(error); }
     finally { client.release(); }
   }
-  async function call<T>(procedure: keyof typeof procedures, values: unknown[], write = true): Promise<T> {
+  async function call<T>(procedure: keyof typeof procedures, values: unknown[], write = true, before?: (tx:TransactionDatabase)=>Promise<void>): Promise<T> {
     const execute = async (tx: TransactionDatabase) => {
+      if (before) await before(tx);
       const row = (await tx.query(`SELECT budograph_private.${procedures[procedure]} AS result`, values)).rows[0] as { result?: T } | undefined;
       if (!row || row.result === undefined) throw new PortalError(503, "CONTROLS_UNAVAILABLE");
       return row.result;
     };
-    try { return write ? await inTransaction(pool, execute) : await execute({ query }); }
-    catch (error) { return safeDatabaseFailure(error); }
+    try { return (write || hasGuard(pool)) ? await inTransaction(pool, execute) : await execute({ query }); }
+    catch (error) {
+      if(procedure === "start" && hasGuard(pool) && (error as {code?:string})?.code === "23505")
+        throw new PortalError(409,"PASS_ALREADY_USED");
+      return safeDatabaseFailure(error);
+    }
   }
-  async function source(eventId: string, organizerUserId?: string): Promise<PortalSource | null> {
-    const row = (await query(`SELECT jsonb_build_object('id',e.id,'name',e.name,'startDate',to_char(e.start_date,'YYYY-MM-DD'),
+  async function source(eventId: string, organizerUserId?: string, tx?: TransactionDatabase): Promise<PortalSource | null> {
+    if (!tx && hasGuard(pool)) {
+      try { return await inTransaction(pool, db => source(eventId,organizerUserId,db)); }
+      catch (error) { return safeDatabaseFailure(error); }
+    }
+    const row = (await (tx ?? { query }).query(`SELECT jsonb_build_object('id',e.id,'name',e.name,'startDate',to_char(e.start_date,'YYYY-MM-DD'),
       'endDate',to_char(e.end_date,'YYYY-MM-DD'),'timeZone',e.timezone,'version',e.version,'archived',e.archived_at IS NOT NULL,
       'registrationAvailable',((e.end_date+1)::timestamp AT TIME ZONE e.timezone)+interval '168 hours'>clock_timestamp(),
       'programRevision',p.revision,'program',p.document) event,

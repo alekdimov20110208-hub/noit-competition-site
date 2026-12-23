@@ -1,5 +1,7 @@
 import { isRestorationInput,restoreResourceInTransaction,type RestorationInput,type LifecycleOutwardReceipt } from "../participant-portal/lifecycle-service.ts";
 import { lifecycleFailure } from "../participant-portal/lifecycle-repository.ts";
+import { portalMode } from "../participant-portal/profile.ts";
+import type { PortalGuard } from "../participant-portal/transaction.ts";
 import { PortalError } from "../participant-portal/contracts.ts";
 import { createHash, randomUUID } from "node:crypto";
 import type { AuthenticatedUser } from "../auth/session.ts";
@@ -103,12 +105,8 @@ export async function initializeSeminar(
     [eventId, JSON.stringify(emptyProgram())],
   );
 }
-export function createSeminarService(pool: TransactionPool) {
-  // Same local-only portal flag, default OFF; capture at service construction.
-  // No secret/configuration registry and no change to ordinary MANUAL editing.
-  const restorationEnabled=process.env.BUDOGRAPH_PARTICIPANT_PORTAL_ENABLED==="true"&&
-    ["development","test"].includes(process.env.NODE_ENV??"development")&&process.env.BUDOGRAPH_DEPLOYMENT_ENV===undefined&&
-    ["127.0.0.1","localhost","::1"].includes(process.env.HOST??"127.0.0.1");
+export function createSeminarService(pool: TransactionPool, portal: "OFF" | "LOCAL" | PortalGuard = portalMode(process.env)==="LOCAL"?"LOCAL":"OFF") {
+  const restorationEnabled=portal!=="OFF";
 
   async function authorized<T>(
     user: AuthenticatedUser,
@@ -289,7 +287,10 @@ export function createSeminarService(pool: TransactionPool) {
         if(isRestorationInput(input)){
           if(!restorationEnabled)throw new PortalError(503,"LOCAL_PORTAL_REQUIRED");
           required(state);
-          return restoreResourceInTransaction(tx,user.id,eventId,kind,entityId,method,input);
+          if(typeof portal==="object")await portal.check(tx);
+          const restored=await restoreResourceInTransaction(tx,user.id,eventId,kind,entityId,method,input);
+          if(typeof portal==="object")await portal.finish(tx);
+          return restored;
         }
 
         const s = required(state),
@@ -356,7 +357,18 @@ export function createSeminarService(pool: TransactionPool) {
         });
         return view(tx, s);
 
-    }).catch(error=>{if(isRestorationInput(input))return lifecycleFailure(error);throw error;});
+    }).catch((error: unknown) => {
+      if (isRestorationInput(input)) return lifecycleFailure(error);
+      // The portal's DERIVED roster owns the headcount. Map only its
+      // exact, already rejected manual edit, even after the global OFF switch.
+      // Preserve the writer ban and keep every other error intact.
+      if (
+        kind === "groups" && method === "PUT" &&
+        error instanceof Error && "code" in error && error.code === "P0021" &&
+        error.message === "DERIVED_WRITER_BLOCKED" && "detail" in error && error.detail === "409"
+      ) return lifecycleFailure(error);
+      throw error;
+    });
   }
   return {
     read: async (user: AuthenticatedUser, eventId: string) => {
