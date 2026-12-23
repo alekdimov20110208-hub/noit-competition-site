@@ -71,6 +71,8 @@ async function main() {
     // The staging role has four physical leases. Reserve one for the one-shot
     // account bootstrap while the web process and its mail worker are live.
     const staging = identity?.environment === "staging";
+    const traceD3 = staging && process.env.RENDER_SERVICE_ID === STAGING.service;
+    if (traceD3) process.stdout.write("[D3-S02]\n");
     pool = createDatabasePool(config, () => {
       app?.log.error(
         { dependency: "postgresql" },
@@ -90,6 +92,7 @@ async function main() {
       );
       await verifyProductionSchema(database, directory, identity?.environment ?? "production");
     }
+    if (traceD3) process.stdout.write("[D3-S03]\n");
     const { emailOperations, ...services } = createApplicationServices(
       database,
       config,
