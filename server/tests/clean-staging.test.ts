@@ -2,6 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { createHash } from "node:crypto";
 import {
   STAGING,
@@ -127,6 +128,27 @@ test("Render rejects incomplete bindings, wrong service mode and security flags"
     EMAIL_CLEANUP_PAUSED: "false",
     EMAIL_DISPATCH_PAUSED: "false",
   };
+  // Match the exact public D3 setting, including the final "m" in ".pem".
+  const blueprint = readFileSync("render.staging-d3.yaml", "utf8");
+  const path = /- key: DATABASE_TLS_CA_FILE\r?\n\s+value: (\S+)/.exec(
+    blueprint,
+  )?.[1];
+  assert.equal(path, "server/staging/fresh-ca.pem");
+  assert.equal(resolve(path), STAGING.caFile);
+  const onRender = { ...v, RENDER: "true" };
+  assert.throws(
+    () =>
+      assertCleanDeployment({
+        ...onRender,
+        DATABASE_TLS_CA_FILE: path.slice(0, -1),
+      }),
+    /\[D3-A07\]$/,
+  );
+  // A correct file passes A07, but a missing Render identity must still fail.
+  assert.throws(
+    () => assertCleanDeployment({ ...onRender, DATABASE_TLS_CA_FILE: path }),
+    STAGING.offline ? /\[D3-B01\]$/ : /\[D3-B03\]$/,
+  );
   if (STAGING.offline) assert.doesNotThrow(() => assertCleanDeployment(v));
   else assert.throws(() => assertCleanDeployment(v));
   assert.throws(() =>

@@ -153,3 +153,6 @@ docs/evidence/
 
 # PS01 local-only database, account data and private journals
 _ps01/private/
+
+# External non-source file at the Render service root. Never track it.
+/database-ca.pem
