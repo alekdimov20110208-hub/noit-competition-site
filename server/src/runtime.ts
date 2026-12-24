@@ -25,8 +25,8 @@ import { localSignupIdentity } from "./auth/signup.ts";
 
 import { pauseEmailDispatch } from "./operations/maintenance.ts";
 import {createParticipantPortalService} from "./participant-portal/service.ts";
-import {createHostedPilot,prepareController} from "./participant-portal/hosted.ts";
-import type {PilotRelease} from "./participant-portal/profile.ts";
+import {createHostedPortal} from "./participant-portal/hosted.ts";
+import type {PortalRelease} from "./participant-portal/profile.ts";
 import {verifiedD3} from "./staging/deployment.ts";
 import {STAGING} from "./staging/target.ts";
 import {validateRuntimeConnection} from "./db/identity.ts";
@@ -39,7 +39,7 @@ export function createApplicationServices(
   emailTasks: NonNullable<AuthOptions["emailTasks"]>,
   safeEmailLog: (kind: EmailKind | "outbox") => void,
   trustedClientIp = true,
-  operational: { emailDispatchPaused?: boolean; emailCleanupPaused?: boolean; release?:PilotRelease } = {},
+  operational: { emailDispatchPaused?: boolean; emailCleanupPaused?: boolean; release?:PortalRelease } = {},
 ): Pick<
   AppOptions,
   | "seminar"
@@ -54,7 +54,6 @@ export function createApplicationServices(
   | "authentication"
   | "checkDatabase"
   | "participantPortal"
-  | "portalController"
 > & {
   emailOperations?: {
     dispatch(): Promise<unknown>;
@@ -67,7 +66,7 @@ export function createApplicationServices(
   if(release) {
     if(!verifiedD3(release) || config.nodeEnv!=="production" || !config.operations || config.emailMode!=="resend" ||
        config.publicSignupEnabled!==false || config.publicAppUrl!==STAGING.origin || config.betterAuthUrl!==STAGING.origin ||
-       config.databaseTls.mode!=="verify-full" || config.participantPortalEnabled!==Boolean(release.window))
+       config.databaseTls.mode!=="verify-full" || config.participantPortalEnabled!==(release.mode==="D3_PERMANENT"))
        throw new Error("Staging portal configuration refused.");
     validateRuntimeConnection(config.databaseUrl,{environment:"staging",databaseId:STAGING.databaseId,
       projectRef:STAGING.projectRef,databaseHost:STAGING.host});
@@ -77,7 +76,7 @@ export function createApplicationServices(
       !["127.0.0.1","localhost","::1"].includes(config.host) ||
       !["127.0.0.1","localhost","[::1]"].includes(new URL(config.databaseUrl).hostname)))
       throw new Error("Isolated local participant portal controls required.");
-  const pilot = release?.window ? createHostedPilot(database,release,config.operations!.hmacKey):undefined;
+  const hosted = release?.mode==="D3_PERMANENT" ? createHostedPortal(release,config.operations!.hmacKey):undefined;
   const portalOptions=()=>({publicAppUrl:config.publicAppUrl,hmacKey:config.operations!.hmacKey,trustedNetwork:trustedClientIp});
   const controls = config.operations
     ? createSharedControls(database, config.operations.hmacKey, trustedClientIp)
@@ -113,15 +112,10 @@ export function createApplicationServices(
       "Local public signup requires durable email and shared controls.",
     );
   return {
-    ...(release?{portalController:{origin:release.origin,prepare:prepareController(database,release,config.operations!.hmacKey)}}:{}),
     ...(config.participantPortalEnabled?{participantPortal:{
       origin:config.publicAppUrl,
-      service:createParticipantPortalService(database,{...portalOptions(),...(pilot?{pilot:pilot.admin}:{})}),
-      ...(pilot?{hosted:{
-        pilot,
-        participant:(event:string,pass:string|null)=>createParticipantPortalService(database,{
-          ...portalOptions(),pilot:pilot.authorize(event,pass)}),
-      }}:{}),
+      service:createParticipantPortalService(database,{...portalOptions(),hosted}),
+      ...(hosted?{hosted}:{}),
     }}:{}),
     ...(email.dispatch && controls
       ? {
@@ -131,7 +125,7 @@ export function createApplicationServices(
           },
         }
       : {}),
-    seminar:createSeminarService(database,pilot?.admin.guard ?? (config.participantPortalEnabled?"LOCAL":"OFF")),
+    seminar:createSeminarService(database,hosted?.restoration ?? (config.participantPortalEnabled?"LOCAL":"OFF")),
     personalTemplates: createPersonalTemplateService(database),
     templates: createTemplateApplicationService(database),
     email,

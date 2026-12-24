@@ -5,12 +5,12 @@ export interface FieldPolicy {contactEmail:boolean;experienceText:boolean;prefer
 export interface PortalBlock {id:string;startAt:string;endAt:string;label:string}
 export interface GroupDisplay {groupId:string;publicName:string;description:string|null;eligibilityText:string|null;clubId:string|null}
 export interface PublicInfo {eventName:string;startDate:string;endDate:string;timeZone:string;place:string|null;disciplineLabel:string|null;clubs:{id:string;label:string}[];noticeText:string}
-export interface PublicPortal extends PublicInfo {syntheticAlias?:string;returningPass?:boolean;passExpiresAt?:string;eventId:string;availability:PortalAvailability;canStart:boolean;configVersion:number;noticeVersion:number;block:PortalBlock;fieldPolicy:FieldPolicy;groups:GroupDisplay[]}
+export interface PublicPortal extends PublicInfo {permanent?:boolean;eventId:string;availability:PortalAvailability;canStart:boolean;configVersion:number;noticeVersion:number;block:PortalBlock;fieldPolicy:FieldPolicy;groups:GroupDisplay[]}
 export interface OwnAccess {requestId:string;requestVersion:number;workflow:"DRAFT"|"PENDING"|"READY_FOR_CUTOVER"|"CLOSED";latestRevision:number|null;sessionVersion:number;codeVersion:number;expiresAt:string;absoluteExpiresAt:string;accessState:"ACTIVE";participationVersion?:number|null;pendingRevision?:number|null;acceptedRevision?:number|null;participationStatus?:"ACTIVE"|"REMOVED"|null;lastDecision?:"NONE"|"REJECTED"|"ACCEPTED"|"REMOVED"|"DUPLICATE";canResubmit?:boolean}
 export interface Declaration {displayName:string;clubId:string;blockId:string;adultAttestation:true;noticeVersion:number;contactEmail:string|null;experienceText:string|null;preferredGroupId:string|null;personalEquipment:{kind:"jo"|"bokken"|"other";quantity:number;otherLabel:string|null}[]}
 export interface InitialIntent {expectedRequestVersion:number;expectedConfigVersion:number;privateCodeSaved:true;declaration:Declaration;operationKey:string}
 export interface PortalConfiguration {expectedConfigVersion:number|null;expectedEventVersion:number;expectedProgramRevision:number;config:{block:PortalBlock;allowedGroupIds:string[];disciplineKey:string|null;fieldPolicy:FieldPolicy};groupDisplay:Omit<GroupDisplay,"clubId">[];publicInfo:{place:string|null;disciplineLabel:string|null;noticeText:string};operationKey:string}
-export interface AdminConfiguration {openingBlocker?:"NATIVE_INPUT_UNAVAILABLE"|"CONFIG_REFRESH_REQUIRED"|null;syntheticOnly?:boolean;eventId:string;eventName:string;startDate:string;endDate:string;timeZone:string;eventVersion:number;programRevision:number;publicUrl:string;groups:{id:string;label:string;clubId:string|null;clubLabel:string;compositionConfirmed:boolean;clubConfirmed:boolean}[];state:null|{config:PortalConfiguration["config"]&{version:number;availability:PortalAvailability};publicEntryEnabled:boolean;sourceEventVersion:number;sourceProgramRevision:number;publicInfo:PublicInfo;groupDisplay:Omit<GroupDisplay,"clubId">[]}}
+export interface AdminConfiguration {openingBlocker?:"NATIVE_INPUT_UNAVAILABLE"|"CONFIG_REFRESH_REQUIRED"|null;permanent?:boolean;historical?:boolean;eventId:string;eventName:string;startDate:string;endDate:string;timeZone:string;eventVersion:number;programRevision:number;publicUrl:string;groups:{id:string;label:string;clubId:string|null;clubLabel:string;compositionConfirmed:boolean;clubConfirmed:boolean}[];state:null|{config:PortalConfiguration["config"]&{version:number;availability:PortalAvailability};publicEntryEnabled:boolean;sourceEventVersion:number;sourceProgramRevision:number;publicInfo:PublicInfo;groupDisplay:Omit<GroupDisplay,"clubId">[]}}
 export interface Receipt {outcome:"UNKNOWN"|"COMMITTED";effect?:{requestId?:string;revision?:number;requestVersion?:number;workflow?:OwnAccess["workflow"];configVersion?:number;sessionVersion?:number;expiresAt?:string}}
 export class PortalClientError extends Error {
  readonly status:number;readonly code:string;readonly uncertain:boolean;readonly retryAfter:number|null;
@@ -110,7 +110,7 @@ export function portalApi(event:string,fetcher:typeof fetch=globalThis.fetch){
    let value:unknown;try{value=JSON.parse(text);}catch{throw new PortalClientError(503,"OUTCOME_UNKNOWN",method!=="GET");}
    if(!response.ok){const code=(value as {code?:unknown})?.code;throw new PortalClientError(response.status,typeof code==="string"&&/^[A-Z_]{1,64}$/.test(code)?code:"UNAVAILABLE",method!=="GET"&&response.status>=500,Number(response.headers.get("retry-after"))||null);}
    if(typeof window!=="undefined"&&typeof BroadcastChannel==="function"&&
-     ["/access/exchange","/access/start","/access/logout","/access/pass"].includes(suffix)){
+     ["/access/exchange","/access/start","/access/logout"].includes(suffix)){
     try{
      const channel=new BroadcastChannel("budograph:private-session");
      channel.postMessage({kind:"invalidate",from:portalTab});channel.close();
@@ -125,17 +125,14 @@ export function portalApi(event:string,fetcher:typeof fetch=globalThis.fetch){
    const value=await request<unknown>("/navigation");
    if(!value||typeof value!=="object"||Array.isArray(value))throw new PortalClientError(503,"UNAVAILABLE");
    const v=value as Record<string,unknown>;
-   if(Object.keys(v).sort().join(",")!==(v.syntheticOnly===true?"available,eventId,syntheticOnly":"available,eventId")||v.eventId!==event.toLowerCase()||typeof v.available!=="boolean")throw new PortalClientError(503,"UNAVAILABLE");
-   return {eventId:v.eventId,available:v.available,...(v.syntheticOnly===true?{syntheticOnly:true}:{})};
+   if(Object.keys(v).sort().join(",")!==(v.historical===true?"available,eventId,historical":"available,eventId")||v.eventId!==event.toLowerCase()||typeof v.available!=="boolean")throw new PortalClientError(503,"UNAVAILABLE");
+   return {eventId:v.eventId,available:v.available,...(v.historical===true?{historical:true}:{})};
   },
-  controller:()=>request<{authorization:string;expiresAt:string}>("/window","POST",{acknowledgeSynthetic:true}),
-  invite:(expectedConfigVersion:number,requestId:string|null)=>request<{pass:string;expiresAt:string}>("/admin/passes","POST",{expectedConfigVersion,requestId,acknowledgeSynthetic:true}),
-  redeem:(pass:string)=>request<{admitted:boolean}>("/access/pass","POST",{pass}),
-  information:()=>request<PublicPortal|{availability:"UNAVAILABLE";canStart:false}>(""),
+  information:()=>request<PublicPortal|{availability:"UNAVAILABLE"|"CLOSED";canStart:false;configVersion?:number}>(""),
   admin:()=>request<AdminConfiguration>("/admin/config"),
   configure:(intent:PortalConfiguration)=>request<{configVersion:number;replayed:boolean}>("/admin/config","PUT",intent),
-  availability:(intent:{expectedConfigVersion:number;availability:PortalAvailability;operationKey:string})=>request<{configVersion:number;replayed:boolean}>("/admin/availability","POST",intent),
-  start:(version:number)=>request<OwnAccess&{privateCode:string}>("/access/start","POST",{expectedConfigVersion:version}),
+  availability:(intent:{expectedConfigVersion:number;availability:PortalAvailability;operationKey:string;noticeApproved?:boolean})=>request<{configVersion:number;replayed:boolean}>("/admin/availability","POST",intent),
+  start:(version:number,permanent=false)=>request<OwnAccess&{privateCode:string}>("/access/start","POST",{expectedConfigVersion:version,...(permanent?{operationKey:crypto.randomUUID()}:{})}),
   exchange:(code:string)=>request<OwnAccess>("/access/exchange","POST",{code}),
   self:(signal?:AbortSignal)=>request<OwnAccess>("/self","GET",undefined,signal),
   schedule:async(signal?:AbortSignal)=>verifySchedule(await request<unknown>("/self/schedule","GET",undefined,signal)),
@@ -151,8 +148,8 @@ export function portalApi(event:string,fetcher:typeof fetch=globalThis.fetch){
 export async function organizerDestinations(signal:AbortSignal){
   const res=await fetch("/api/participant-portal/navigation",{signal,credentials:"same-origin",redirect:"error",referrerPolicy:"no-referrer",cache:"no-store"});
   if(!res.ok)throw new PortalClientError(res.status,"UNAVAILABLE");
-  const result=await res.json() as {available:string[];canPrepareWindow:boolean};
+  const result=await res.json() as {available:string[]};
   if(!Array.isArray(result?.available)||result.available.some(id=>typeof id!=="string" || !uuid.test(id))||
-     typeof result.canPrepareWindow!=="boolean")throw new PortalClientError(503,"UNAVAILABLE");
+     Object.keys(result).length!==1)throw new PortalClientError(503,"UNAVAILABLE");
   return result;
 }

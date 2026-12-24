@@ -1,6 +1,6 @@
 import { isIP } from "node:net";
 import { EnvironmentError } from "./environment-error.ts";
-import { portalMode, readWindow } from "../participant-portal/profile.ts";
+import { portalMode } from "../participant-portal/profile.ts";
 import { assertCleanDeployment } from "../staging/deployment.ts";
 import { readProductionDatabaseIdentity, validateRuntimeConnection } from "../db/identity.ts";
 import {
@@ -170,9 +170,9 @@ export function readServerEnv(
   const mode = portalMode(environment);
   if (!mode || (mode === "LOCAL" && !["127.0.0.1", "localhost", "[::1]"].includes(new URL(database.databaseUrl).hostname)))
     throw new EnvironmentError("Participant Portal requires isolated local testing or explicit D3 approval.");
-  const approved = mode === "D3" ? assertCleanDeployment(environment) : undefined;
-  if (mode === "D3") {
-    if (!approved?.window) throw new EnvironmentError("D3 approval unavailable.");
+  const approved = mode === "D3_PERMANENT" ? assertCleanDeployment(environment) : undefined;
+  if (mode === "D3_PERMANENT") {
+    if (approved?.mode !== "D3_PERMANENT") throw new EnvironmentError("D3 approval unavailable.");
     validateRuntimeConnection(database.databaseUrl, readProductionDatabaseIdentity(environment));
   }
   if (
@@ -283,8 +283,6 @@ export function readServerEnv(
     } catch (error) {
       throw new EnvironmentError((error as Error).message);
     }
-    if (mode === "D3" && (!operations || !approved || !readWindow(approved,operations.hmacKey)))
-      throw new EnvironmentError("Invalid D3 pilot approval.");
     if (portal === "true" && !operations)
       throw new EnvironmentError("Participant Portal requires the existing validated shared-control secrets.");
     return Object.freeze({

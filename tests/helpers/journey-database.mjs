@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Only the Windows runner may provision the disposable loopback PG17 fixture.
 // No externally supplied connection URL, application URL, session or participant.
+import { boundDatabaseQueue } from "../../server/src/db/lease.ts";
 import assert from "node:assert/strict";
 import { readFileSync, realpathSync } from "node:fs";
 import { resolve, join } from "node:path";
@@ -159,9 +160,15 @@ function poolFor(t, owner = null) {
     },
     max: owner ? 1 : 3,
     connectionTimeoutMillis: 5000,
-    statement_timeout: 12000,
+    ...(owner
+      ? { statement_timeout: 12000 }
+      : {
+          idleTimeoutMillis: 30000,
+          statement_timeout: 10000,
+          query_timeout: 12000,
+        }),
     idle_in_transaction_session_timeout: 15000,
-    application_name: "BudoGraph-PORTAL-HOSTED-02",
+    application_name: "BudoGraph-PORTAL-HOSTED-04",
     async onConnect(client) {
       const result =
         await client.query(`SELECT current_database() db, current_user role, session_user actor,
@@ -194,6 +201,7 @@ function poolFor(t, owner = null) {
       }
     },
   });
+  if (!owner) boundDatabaseQueue(db, 64);
   if (!owner)
     guardProductionDatabasePool(
       db,

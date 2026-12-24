@@ -23,6 +23,7 @@ if (
   process.env.BUDOGRAPH_DEPLOYMENT_ENV
 )
   throw Error("Local test worker only");
+const peak = { leases: 0, waiting: 0, acquired: 0 };
 let pool,
   web,
   app,
@@ -41,7 +42,8 @@ try {
       port,
       operational,
       accounts,
-      controller,
+      enabled,
+      historicalReference,
       compiled,
       baseline,
     },
@@ -116,6 +118,11 @@ try {
   );
   phase = "schema";
   pool = await runtime(target);
+  pool.on("acquire", () => {
+    peak.leases = Math.max(peak.leases, pool.totalCount);
+    peak.waiting = Math.max(peak.waiting, pool.waitingCount);
+    peak.acquired++;
+  });
   phase = "account fixture";
   if (accounts) {
     const inbox = [];
@@ -170,7 +177,8 @@ try {
       guardChecks,
       baseline,
       pool,
-      window: controller,
+      enabled,
+      historicalReference,
       compiled,
       config,
       operational,
@@ -211,7 +219,7 @@ try {
     hosted,
     compiled: !!compiled,
     baseline: !!baseline,
-    enabled: !hosted || !!controller,
+    enabled: !hosted || enabled,
     guardChecks,
   });
   const [command] = await once(process, "message");
@@ -239,7 +247,7 @@ try {
   if (emailTasks) await emailTasks.drain();
   if (pool) await pool.end();
   if (process.connected) {
-    process.send({ closed: true, logCount, outside });
+    process.send({ closed: true, logCount, outside, peak });
     process.disconnect();
   }
 }

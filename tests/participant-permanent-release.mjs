@@ -22,7 +22,6 @@ import {
   assertCleanDeployment,
   verifiedD3,
 } from "../server/dist/src/staging/deployment.js";
-import { issueWindow } from "../server/dist/src/participant-portal/profile.js";
 import { readServerEnv } from "../server/dist/src/config/env.js";
 import { readDeploymentEnv } from "../server/dist/src/config/deployment.js";
 import {
@@ -109,12 +108,7 @@ async function inspect() {
     source: receipt.sourceSha256,
     origin: STAGING.origin,
   };
-  const reference = issueWindow(
-    release,
-    operations.RATE_LIMIT_HMAC_KEY,
-    randomUUID(),
-  ).authorization;
-  const on = renderInputs(receipt, operations, reference);
+  const on = renderInputs(receipt, operations, true);
   const different = "0".repeat(40);
   const bad = [
     ["A01", { BUDOGRAPH_DEPLOYMENT_ENV: "production" }],
@@ -160,18 +154,26 @@ async function inspect() {
       mustFail(
         mode + "." + code,
         () => assertCleanDeployment({ ...env, ...change }),
-        code,
+        mode === "D3" && ["B02", "B05"].includes(code) ? "A10" : code,
       );
   }
   for (const [id, change] of [
-    ["one-flag", { ...off, BUDOGRAPH_PARTICIPANT_PORTAL_ENABLED: "true" }],
-    ["no-profile", { ...on, BUDOGRAPH_PORTAL_PROFILE: undefined }],
-    ["no-approval", { ...on, BUDOGRAPH_PORTAL_WINDOW: undefined }],
-    ["untrusted-proxy", { ...on, TRUSTED_PROXY_IPS: "127.0.0.1" }],
     [
-      "stale-material",
-      { ...on, BUDOGRAPH_PARTICIPANT_PORTAL_ENABLED: "false" },
+      "legacy-off",
+      { ...off, BUDOGRAPH_PORTAL_PROFILE: "d3-aikido-synthetic-v1" },
     ],
+    [
+      "legacy-on",
+      { ...on, BUDOGRAPH_PORTAL_PROFILE: "d3-aikido-synthetic-v1" },
+    ],
+    ["legacy-reference", { ...on, BUDOGRAPH_PORTAL_WINDOW: "" }],
+    ["vercel", { ...on, VERCEL: "1" }],
+    [
+      "another-mode",
+      { ...on, BUDOGRAPH_PARTICIPANT_PORTAL_PROFILE: "override" },
+    ],
+    ["untrusted-proxy", { ...on, TRUSTED_PROXY_IPS: "127.0.0.1" }],
+    ["stale-material", { ...off, BUDOGRAPH_PORTAL_WINDOW: "old" }],
     ["unrecognized-option", { ...on, BUDOGRAPH_PORTAL_TEST: "true" }],
     ["bad-profile", { ...on, BUDOGRAPH_PORTAL_PROFILE: "all-users" }],
   ])
@@ -184,7 +186,10 @@ async function inspect() {
       BUDOGRAPH_DEPLOYMENT_ENV: "production",
     }),
   );
-  verify("not-issued-object", !verifiedD3({ ...release, window: reference }));
+  verify(
+    "not-issued-object",
+    !verifiedD3({ ...release, mode: "D3_PERMANENT" }),
+  );
   if (pre) {
     mustFail("OFF.C02", () => assertCleanDeployment(off), "C02");
     mustFail("D3.C02", () => assertCleanDeployment(on), "C02");
@@ -215,6 +220,8 @@ async function inspect() {
         readDeploymentEnv(env).trustedProxyIps.length === 0 &&
         identity.databaseId === STAGING.databaseId &&
         identity.environment === "staging" &&
+        !Object.hasOwn(approval, "window") &&
+        approval.mode === (mode === "D3" ? "D3_PERMANENT" : "OFF") &&
         approval.commit === release.commit &&
         approval.source === release.source,
     );
@@ -236,7 +243,7 @@ async function inspect() {
       // Negative-only cases. A temporary copy holds the exact compiler
       // output plus one corrupted field. Never touch the real build.
       const parent = realpathSync(tmpdir());
-      const temp = mkdtempSync(join(parent, "ph02-refusal-"));
+      const temp = mkdtempSync(join(parent, "ph04-refusal-"));
       const target = join(temp, "dist");
       const write = (path, data) => {
         mkdirSync(dirname(path), { recursive: true });
@@ -277,7 +284,7 @@ async function inspect() {
         assert(
           dirname(temp) === parent &&
             realpathSync(temp) === temp &&
-            /^ph02-refusal-[a-zA-Z0-9]{6}$/.test(basename(temp)),
+            /^ph04-refusal-[a-zA-Z0-9]{6}$/.test(basename(temp)),
         );
         rmSync(temp, { recursive: true });
       }
@@ -298,34 +305,20 @@ async function inspect() {
       readServerEnv({ ...on, DATABASE_URL: target.toString() }),
     );
   }
-  const badMac = reference.slice(0, -1) + (reference.endsWith("a") ? "b" : "a");
-  for (const [tag, value] of [
-    ["tamper", badMac],
+  for (const [label, extra] of [
     [
-      "different-build",
-      issueWindow(
-        { ...release, commit: different },
-        operations.RATE_LIMIT_HMAC_KEY,
-        randomUUID(),
-      ).authorization,
+      "both",
+      {
+        BUDOGRAPH_PORTAL_PROFILE: "d3-aikido-synthetic-v1",
+        BUDOGRAPH_PORTAL_WINDOW: "old",
+      },
     ],
-    [
-      "different-source",
-      issueWindow(
-        { ...release, source: "c".repeat(64) },
-        operations.RATE_LIMIT_HMAC_KEY,
-        randomUUID(),
-      ).authorization,
-    ],
-    [
-      "different-secret",
-      issueWindow(release, random(), randomUUID()).authorization,
-    ],
-  ]) {
-    mustFail("reference." + tag, () =>
-      readServerEnv({ ...on, BUDOGRAPH_PORTAL_WINDOW: value }),
+    ["empty", { BUDOGRAPH_PORTAL_PROFILE: "" }],
+    ["removed", { BUDOGRAPH_PORTAL_WINDOW: "old" }],
+  ])
+    mustFail("forbidden-legacy." + label, () =>
+      readServerEnv({ ...on, ...extra }),
     );
-  }
   const ok = readServerEnv(on),
     genuine = assertCleanDeployment(on);
   const noIO = () => {

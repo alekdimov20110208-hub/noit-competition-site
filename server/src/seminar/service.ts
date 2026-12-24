@@ -1,7 +1,7 @@
 import { isRestorationInput,restoreResourceInTransaction,type RestorationInput,type LifecycleOutwardReceipt } from "../participant-portal/lifecycle-service.ts";
 import { lifecycleFailure } from "../participant-portal/lifecycle-repository.ts";
 import { portalMode } from "../participant-portal/profile.ts";
-import type { PortalGuard } from "../participant-portal/transaction.ts";
+import type { HostedPortal } from "../participant-portal/hosted.ts";
 import { PortalError } from "../participant-portal/contracts.ts";
 import { createHash, randomUUID } from "node:crypto";
 import type { AuthenticatedUser } from "../auth/session.ts";
@@ -105,7 +105,7 @@ export async function initializeSeminar(
     [eventId, JSON.stringify(emptyProgram())],
   );
 }
-export function createSeminarService(pool: TransactionPool, portal: "OFF" | "LOCAL" | PortalGuard = portalMode(process.env)==="LOCAL"?"LOCAL":"OFF") {
+export function createSeminarService(pool: TransactionPool, portal: "OFF" | "LOCAL" | HostedPortal["restoration"] = portalMode(process.env)==="LOCAL"?"LOCAL":"OFF") {
   const restorationEnabled=portal!=="OFF";
 
   async function authorized<T>(
@@ -287,9 +287,8 @@ export function createSeminarService(pool: TransactionPool, portal: "OFF" | "LOC
         if(isRestorationInput(input)){
           if(!restorationEnabled)throw new PortalError(503,"LOCAL_PORTAL_REQUIRED");
           required(state);
-          if(typeof portal==="object")await portal.check(tx);
+          if(typeof portal==="function")await portal(tx,eventId);
           const restored=await restoreResourceInTransaction(tx,user.id,eventId,kind,entityId,method,input);
-          if(typeof portal==="object")await portal.finish(tx);
           return restored;
         }
 

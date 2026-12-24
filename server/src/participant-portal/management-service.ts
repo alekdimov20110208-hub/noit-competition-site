@@ -2,7 +2,7 @@
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import type { TransactionPool } from "../db/transaction.ts";
 import type { AuthenticatedUser } from "../auth/session.ts";
-import type { PilotScope } from "./hosted.ts";
+import type { HostedPortal } from "./hosted.ts";
 import { privateIdentifier } from "../operations/crypto.ts";
 import { createPortalRepository } from "./repository.ts";
 import { createPortalControls } from "./rate-controls.ts";
@@ -103,10 +103,10 @@ function operationalRows(snapshot: ManagementSnapshot, source: LifecycleSource) 
   return { ...snapshot, items };
 }
 
-export function createParticipantManagementService(pool: TransactionPool, options: {hmacKey:string;trustedNetwork:boolean;pilot?:PilotScope;now?:()=>number}) {
+export function createParticipantManagementService(pool: TransactionPool, options: {hmacKey:string;trustedNetwork:boolean;hosted?:HostedPortal;now?:()=>number}) {
   const sourceRepo = createPortalRepository(pool), repo = createManagementRepository(pool);
   const controls = createPortalControls(sourceRepo,options.hmacKey,options.trustedNetwork), now = options.now ?? Date.now;
-  const sign = (payload: string) => privateIdentifier(options.hmacKey,"participant-management-preview-v1",options.pilot?options.pilot.binding+":"+payload:payload);
+  const sign = (payload: string) => privateIdentifier(options.hmacKey,"participant-management-preview-v1",options.hosted?options.hosted.binding+":"+payload:payload);
   async function principal(user: AuthenticatedUser, eventInput: unknown) {
     if (!user?.id) throw new PortalError(401,"ACCESS_UNAVAILABLE");
     const event = businessId(eventInput), source = await sourceRepo.source(event,user.id);

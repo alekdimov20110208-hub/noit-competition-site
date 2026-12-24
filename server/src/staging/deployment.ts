@@ -3,10 +3,10 @@ import { resolve } from "node:path";
 import { EnvironmentError } from "../config/environment-error.ts";
 import { STAGING } from "./target.ts";
 
-import { portalMode, type PilotRelease } from "../participant-portal/profile.ts";
+import { portalMode, type PortalRelease } from "../participant-portal/profile.ts";
 
-const verified = new WeakSet<PilotRelease>();
-export function verifiedD3(release: PilotRelease) {
+const verified = new WeakSet<PortalRelease>();
+export function verifiedD3(release: PortalRelease) {
   return verified.has(release);
 }
 
@@ -41,7 +41,7 @@ export function assertCleanDeployment(env: Readonly<NodeJS.ProcessEnv> = process
   if (env.BETTER_AUTH_URL !== STAGING.origin) refuse("A09");
   const mode = portalMode(env);
   if (!(mode === "OFF" && env.BUDOGRAPH_PARTICIPANT_PORTAL_ENABLED === "false") &&
-      !(mode === "D3" && !STAGING.offline && render)) refuse("A10");
+      !(mode === "D3_PERMANENT" && !STAGING.offline && render)) refuse("A10");
   if (env.BUDOGRAPH_PUBLIC_SIGNUP_ENABLED !== "false") refuse("A11");
   if (env.REMINDER_WORKER_ENABLED !== "false") refuse("A12");
   if (env.EMAIL_MODE !== "resend") refuse("A13");
@@ -85,11 +85,11 @@ export function assertCleanDeployment(env: Readonly<NodeJS.ProcessEnv> = process
     refuse("C04");
   if (receipt.node !== "v24.16.0") refuse("C05");
   if (receipt.packageManager !== "pnpm@11.9.0") refuse("C06");
-  const release: PilotRelease = Object.freeze({
+  const release: PortalRelease = Object.freeze({
     origin: STAGING.origin,
     commit: env.RENDER_GIT_COMMIT!,
     source: env.BUDOGRAPH_EXPECTED_SOURCE_SHA256!,
-    ...(mode === "D3" ? { window: env.BUDOGRAPH_PORTAL_WINDOW! } : {}),
+    mode: mode === "D3_PERMANENT" ? mode : "OFF",
   });
   verified.add(release);
   return release;

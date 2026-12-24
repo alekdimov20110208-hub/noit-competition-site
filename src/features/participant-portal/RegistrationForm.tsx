@@ -7,7 +7,7 @@ import type {Declaration,PublicPortal} from "../../services/participantPortal.ts
 import {compatibleGroups,validateDeclaration} from "./state.ts";
 
 export function RegistrationForm({info,busy,onSubmit,correction=false}:{correction?:boolean;info:PublicPortal;busy:boolean;onSubmit:(declaration:Declaration)=>void}){
- const {t,language}=useI18n(),[name,setName]=useState(info.syntheticAlias??""),[club,setClub]=useState(info.clubs[0]?.id??""),[adult,setAdult]=useState(false),[email,setEmail]=useState(""),[experience,setExperience]=useState(""),[preference,setPreference]=useState(""),[jo,setJo]=useState(0),[bokken,setBokken]=useState(0),[other,setOther]=useState(""),[otherQuantity,setOtherQuantity]=useState(0),[errors,setErrors]=useState<string[]>([]),summary=useRef<HTMLDivElement>(null);
+ const {t,language}=useI18n(),[name,setName]=useState(""),[club,setClub]=useState(info.clubs[0]?.id??""),[adult,setAdult]=useState(false),[email,setEmail]=useState(""),[experience,setExperience]=useState(""),[preference,setPreference]=useState(""),[jo,setJo]=useState(0),[bokken,setBokken]=useState(0),[other,setOther]=useState(""),[otherQuantity,setOtherQuantity]=useState(0),[errors,setErrors]=useState<string[]>([]),summary=useRef<HTMLDivElement>(null);
  const groups=compatibleGroups(info,club),policy=info.fieldPolicy;
  const nameInput=useRef<HTMLInputElement>(null);
  useEffect(()=>{nameInput.current?.focus();},[]);
@@ -29,7 +29,7 @@ export function RegistrationForm({info,busy,onSubmit,correction=false}:{correcti
    <section className="portal-form-section" aria-labelledby="portal-personal-title">
     <h3 id="portal-personal-title"><UserRound size={18} aria-hidden="true"/>{t("portal.personalDetails")}</h3>
     <div className="portal-form-grid">
-     <div className="portal-field"><label htmlFor="portal-name">{t(info.syntheticAlias?"pilot.alias":"portal.name")}</label><input id="portal-name" readOnly={!!info.syntheticAlias} ref={nameInput} value={name} onChange={e=>setName(e.target.value)} maxLength={120} required autoComplete="off" aria-invalid={errors.includes("name")} aria-describedby={err("name")}/></div>
+     <div className="portal-field"><label htmlFor="portal-name">{t("portal.name")}</label><input id="portal-name" ref={nameInput} value={name} onChange={e=>setName(e.target.value)} maxLength={120} required autoComplete="off" aria-invalid={errors.includes("name")} aria-describedby={err("name")}/></div>
      {info.clubs.length>1?<BudoSelect id="portal-club" label={t("portal.club")} value={club} options={info.clubs.map(c=>({value:c.id,label:c.label}))} onChange={value=>{setClub(value);setPreference("");}} invalid={errors.includes("club")} describedBy={err("club")}/>:<div className="portal-field"><span className="portal-field-label">{t("portal.club")}</span><p className="portal-readonly">{info.clubs[0]?.label}</p></div>}
     </div>
    </section>
@@ -44,7 +44,7 @@ export function RegistrationForm({info,busy,onSubmit,correction=false}:{correcti
     {policy.experienceText?<div className="portal-field"><label htmlFor="portal-experience">{t("portal.experience")}</label><input id="portal-experience" value={experience} onChange={e=>setExperience(e.target.value)} maxLength={64} autoComplete="off"/></div>:null}
    </div></section>:null}
    {policy.personalEquipment?<details className="portal-disclosure"><summary><Backpack size={18} aria-hidden="true"/><span>{t("portal.equipment")}</span><ChevronDown size={18} aria-hidden="true"/></summary><div className="portal-disclosure-body"><fieldset><legend className="sr-only">{t("portal.equipment")}</legend><div className="portal-equipment-grid">{([{id:"jo",value:jo,set:setJo},{id:"bokken",value:bokken,set:setBokken},{id:"otherQuantity",value:otherQuantity,set:setOtherQuantity}] as const).map(f=><label key={f.id}>{t(("portal."+f.id) as MessageKey)}<input type="number" min={0} max={99} step={1} value={f.value} onChange={e=>f.set(Math.max(0,Math.min(99,Math.floor(Number(e.target.value)||0))))}/></label>)}</div><label htmlFor="portal-other">{t("portal.other")}</label><input id="portal-other" value={other} maxLength={32} onChange={e=>setOther(e.target.value)} autoComplete="off"/></fieldset></div></details>:null}
-   <section className="portal-information" aria-labelledby="portal-notice"><h3 id="portal-notice"><ShieldCheck size={18} aria-hidden="true"/>{t("portal.notice")}</h3><p className="portal-prewrap">{info.noticeText}</p></section>
+   <section className="portal-information" aria-labelledby="portal-notice"><h3 id="portal-notice"><ShieldCheck size={18} aria-hidden="true"/>{t("portal.notice")} · v{info.noticeVersion}</h3><p className="portal-prewrap">{info.noticeText}</p></section>
    <label className="portal-check portal-attestation"><input id="portal-adult" className="budo-checkbox" type="checkbox" checked={adult} onChange={e=>setAdult(e.target.checked)} required aria-invalid={errors.includes("adult")} aria-describedby={err("adult")}/><span>{t("portal.adult")}</span></label>
    <div className="portal-submit-row"><button className="button button--primary" type="submit" disabled={busy||!info.canStart||!groups.length}><Send size={17} aria-hidden="true"/>{busy?t("portal.loading"):correction?(language==="bg"?"Изпрати корекция":"Send correction"):t("portal.submit")}</button><p className="portal-secondary">{t("portal.privacyNote")}</p></div>
   </fieldset>

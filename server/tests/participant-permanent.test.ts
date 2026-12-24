@@ -3,22 +3,22 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
+import { portalMode } from "../src/participant-portal/profile.ts";
 import {
-  issueWindow,
-  pilotDuration,
-  pilotProfile,
-  portalMode,
-  readWindow,
-} from "../src/participant-portal/profile.ts";
-import {
-  testerCookie,
-  testerHeader,
-  createHostedPilot,
+  createHostedPortal,
   admission,
+  currentContract,
+  hostedNotice,
 } from "../src/participant-portal/hosted.ts";
 import {
+  credentialDigest,
+  newPrivateSecret,
+  participantCookie,
+  sessionCookie,
+} from "../src/participant-portal/access.ts";
+import {
   supported,
-  onlySynthetic,
+  requireMinimalDeclaration,
   requireOperational,
 } from "../src/participant-portal/eligibility.ts";
 import type {
@@ -35,6 +35,7 @@ const key = () => randomBytes(32).toString("base64");
 const id = () => randomUUID();
 const release = {
   origin: STAGING.origin,
+  mode: "D3_PERMANENT" as const,
   source: "unreleased-test",
   commit: "unreleased-test",
 };
@@ -43,11 +44,6 @@ const staging = {
   NODE_ENV: "production",
   BUDOGRAPH_DEPLOYMENT_ENV: "staging",
   ...enabled,
-};
-const noDatabase = {
-  connect: async () => {
-    throw Error("unexpected database call");
-  },
 };
 const no = { code: "CONTROLS_UNAVAILABLE" };
 
@@ -69,136 +65,117 @@ test("absent or explicit OFF never mounts a portal", () => {
   );
 });
 
-test("incomplete or conflicting combinations are refused, including local labels on hosts", () => {
-  const flags = {
-    BUDOGRAPH_PORTAL_PROFILE: pilotProfile,
-    BUDOGRAPH_PORTAL_WINDOW: issueWindow(release, key(), id()).authorization,
-  };
-  assert.equal(portalMode({ ...staging, ...flags }), "D3");
+test("D3 requires the exact release path and forbids every retired setting", () => {
+  const d3 = { ...staging, RENDER: "true", IS_PULL_REQUEST: "false" };
+  assert.equal(portalMode(d3), "D3_PERMANENT");
   assert.equal(portalMode({ ...enabled, HOST: "127.0.0.1" }), "LOCAL");
-  for (const config of [
+  assert.throws(() => assertCleanDeployment(d3));
+  for (const bad of [
     staging,
-    { ...enabled, HOST: "0.0.0.0" },
-    { ...enabled, RENDER: "true" },
-    { ...enabled, RENDER_SERVICE_ID: STAGING.service },
+    { ...d3, IS_PULL_REQUEST: "true" },
+    { ...d3, VERCEL: "1" },
+    { ...d3, TRUSTED_PROXY_IPS: "127.0.0.1" },
+    { ...d3, BUDOGRAPH_PORTAL_WINDOW: "" },
+    { ...d3, BUDOGRAPH_PORTAL_PROFILE: "d3-aikido-synthetic-v1" },
+    { ...d3, BUDOGRAPH_PORTAL_TEST: "true" },
+    { ...d3, BUDOGRAPH_PARTICIPANT_PORTAL_MODE: "test" },
     { ...enabled, NODE_ENV: "production" },
-    { ...staging, BUDOGRAPH_PORTAL_PROFILE: pilotProfile },
-    { ...staging, BUDOGRAPH_PORTAL_WINDOW: flags.BUDOGRAPH_PORTAL_WINDOW },
-    { ...staging, ...flags, BUDOGRAPH_DEPLOYMENT_ENV: "production" },
-    { ...staging, ...flags, TRUSTED_PROXY_IPS: "127.0.0.1" },
-    { ...staging, ...flags, BUDOGRAPH_PORTAL_MODE: "override" },
-    { ...staging, ...flags, BUDOGRAPH_PORTAL_PROFILE: "draft" },
-    { ...staging, ...flags, BUDOGRAPH_PARTICIPANT_PORTAL_ENABLED: "false" },
-    { ...staging, ...flags, BUDOGRAPH_PORTAL_WINDOW: "on" },
+    { ...enabled, HOST: "0.0.0.0" },
+    { ...enabled, RENDER_SERVICE_ID: "unknown" },
+    { ...enabled, VERCEL_ENV: "preview" },
     {
-      ...staging,
-      ...flags,
-      BUDOGRAPH_PORTAL_WINDOW: flags.BUDOGRAPH_PORTAL_WINDOW + "\n",
+      BUDOGRAPH_PARTICIPANT_PORTAL_ENABLED: "false",
+      BUDOGRAPH_PORTAL_WINDOW: "old",
     },
-    { ...enabled, ...flags },
-  ]) {
-    assert.equal(portalMode(config), null);
-  }
-});
-
-test("window is a signed, short-lived, session-specific, non-login release reference", () => {
-  const hmac = key(),
-    session = id();
-  const result = issueWindow(release, hmac, session);
-  const grant = { ...release, window: result.authorization };
-  assert(!JSON.stringify(result).includes(session));
-  assert(!JSON.stringify(result).includes(hmac));
-  const parsed = readWindow(grant, hmac);
-  assert(
-    parsed &&
-      parsed.expires - parsed.issued === pilotDuration &&
-      parsed.expires === Date.parse(result.expiresAt),
-  );
-  assert.notEqual(
-    issueWindow(release, hmac, id()).authorization,
-    result.authorization,
-  );
-  for (const changed of [
-    { commit: id() },
-    { source: id() },
-    { origin: "https://other.invalid" },
-    { window: "" },
-    { window: grant.window.replace(/.$/, (c) => (c === "0" ? "1" : "0")) },
-    { window: grant.window.replace(/^\d{13}/, String(parsed.issued + 1)) },
-  ]) {
-    assert.equal(readWindow({ ...grant, ...changed }, hmac), null);
-    assert.throws(
-      () => createHostedPilot(noDatabase, { ...grant, ...changed }, hmac),
-      no,
-    );
-  }
-  assert.equal(readWindow(grant, key()), null);
+  ])
+    assert.equal(portalMode(bad), null);
   assert.throws(
     () =>
-      createHostedPilot(
-        noDatabase,
-        {
-          ...release,
-          window: issueWindow(
-            { ...release, origin: "https://other.invalid" },
-            hmac,
-            id(),
-          ).authorization,
-        },
-        hmac,
+      createHostedPortal(
+        { ...release, origin: "https://another.invalid" },
+        key(),
       ),
+    no,
+  );
+  assert.throws(
+    () => createHostedPortal({ ...release, mode: "OFF" }, key()),
     no,
   );
 });
 
-test("controller clock rejects premature or expired windows without a lease", (t) => {
-  const now = Date.now();
-  t.mock.timers.enable({ apis: ["Date"], now });
+test("permanent personal code domain survives new builds but not event, purpose or HMAC changes", async () => {
   const k = key(),
-    window = issueWindow(release, k, id()).authorization;
-  const pilot = createHostedPilot(noDatabase, { ...release, window }, k);
-  pilot.clock();
-  t.mock.timers.setTime(now - 1);
-  assert.throws(pilot.clock, { code: "NOT_FOUND" });
-  t.mock.timers.setTime(now + pilotDuration);
-  assert.throws(pilot.clock, { code: "NOT_FOUND" });
-});
-
-test("unissued credentials never probe a database or disclose an event", () => {
-  const k = key(),
-    window = issueWindow(release, k, id()).authorization;
-  const pilot = createHostedPilot(noDatabase, { ...release, window }, k);
-  for (const input of [
-    undefined,
-    null,
-    true,
-    {},
-    7,
-    "",
-    id(),
-    window,
-    "X".repeat(181),
-    "N." + "a".repeat(32) + ".7." + Date.now() + "." + "0".repeat(64),
-  ])
-    assert.throws(() => pilot.authorize(id(), input), {
-      code: "TEST_PASS_REQUIRED",
-    });
-  assert.throws(() => pilot.admin.digest("SESSION", id(), key()), {
-    code: "TEST_PASS_REQUIRED",
-  });
-});
-
-test("host-only pilot cookie is Secure, HttpOnly, SameSite Strict and rejects ambiguous duplicates", () => {
-  assert.equal(testerCookie("a=v; __Host-bg_pilot=one; b=x"), "one");
-  assert.equal(testerCookie("__Host-bg_pilot=x; __Host-bg_pilot=y"), null);
-  assert.equal(testerCookie("bg_pilot=two"), null);
-  const cookie = testerHeader("one", Date.now() + 60000);
-  assert.match(
-    cookie,
-    /^__Host-bg_pilot=one; Path=\/; Secure; HttpOnly; SameSite=Strict; Max-Age=\d+$/,
+    event = id(),
+    other = id(),
+    secret = newPrivateSecret(),
+    portal = createHostedPortal(release, k);
+  const grant = { event, actor: null, intent: "read" as const };
+  const get = (p: typeof portal, e: string) =>
+    p.run({ ...grant, event: e }, async () => p.digest("CODE", e, secret));
+  const digest = await get(portal, event);
+  assert.match(digest, /^[0-9a-f]{64}$/);
+  assert.equal(
+    digest,
+    await get(
+      createHostedPortal({ ...release, commit: "next-build" }, k),
+      event,
+    ),
   );
-  assert(!cookie.includes("Domain"));
-  assert(testerHeader("", 0).endsWith("Max-Age=0"));
+  assert.notEqual(digest, credentialDigest("CODE", event, secret));
+  assert.notEqual(digest, await get(portal, other));
+  assert.notEqual(digest, await get(createHostedPortal(release, key()), event));
+  await portal.run(grant, async () => {
+    assert.notEqual(digest, portal.digest("SESSION", event, secret));
+    assert.throws(() => portal.digest("CODE", other, secret), {
+      code: "NOT_FOUND",
+    });
+    assert.throws(() => portal.digest("CODE", event, secret + "="), {
+      code: "ACCESS_UNAVAILABLE",
+    });
+  });
+  assert.throws(() => portal.digest("CODE", event, secret), no);
+});
+
+test("concurrent event scopes are isolated, fail closed outside a request and do not inherit an issuer", async () => {
+  const portal = createHostedPortal(release, key()),
+    secret = newPrivateSecret();
+  const values = await Promise.all(
+    Array.from({ length: 16 }, async () => {
+      const event = id();
+      return portal.run({ event, actor: null, intent: "read" }, async () => {
+        await new Promise((resolve) => setImmediate(resolve));
+        return portal.digest("SESSION", event, secret);
+      });
+    }),
+  );
+  assert.equal(new Set(values).size, 16);
+  assert.throws(() => portal.requestId(id(), id()), no);
+});
+
+test("cookie is host only and secure, duplicate values are not credentials", () => {
+  const secret = newPrivateSecret(),
+    full = sessionCookie(secret, 1800);
+  assert(
+    full.includes("; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=1800"),
+  );
+  assert(!full.includes("Domain="));
+  const pair = full.split(";")[0]!;
+  assert.equal(participantCookie("x=1; " + pair), secret);
+  assert.equal(participantCookie(pair + "; " + pair), null);
+  assert.equal(participantCookie("__Host-bg_pilot=old"), null);
+});
+
+test("current contract requires a nonempty notice and its server edition", () => {
+  for (const item of [
+    null,
+    undefined,
+    "",
+    "Historical notice",
+    hostedNotice,
+    hostedNotice + "  ",
+  ])
+    assert(!currentContract(item));
+  assert(currentContract(hostedNotice + "Event-specific notice"));
 });
 
 test("public admission bounds concurrent work and leaves the independent emergency lane usable", async () => {
@@ -266,9 +243,9 @@ test("hosted configuration requires explicit aikido and disallows personal field
   }
 });
 
-test("a declaration has exactly the assigned alias and no personal fields", () => {
+test("an adult declaration accepts a participant name but no contact or equipment data", () => {
   const sample: RegistrationDeclaration = {
-    displayName: "Aikido 0712345678",
+    displayName: "Fictional adult",
     clubId: id(),
     preferredGroupId: null,
     adultAttestation: true,
@@ -278,21 +255,19 @@ test("a declaration has exactly the assigned alias and no personal fields", () =
     experienceText: null,
     personalEquipment: [],
   };
-  onlySynthetic(sample, sample.displayName);
+  requireMinimalDeclaration(sample);
   for (const bad of [
     { contactEmail: "anonymous@example.invalid" },
     { experienceText: "test" },
-    { displayName: "Another name" },
     {
       personalEquipment: [
         { kind: "jo" as const, quantity: 1, otherLabel: null },
       ],
     },
   ]) {
-    assert.throws(
-      () => onlySynthetic({ ...sample, ...bad }, sample.displayName),
-      { code: "SYNTHETIC_ONLY" },
-    );
+    assert.throws(() => requireMinimalDeclaration({ ...sample, ...bad }), {
+      code: "UNSUPPORTED_FIELDS",
+    });
   }
 });
 

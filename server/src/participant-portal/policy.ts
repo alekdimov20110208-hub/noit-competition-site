@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import type { PortalPolicy } from "./model.ts";
 
-/** Owner-approved isolated-development policy. No production capacity claim. */
+/** Existing product limits shared by local and D3 seminars. No concurrency claim. */
 export const intakePolicy: PortalPolicy = Object.freeze({
   maxActiveParticipants: 60, maxRequestRoots: 200, maxGroups: 2, maxSessions: 6,
   maxNonWithdrawalRevisions: 32, maxNameCodePoints: 120, maxNameBytes: 480,

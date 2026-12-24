@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// PORTAL-HOSTED-02, extending the accepted PH01 journey. Run via tools/run.py. No server, database or credentials from the caller.
+// PORTAL-HOSTED-04, extending the accepted PH02 journey. Run via tools/run.py. No server, database or credentials from the caller.
 import { createRequire } from "node:module";
 import { fork } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -19,6 +19,7 @@ import {
 } from "./helpers/journey-database.mjs";
 
 import { deriveAttendance } from "../server/src/participant-portal/projection.ts";
+import { privateIdentifier } from "../server/src/operations/crypto.ts";
 import { intakePolicy } from "../server/src/participant-portal/policy.ts";
 import { lifecycleContext } from "../server/src/participant-portal/lifecycle-repository.ts";
 assert(
@@ -32,29 +33,48 @@ assert(
         "--compiled-edge",
         "--upgrade",
         "--compiled-upgrade",
+        "--capacity",
+        "--compiled-capacity",
+        "--duration",
+        "--compiled-duration",
       ].includes(process.argv[2])),
 );
 const recovery = process.argv[2] === "--recovery";
 const compiled = process.argv[2]?.startsWith("--compiled") ?? false;
 const edge = process.argv[2]?.endsWith("edge") ?? false;
 const upgrade = process.argv[2]?.endsWith("upgrade") ?? false;
-const hosted = upgrade || compiled || edge || process.argv[2] === "--hosted";
-let controller;
-const passes = new Map();
+const capacity = process.argv[2]?.endsWith("capacity") ?? false;
+const duration = process.argv[2]?.endsWith("duration") ?? false;
+const hosted =
+  duration ||
+  capacity ||
+  upgrade ||
+  compiled ||
+  edge ||
+  process.argv[2] === "--hosted";
+let off = false;
 const evidence = {
   compiled,
   hosted,
   edge,
   upgrade,
-  variant: upgrade
-    ? "known-good-upgrade-and-overlap"
-    : hosted
-      ? edge
-        ? "pilot-controls"
-        : "pilot-journey"
-      : recovery
-        ? "code-recovery-and-organizer-removal"
-        : "requested-withdrawal",
+  capacity,
+  duration,
+  variant: duration
+    ? compiled
+      ? "four-hours-elapsed"
+      : "duration-protocol"
+    : capacity
+      ? "small-seminar-quotas"
+      : upgrade
+        ? "known-good-upgrade-and-overlap"
+        : hosted
+          ? edge
+            ? "permanent-controls"
+            : "permanent-journey"
+          : recovery
+            ? "code-recovery-and-organizer-removal"
+            : "requested-withdrawal",
   started: new Date().toISOString(),
   checks: [],
   requests: {},
@@ -108,8 +128,13 @@ const safeFailure = (e) => ({
 });
 let shadow;
 const peers = new Set();
-async function startServer(overlap = false) {
-  const baseline = upgrade && !evidence.servers.length;
+async function startServer(
+  overlap = false,
+  historicalReference,
+  predecessor = false,
+) {
+  const baseline = predecessor || (upgrade && !evidence.servers.length);
+  const enabled = !!historicalReference || (!baseline && !off);
   if (overlap) assert(worker && !shadow && upgrade);
   const port = origin && !overlap ? Number(new URL(origin).port) : 0;
   const child = fork(resolve("tests/helpers/journey-web.mjs"), [], {
@@ -132,7 +157,8 @@ async function startServer(overlap = false) {
     target: lab.target,
     web: lab.web,
     operational: secrets,
-    controller,
+    enabled,
+    historicalReference,
     compiled,
     baseline,
     accounts: origin ? null : fixture,
@@ -159,7 +185,7 @@ async function startServer(overlap = false) {
   if (hosted && !baseline) {
     check(
       "server." + evidence.servers.length + ".http-preconditions",
-      ready.guardChecks.length === (controller ? 23 : 4) &&
+      ready.guardChecks.length === (enabled ? 27 : 7) &&
         ready.guardChecks.includes("runtime.rejected-zero-acquisitions") &&
         ready.guardChecks.includes("runtime.no-registration-handler"),
       { guards: ready.guardChecks.length },
@@ -171,7 +197,7 @@ async function startServer(overlap = false) {
       ready.hosted === hosted &&
       ready.compiled === compiled &&
       ready.baseline === baseline &&
-      ready.enabled === (!hosted || !!controller) &&
+      ready.enabled === (!hosted || enabled) &&
       new Set(evidence.servers.map((s) => s.pid)).size ===
         evidence.servers.length,
   );
@@ -192,7 +218,12 @@ async function stopServer(extra = false) {
   const [msg] = await response;
   check(
     "server." + number + ".no-email-or-outbound",
-    msg.closed && msg.outside === 0 && msg.logCount === 0,
+    msg.closed &&
+      msg.outside === 0 &&
+      msg.logCount === 0 &&
+      msg.peak.leases <= 3 &&
+      msg.peak.waiting <= 64,
+    { peak: msg.peak },
   );
 }
 const api = "/api/events/";
@@ -522,6 +553,7 @@ async function preflightOpening(owner, id, saved, originalConfig) {
     http(owner, admin(id, "availability"), "POST", {
       expectedConfigVersion,
       operationKey: randomUUID(),
+      noticeApproved: true,
       availability: "OPEN",
     });
   const initial = originalConfig.version;
@@ -616,439 +648,228 @@ async function preflightOpening(owner, id, saved, originalConfig) {
 }
 
 async function independentEvents(owner, id, url) {
-  setStep("I.independent");
-  const config = async (p, x) =>
-    (await http(p, admin(x, "config"))).json.state.config;
-  const path = portal(id);
-  const a = await newTicket(owner, id, 0);
-  const wrong = await newTicket(owner, id, 1);
   const first = await register(id, url, 0);
+  setStep("I.private-read-interrupted");
+  const failed = await tab();
+  const failRead = (route) => route.abort();
+  const target = origin + portal(id) + "/self";
+  await failed.route(target, failRead);
+  await failed.goto(url);
+  await visible(failed.locator(".portal-state [role=alert]"));
+  check(
+    "I.unknown-self-no-second-start",
+    !(await button(failed, "Start a request").count()) &&
+      !(await failed.locator("#portal-name").count()),
+  );
+  await failed.unroute(target, failRead);
+  await failed.reload();
+  await visible(button(failed, "Start a request"));
+  await failed.context().close();
   const other = await login(fixture[1]);
   const second = await newEvent(other, "secondary", day(28));
   await setProgram(other, second, false);
   const url2 = await settings(other, second, false);
-  const b = await newTicket(other, second, 3);
   const another = await register(second, url2, 3);
   check(
     "I.independent-requests",
-    second !== id &&
-      a !== b &&
-      first.request !== another.request &&
-      url !== url2,
+    second !== id && first.request !== another.request && url !== url2,
   );
   setStep("I.authority");
-  for (const [tag, p, foreign] of [
+  for (const [label, p, foreign] of [
     ["A", owner, second],
     ["B", other, id],
     ["guest", first.p, id],
   ]) {
-    const status = tag === "guest" ? 401 : 403;
-    const nav = await http(p, portal(foreign) + "/navigation");
-    const calls = [];
-    for (const [suffix, body] of [
-      ["requests"],
-      ["config"],
-      [
-        "passes",
-        {
-          requestId: null,
-          expectedConfigVersion: 2,
-          acknowledgeSynthetic: true,
-        },
-      ],
-      ["publication-previews", {}],
-      [
-        "availability",
-        {
-          expectedConfigVersion: 2,
-          availability: "CLOSED",
-          operationKey: randomUUID(),
-        },
-      ],
-    ]) {
-      const r = await http(
-        p,
-        admin(foreign, suffix),
-        body ? "POST" : "GET",
-        body,
-      );
-      calls.push(r.status);
-      assert(hiddenBody(r.json));
-    }
+    const status = label === "guest" ? 401 : 403;
+    const cfg = (
+      await http(foreign === id ? owner : other, admin(foreign, "config"))
+    ).json.state.config.version;
+    const calls = [
+      await http(p, admin(foreign, "config")),
+      await http(p, admin(foreign, "requests")),
+      await http(p, pub(foreign, "previews"), "POST", {}),
+      await http(p, admin(foreign, "availability"), "POST", {
+        expectedConfigVersion: cfg,
+        operationKey: randomUUID(),
+        availability: "CLOSED",
+      }),
+    ];
     check(
-      "I.cross-admin-" + tag,
-      calls.every((n) => n === status) &&
-        nav.status === (tag === "guest" ? 401 : 404) &&
-        hiddenBody(nav.json),
-      { statuses: calls, nav: nav.status },
+      "I.authority." + label,
+      calls.every((r) => r.status === status && hiddenBody(r.json)),
+      { statuses: calls.map((r) => r.status) },
     );
   }
-  const transfer = await http(other, path + "/window", "POST", {
-    acknowledgeSynthetic: true,
-  });
-  check("I.issuer-must-organize", transfer.status === 403);
-  const guest = focus(await tab(390, "bg"));
+  const guest = focus(await tab(360, "bg"));
   await guest.goto(url);
-  await visible(guest.locator("#pilot-pass"));
+  await visible(button(guest, "Имам личен код"));
+  for (const [theme, system, expected] of [
+    ["dark", "light", "dark"],
+    ["system", "dark", "dark"],
+    ["system", "light", "light"],
+    ["light", "dark", "light"],
+  ]) {
+    await guest.emulateMedia({ colorScheme: system });
+    await guest.evaluate(
+      (theme) =>
+        localStorage.setItem(
+          "budograph.preferences.v1",
+          JSON.stringify({ version: 1, language: "bg", theme }),
+        ),
+      theme,
+    );
+    await guest.reload();
+    await visible(button(guest, "Имам личен код"));
+    const fact = await guest.evaluate(() => ({
+      language: document.documentElement.lang,
+      theme: document.documentElement.dataset.theme,
+      width: window.innerWidth,
+      scroll: document.documentElement.scrollWidth,
+    }));
+    check(
+      "I.theme." + theme + "." + system,
+      fact.language === "bg" &&
+        fact.theme === expected &&
+        fact.width === 360 &&
+        fact.scroll <= fact.width,
+      fact,
+    );
+  }
+  await button(guest, "Имам личен код").click();
   check(
-    "I.localized-pass",
-    (await guest.locator("#pilot-pass").getAttribute("type")) === "password" &&
-      /[А-Яа-я]{4}/.test(
-        await guest.locator("form.portal-recovery").innerText(),
-      ) &&
-      (await guest.evaluate(
-        () => document.documentElement.scrollWidth <= window.innerWidth,
-      )),
+    "I.masked-code",
+    (await guest.locator("#portal-enter-code").getAttribute("type")) ===
+      "password" && !(await guest.locator("#pilot-pass").count()),
   );
-  setStep("I.private-pass");
-  const status = async (p, x, s, body, headers) =>
-    http(p, portal(x) + "/access/" + s, "POST", body, headers);
-  const accept = (p, x, pass) => status(p, x, "pass", { pass });
-  const noTicket = await status(guest, id, "exchange", { code: first.code });
-  const forged = await accept(
-    guest,
-    id,
-    a.slice(0, -1) + (a.endsWith("a") ? "b" : "a"),
-  );
-  const cross = await accept(guest, id, b);
-  const cookieCross = await http(first.p, portal(second) + "/self");
-  const xBody = await status(
-    guest,
-    id,
-    "pass",
-    { pass: a },
-    { "x-budograph-portal": "0" },
-  );
-  check(
-    "I.fail-closed-pass",
-    [noTicket, forged, cross, cookieCross].every(
-      (r) =>
-        r.status === 403 &&
-        r.json.code === "TEST_PASS_REQUIRED" &&
-        hiddenBody(r.json),
-    ) &&
-      xBody.status === 400 &&
-      !(await guest.context().cookies()).some((c) =>
-        c.name.startsWith("__Host-bg_"),
-      ),
-    {
-      statuses: [noTicket, forged, cross, cookieCross, xBody].map(
-        (r) => r.status,
-      ),
-    },
-  );
-  const wrongSlot = await accept(guest, id, wrong);
-  const different = await status(
-    guest,
-    id,
-    "exchange",
-    { code: first.code },
-    { "x-forwarded-for": "192.0.2.31" },
-  );
-  check(
-    "I.borrowed-code-not-enough",
-    wrongSlot.status === 200 &&
-      different.status === 401 &&
-      different.json.code === "ACCESS_UNAVAILABLE" &&
-      hiddenBody(different.json),
-    { status: different.status },
-  );
-  const v = (await config(owner, id)).version;
-  const replay = await status(
-    first.p,
-    id,
-    "start",
-    { expectedConfigVersion: v },
-    { "x-forwarded-for": "198.51.100.11" },
-  );
-  check(
-    "I.no-replay-new-account",
-    replay.status === 409 &&
-      replay.json.code === "PASS_ALREADY_USED" &&
-      (
-        await db.one(
-          "SELECT count(*)::int n FROM public.portal_registration WHERE event_id=$1",
-          [id],
-        )
-      ).n === 1,
-    { status: replay.status, code: replay.json.code },
-  );
-  focus(owner);
-  await pageAt(owner, id, "participant-management");
-  const row = owner
-    .locator(".management-table tbody tr")
-    .filter({ hasText: people[0] });
-  await row.locator(".management-row-button").click();
-  const valid = await returnTicket(owner, id, first, "request");
-  const denied = await status(guest, id, "pass", { pass: valid });
-  const noStart = await status(guest, id, "start", {
-    expectedConfigVersion: v,
-  });
-  check(
-    "I.return-may-not-create",
-    denied.status === 200 && noStart.status === 403,
-    { status: noStart.status },
-  );
-  const fresh = focus(await tab(390));
-  await fresh.goto(url);
-  await admitTester(fresh, id, valid, "reentry");
-  await fresh.locator("#portal-enter-code").fill(first.code);
-  const [response] = await Promise.all([
-    waitR(fresh, path + "/access/exchange"),
-    button(fresh, "Open my request").click(),
-  ]);
-  await visible(fresh.getByText("Submitted, awaiting review", { exact: true }));
-  const resumed = await http(fresh, path + "/self");
-  check(
-    "I.return-exchange",
-    response.status() === 200 &&
-      resumed.json.requestId === first.request &&
-      !JSON.stringify(resumed.json).includes(first.code) &&
-      fresh.url() === url &&
-      !(await fresh.evaluate(
-        (code) => JSON.stringify([localStorage, sessionStorage]).includes(code),
-        first.code,
-      )),
-  );
-  setStep("I.private-browser");
-  await fresh.evaluate(() =>
-    window.dispatchEvent(
-      new PageTransitionEvent("pagehide", { persisted: true }),
-    ),
-  );
-  check(
-    "I.bfcache-private-blank",
-    !(await fresh.locator("body").innerText()).includes(
-      "Submitted, awaiting review",
-    ),
-  );
-  await fresh.evaluate(() =>
-    window.dispatchEvent(
-      new PageTransitionEvent("pageshow", { persisted: true }),
-    ),
-  );
-  await visible(fresh.getByText("Submitted, awaiting review", { exact: true }));
-  await fresh.context().setOffline(true);
+  await guest.locator("#portal-enter-code").fill(first.code);
+  await guest.locator(".portal-recovery button").click();
   await soon(
     async () =>
-      !(await fresh.locator("body").innerText()).includes(
-        "Submitted, awaiting review",
+      (await http(guest, portal(id) + "/self")).json.requestId ===
+      first.request,
+  );
+  check(
+    "I.bg-return",
+    !(await guest.locator("#portal-private-code").count()) &&
+      guest.url() === url,
+  );
+  const illegal = await http(
+    first.p,
+    portal(second) + "/access/exchange",
+    "POST",
+    { code: first.code },
+  );
+  const otherCookie = await http(first.p, portal(second) + "/self");
+  check(
+    "I.foreign-auth-denied",
+    illegal.status === 401 &&
+      otherCookie.status === 401 &&
+      [illegal, otherCookie].every((x) => hiddenBody(x.json)),
+  );
+  const self = await http(first.p, portal(id) + "/self");
+  check(
+    "I.own-cookie-preserved",
+    self.json.requestId === first.request &&
+      self.cache.includes("private") &&
+      self.cache.includes("no-store"),
+  );
+  const unknown = await http(first.p, portal(randomUUID()));
+  check(
+    "I.no-enumeration",
+    unknown.status === 404 && hiddenBody(unknown.json) && !unknown.json.eventId,
+  );
+  const version = (await http(other, admin(second, "config"))).json.state.config
+    .version;
+  const replay = await http(
+    another.p,
+    portal(second) + "/access/start",
+    "POST",
+    another.startIntent,
+  );
+  const roots = await db.one(
+    "SELECT count(*)::int n FROM public.portal_registration WHERE event_id=$1",
+    [second],
+  );
+  check(
+    "I.start-replay",
+    replay.status === 409 &&
+      replay.json.code === "ALREADY_STARTED" &&
+      !replay.json.privateCode &&
+      roots.n === 1,
+    { status: replay.status, roots: roots.n },
+  );
+  await availability(other, second, "CLOSED", "I.sibling");
+  const after = await http(another.p, portal(second));
+  const denied = await http(
+    another.p,
+    portal(second) + "/access/start",
+    "POST",
+    { expectedConfigVersion: version + 1, operationKey: randomUUID() },
+  );
+  const primary = await http(first.p, portal(id));
+  check(
+    "I.independent-close",
+    denied.status === 409 &&
+      after.json.availability === "CLOSED" &&
+      !after.json.eventId &&
+      primary.json.canStart &&
+      (await http(first.p, portal(id) + "/self")).json.requestId ===
+        first.request &&
+      (await http(another.p, portal(second) + "/self")).json.requestId ===
+        another.request,
+  );
+  const starts = await db.one(
+    "SELECT count::int AS used FROM budograph_private.rate_counter WHERE key_hash=$1",
+    [
+      privateIdentifier(
+        secrets.RATE_LIMIT_HMAC_KEY,
+        "portal-d3-v2:start:900000:event",
+        second,
       ),
+    ],
   );
-  await fresh.context().setOffline(false);
-  await fresh.reload();
-  await visible(fresh.getByText("Submitted, awaiting review", { exact: true }));
-  check(
-    "I.offline-recheck",
-    (await http(fresh, path + "/self")).json.requestId === first.request,
-  );
-  const replace = await accept(fresh, id, wrong);
-  const noAdopt = await http(fresh, path + "/self");
-  check(
-    "I.no-session-inheritance",
-    replace.status === 200 &&
-      noAdopt.status === 401 &&
-      !(await fresh.context().cookies()).some(
-        (c) => c.name === "__Host-bg_portal",
-      ),
-  );
-  setStep("I.rate");
-  const invalid = await status(
-    guest,
-    id,
-    "exchange",
-    { code: randomBytes(32).toString("base64url") },
-    { "x-forwarded-for": "192.0.2.111" },
-  );
-  const overLimit = () =>
-    status(
-      guest,
-      id,
-      "exchange",
-      { code: first.code },
-      { "x-forwarded-for": "203.0.113.200", "x-real-ip": "203.0.113.6" },
-    );
-  const over = await overLimit();
-  const windows = () =>
-    db.rows(
-      "SELECT cardinality(samples) AS n FROM budograph_private.portal_rate_window WHERE scope='START15' ORDER BY n",
-    );
-  const rates = await windows();
-  check(
-    "I.global-network-window",
-    invalid.status === 401 &&
-      over.status === 429 &&
-      over.json.code === "RATE_LIMITED" &&
-      over.retry > 0 &&
-      over.retry <= 900 &&
-      rates.map((w) => w.n).join() === "1,5",
-    { statuses: [invalid.status, over.status], retry: over.retry, rates },
-  );
-  await stopServer();
-  await startServer();
-  const again = await overLimit();
-  check(
-    "I.persistent-window",
-    again.status === 429 &&
-      (await windows()).map((w) => w.n).join() === "1,5" &&
-      (await http(first.p, path + "/self")).json.requestId === first.request,
-  );
-  setStep("I.kill");
-  focus(owner);
-  await pageAt(owner, id, "participant-portal");
-  await availability(owner, id, "PAUSED", "I");
-  const existing = await http(first.p, path);
-  const pauseInvite = await http(owner, admin(id, "passes"), "POST", {
-    acknowledgeSynthetic: true,
-    expectedConfigVersion: (await config(owner, id)).version,
-    requestId: null,
+  check("I.closed-link-no-start-quota", starts.used === 2, {
+    used: starts.used,
   });
-  check(
-    "I.pause-retains-access",
-    existing.status === 200 &&
-      !existing.json.canStart &&
-      existing.json.availability === "PAUSED" &&
-      pauseInvite.status === 409 &&
-      (await http(first.p, path + "/self")).json.requestId === first.request,
+  await availability(other, second, "OPEN", "I.sibling-reopen");
+  const revoked = await http(
+    other,
+    admin(second, "requests/" + another.request + "/access/revoke"),
+    "POST",
+    { expectedCodeVersion: 1, operationKey: randomUUID() },
   );
-  await availability(owner, id, "CLOSED", "I");
-  const closed = await http(first.p, path + "/self");
-  const otherState = await http(another.p, portal(second) + "/self");
-  check(
-    "I.event-stop-only-one",
-    closed.status === 403 &&
-      hiddenBody(closed.json) &&
-      otherState.status === 200 &&
-      otherState.json.requestId === another.request &&
-      (await config(other, second)).availability === "OPEN",
+  const renewed = await http(
+    another.p,
+    portal(second) + "/access/session",
+    "POST",
+    {
+      action: "REFRESH",
+      expectedSessionVersion: 1,
+      operationKey: randomUUID(),
+    },
   );
-  await availability(owner, id, "OPEN", "I");
-  const stale = await accept(guest, id, a);
-  const outdated = await http(first.p, path + "/self");
-  check(
-    "I.reopen-no-revival",
-    stale.status === 403 &&
-      outdated.status === 403 &&
-      hiddenBody(outdated.json),
+  const key = await http(
+    another.p,
+    portal(second) + "/access/exchange",
+    "POST",
+    { code: another.code },
   );
-  const b2 = await newTicket(owner, id, 2);
   check(
-    "I.independent-new-pass",
-    (await accept(guest, id, b2)).status === 200 &&
-      (await http(guest, path)).json.canStart &&
-      !(await http(guest, path + "/self")).json.requestId,
+    "I.revoked-no-refresh-or-exchange",
+    revoked.status === 200 && renewed.status === 401 && key.status === 401,
+    { statuses: [revoked.status, renewed.status, key.status] },
   );
-  setStep("I.global");
-  await controllingPage.goto(origin + "/events");
-  const signOut = waitR(controllingPage, "/api/auth/sign-out");
-  await controllingPage.locator(".account-control--desktop button").click();
-  const stopped = { status: (await signOut).status() };
-  await controllingPage.waitForURL(origin + "/login");
-  check("I.controller-UI-logout", stopped.status === 200);
-  const revoke = await accountCounts();
+  await availability(other, second, "CLOSED", "I.sibling-final");
+  const clean = await accountCounts();
   check(
-    "I.emergency-signout",
-    stopped.status === 200 && revoke.sessions === 2 && revoke.members === 2,
-    { status: stopped.status, ...revoke },
-  );
-  const samples = () =>
-    db.one(
-      "SELECT count(*)::int keys,coalesce(sum(cardinality(samples)),0)::int total FROM budograph_private.portal_rate_window",
-    );
-  const frozen = await samples();
-  const proveStopped = async (tag) => {
-    const checks = [
-      await http(owner, admin(id, "config")),
-      await http(other, admin(second, "requests")),
-      await http(another.p, portal(second) + "/self"),
-      await http(another.p, personal(second)),
-      await http(owner, pub(id, "previews"), "POST", {}),
-      await status(guest, id, "start", { expectedConfigVersion: 1 }),
-      await http(guest, path),
-      await accept(guest, second, b),
-    ];
-    const nav = await http(other, portal(second) + "/navigation");
-    const measured = await samples();
-    check(
-      "I.no-charge-after-stop-" + tag,
-      frozen.total === measured.total && frozen.keys === measured.keys,
-      measured,
-    );
-    check(
-      "I.global-stopped-" + tag,
-      checks.every((c) => c.status === 404 && hiddenBody(c.json)) &&
-        nav.status === 200 &&
-        nav.json.available === false &&
-        (await http(other, "/api/health/ready")).status === 200 &&
-        (await http(other, "/api/events")).json.events.some(
-          (x) => x.id === second,
-        ),
-      { statuses: checks.map((c) => c.status), nav: nav.status },
-    );
-  };
-  await proveStopped("both");
-  await stopServer();
-  // Explicitly prove that the local socket is unavailable while no owner
-  // process holds it. No response substitution or automatic command replay.
-  assert(!worker && !shadow && !peers.has(origin));
-  const blocked = evidence.shutdownReads;
-  const wasDenied = await other.evaluate(async () => {
-    try {
-      await fetch("/api/health/ready", {
-        credentials: "omit",
-        cache: "no-store",
-      });
-      return false;
-    } catch {
-      return true;
-    }
-  });
-  check(
-    "I.local-restart-interlock",
-    wasDenied &&
-      evidence.shutdownReads > blocked &&
-      !evidence.external &&
-      !evidence.blockedUnknown,
-  );
-  await startServer();
-  await proveStopped("restart");
-  const subsequent = await login({ ...fixture[0], label: "new-session" });
-  const reference = await http(subsequent, path + "/window", "POST", {
-    acknowledgeSynthetic: true,
-  });
-  check(
-    "I.new-login-no-revival",
-    reference.status === 200 &&
-      reference.json.authorization !== controller &&
-      !(await http(subsequent, path + "/navigation")).json.available,
-  );
-  controller = reference.json.authorization;
-  await stopServer();
-  await startServer();
-  const old = await http(another.p, portal(second) + "/self");
-  const oldTicket = await accept(guest, second, b);
-  check(
-    "I.new-window-no-old-bearers",
-    old.status === 403 &&
-      oldTicket.status === 403 &&
-      (await http(other, portal(second) + "/navigation")).json.available &&
-      (await config(other, second)).availability === "OPEN",
-  );
-  await head(id, "I.first", 0, 0, "NONE");
-  await head(second, "I.second", 0, 0, "NONE");
-  const end = await accountCounts();
-  check(
-    "I.only-synthetic-fixtures",
-    end.sessions === 3 &&
-      end.users === 2 &&
-      end.accounts === 2 &&
-      end.invitations === 0 &&
-      end.mails === 0 &&
-      end.members === 2,
-    end,
+    "I.no-external-work",
+    clean.users === 2 &&
+      clean.accounts === 2 &&
+      clean.mails === 0 &&
+      clean.invitations === 0,
+    clean,
   );
 }
-
 async function settings(p, id, primary = true) {
   const prefix = primary ? "A" : "G.secondary";
   setStep(prefix + ".settings");
@@ -1069,7 +890,7 @@ async function settings(p, id, primary = true) {
   const field = p.getByLabel(/^Discipline key/);
   const path = portal(id) + "/admin/config";
   setStep(prefix + ".discipline.blank");
-  await field.fill("");
+  if (!hosted) await field.fill("");
 
   let writes = 0;
   const count = (req) => {
@@ -1077,20 +898,26 @@ async function settings(p, id, primary = true) {
       writes++;
   };
   p.on("request", count);
-  for (const [kind, bad] of [
-    ["blank", ""],
-    ["unsupported", "display-only"],
-  ]) {
-    await field.fill(bad);
-    await save.click();
+  if (!hosted)
+    for (const [kind, bad] of [
+      ["blank", ""],
+      ["unsupported", "display-only"],
+    ]) {
+      await field.fill(bad);
+      await save.click();
+      check(
+        prefix + ".discipline." + kind,
+        !(await field.evaluate((el) => el.validity.valid)) &&
+          writes === 0 &&
+          (await http(p, path)).json.state === null,
+      );
+    }
+  if (hosted)
     check(
-      prefix + ".discipline." + kind,
-      !(await field.evaluate((el) => el.validity.valid)) &&
-        writes === 0 &&
-        (await http(p, path)).json.state === null,
+      prefix + ".verified-discipline",
+      (await field.inputValue()) === "aikido" && !(await field.isEditable()),
     );
-  }
-  await field.fill("aikido");
+  else await field.fill("aikido");
   const pending = waitR(p, path, "PUT");
   await save.click();
   const result = await pending;
@@ -1108,10 +935,21 @@ async function settings(p, id, primary = true) {
   const closed = await http(p, portal(id));
   check(
     prefix + ".not-public-before-open",
-    hosted
-      ? closed.status === 403 && closed.json.code === "TEST_PASS_REQUIRED"
-      : closed.status === 404,
+    closed.status === 404 && hiddenBody(closed.json),
   );
+  if (hosted) {
+    const bad = await http(p, admin(id, "availability"), "POST", {
+      expectedConfigVersion: state.config.version,
+      operationKey: randomUUID(),
+      availability: "OPEN",
+    });
+    check(
+      prefix + ".notice-required",
+      bad.status === 409 &&
+        bad.json.code === "EXPLICIT_APPROVAL_REQUIRED" &&
+        (await button(p, "Open registration").isDisabled()),
+    );
+  }
   if (edge && primary)
     await preflightOpening(
       p,
@@ -1180,6 +1018,8 @@ async function settings(p, id, primary = true) {
 }
 async function availability(p, id, action, prefix) {
   setStep(prefix + "." + action);
+  if (hosted && action === "OPEN")
+    await p.locator("#portal-notice-approved").check();
   const response = waitR(p, portal(id) + "/admin/availability");
   await button(
     p,
@@ -1214,7 +1054,16 @@ async function register(id, url, n) {
   const seen = [];
   p.on("request", (r) => seen.push(new URL(r.url()).pathname));
   await p.goto(url);
-  if (hosted) await admitTester(p, id, passes.get(n), n);
+  if (hosted) {
+    await visible(button(p, "Start a request"));
+    check(
+      "B.direct-entry." + n,
+      !(await p.locator("#pilot-pass,.pilot-access").count()) &&
+        (await p.locator("body").innerText()).includes(
+          "Training exercise. Synthetic participants only.",
+        ),
+    );
+  }
   const started = waitR(p, path + "/access/start");
   await button(p, "Start a request").click();
   const response = await started;
@@ -1236,15 +1085,16 @@ async function register(id, url, n) {
   await p.locator(".portal-attestation input").check();
   await p.locator(".portal-continue").click();
   if (hosted) {
-    const alias = p.locator("#portal-name");
-    people[n] = await alias.inputValue();
+    const name = p.locator("#portal-name");
     check(
-      "H.only-identifier." + n,
-      /^Aikido [0-9A-F]{10}$/.test(people[n]) &&
-        (await alias.getAttribute("readonly")) !== null &&
-        !(await p.locator("#portal-email,#portal-experience").count()),
+      "H.minimal." + n,
+      (await name.isEditable()) &&
+        (await name.inputValue()) === "" &&
+        !(await p.locator("#portal-email,#portal-experience").count()) &&
+        response.headers()["cache-control"].includes("private"),
     );
-  } else await p.locator("#portal-name").fill(people[n]);
+  }
+  await p.locator("#portal-name").fill(people[n]);
   if (edge && n === 3)
     check(
       "I.only-available-club",
@@ -1297,7 +1147,7 @@ async function register(id, url, n) {
     });
     if (hosted) {
       for (const [key, value] of [
-        ["displayName", "Invented input"],
+        ["adultAttestation", false],
         ["contactEmail", "invented@example.invalid"],
         ["experienceText", "new"],
         ["personalEquipment", [{ kind: "jo", quantity: 1, otherLabel: null }]],
@@ -1308,8 +1158,12 @@ async function register(id, url, n) {
           declaration: { ...intent.declaration, [key]: value },
         });
         check(
-          "H.synthetic." + key,
-          bad.status === 400 && bad.json.code === "SYNTHETIC_ONLY",
+          "H.minimal." + key,
+          bad.status === 400 &&
+            bad.json.code ===
+              (key === "adultAttestation"
+                ? "INVALID_INPUT"
+                : "UNSUPPORTED_FIELDS"),
           { status: bad.status },
         );
       }
@@ -1327,13 +1181,17 @@ async function register(id, url, n) {
       { status: altered.status },
     );
   }
-  return { p, code, request: saved.requestId };
+  return {
+    p,
+    code,
+    request: saved.requestId,
+    startIntent: response.request().postDataJSON(),
+  };
 }
 async function initialFlow(p, id, url) {
   const entries = [];
   const before = await accountCounts();
   for (let n = 0; n < 4; n++) {
-    if (hosted) await newTicket(p, id, n);
     entries.push(await register(id, url, n));
   }
   const after = await accountCounts();
@@ -1380,7 +1238,9 @@ async function initialFlow(p, id, url) {
         ([info, self], i) =>
           info.status === 200 &&
           self.status === 200 &&
-          info.json.syntheticAlias === people[i] &&
+          info.json.permanent === true &&
+          !Object.hasOwn(info.json, "syntheticAlias") &&
+          hiddenBody(info.json) &&
           self.json.requestId === entries[i].request &&
           self.json.workflow === "PENDING" &&
           hiddenBody(self.json),
@@ -1829,14 +1689,7 @@ async function hidden(p, id, tag, state) {
   const { status, json, cache, referrer } = await http(p, personal(id));
   check(
     tag,
-    status ===
-      (state === "DENIED"
-        ? hosted &&
-          (tag === "D.organizer-cannot-act-as-participant" ||
-            tag === "D.unrelated-cannot-view")
-          ? 403
-          : 401
-        : 200) &&
+    status === (state === "DENIED" ? 401 : 200) &&
       (state === "DENIED" || json.state === state) &&
       hiddenBody(json) &&
       cache?.includes("no-store") &&
@@ -1866,11 +1719,7 @@ async function boundaries(p, id, entries) {
   try {
     visitor.setDefaultTimeout(7500);
     await visitor.goto(origin + "/register/" + id);
-    await visible(
-      hosted
-        ? visitor.locator("#pilot-pass")
-        : button(visitor, "I have a private code"),
-    );
+    await visible(button(visitor, "I have a private code"));
     await hidden(
       visitor,
       id,
@@ -1883,11 +1732,7 @@ async function boundaries(p, id, entries) {
   const outsider = await login(fixture[1]);
   setStep("D.unauthorized");
   await outsider.goto(origin + "/register/" + id);
-  await visible(
-    hosted
-      ? outsider.locator("#pilot-pass")
-      : button(outsider, "I have a private code"),
-  );
+  await visible(button(outsider, "I have a private code"));
   const path = admin(id, "requests");
   for (const [client, label, status] of [
     [a, "participant", 401],
@@ -2151,7 +1996,6 @@ async function exchange(url, id, code, tag, expected = 401) {
   const p = focus(await tab(390));
   setStep("G.code." + tag);
   await p.goto(url);
-  if (hosted) await admitTester(p, id, passes.get(1), "revoked");
   await button(p, "I have a private code").click();
   setStep("G.code." + tag);
   await p.locator("#portal-enter-code").fill(code);
@@ -2302,7 +2146,7 @@ async function restart(p, id, entries) {
   check(
     "G.restart-no-reseed",
     before.version_id === after.version_id &&
-      evidence.servers.length === (hosted ? 3 : 2) &&
+      evidence.servers.length === 2 &&
       JSON.stringify(previous) === JSON.stringify(next),
     { previous, next },
   );
@@ -2520,6 +2364,7 @@ async function roleMatrix(owner, outsider, id) {
   const other = await newEvent(outsider, "other-organizer", day(32));
   check("G.distinct-operator", other !== id);
   await deny(outsider, "organizer-of-other-event", 403);
+  if (hosted) return;
   const result = await http(owner, api + id + "/invitations", "POST", {
     email: fixture[1].email,
   });
@@ -2670,191 +2515,6 @@ async function normalWindow(deadline, id, url, entries) {
   await ownSchedule(id, entries, 0, 3, "G.returning");
   await head(id, "G.after-window", 3, 4, "ACTIVE");
 }
-let controllingPage;
-async function prepareHosted(owner, id) {
-  setStep("H.off");
-  const base = portal(id);
-  const info = await http(owner, base),
-    config = await http(owner, base + "/admin/config");
-  const nav = await http(owner, base + "/navigation");
-  const ready = await http(owner, "/api/health/ready");
-  check(
-    "H.disabled-by-default",
-    info.status === 404 &&
-      config.status === 404 &&
-      nav.status === 200 &&
-      !nav.json.available &&
-      ready.status === 200,
-    { statuses: [info.status, config.status, nav.status, ready.status] },
-  );
-  const fixtures = await db.one(
-    'SELECT count(*)::int n FROM public."user" WHERE "emailVerified" AND active',
-  );
-  check("H.verified-synthetic-organizers", fixtures.n === 2);
-  const no = await http(owner, base + "/window", "POST", {
-    acknowledgeSynthetic: false,
-  });
-  const badHeader = await http(
-    owner,
-    base + "/window",
-    "POST",
-    { acknowledgeSynthetic: true },
-    { "x-budograph-portal": "0" },
-  );
-  check(
-    "H.window-requires-explicit-approval",
-    no.status === 403 && badHeader.status === 403,
-  );
-  controllingPage = await login({ ...fixture[0], label: "controller" });
-  setStep("H.controller");
-  await controllingPage.goto(origin + "/events");
-  const section = controllingPage.locator(".pilot-access");
-  await section.locator("summary").click();
-  check(
-    "H.window-positive-consent",
-    await section.getByRole("button").isDisabled(),
-  );
-  await section.locator("input[type=checkbox]").check();
-  const response = waitR(controllingPage, base + "/window");
-  await section.getByRole("button").click();
-  const received = await response;
-  check("H.window-accepted", received.ok(), { status: received.status() });
-  controller = await section.locator("input[readonly]").inputValue();
-  const data = await received.json();
-  check(
-    "H.signed-reference",
-    controller === data.authorization &&
-      /^\d{13}\.[0-9a-f]{64}\.[0-9a-f]{64}$/.test(controller) &&
-      Date.parse(data.expiresAt) - Number(controller.slice(0, 13)) ===
-        14400000 &&
-      !(await http(owner, base + "/navigation")).json.available &&
-      !(await controllingPage.evaluate(
-        (value) =>
-          JSON.stringify([localStorage, sessionStorage]).includes(value),
-        controller,
-      )),
-  );
-  await section.getByRole("button", { name: "Hide and clear" }).click();
-  await stopServer();
-  setStep("H.restart-enabled");
-  await startServer();
-  const testSession = await http(owner, "/api/events");
-  const checkNav = await http(owner, base + "/navigation");
-  check(
-    "H.own-session-survives",
-    testSession.status === 200 &&
-      testSession.json.events.some((q) => q.id === id) &&
-      checkNav.json.available === true &&
-      checkNav.json.syntheticOnly === true,
-    { status: testSession.status, nav: checkNav.status },
-  );
-  const block = await http(owner, "/api/auth/sign-up/email", "POST", {
-    email: "fixture@example.invalid",
-    name: "Synthetic",
-    password: random(),
-  });
-  check(
-    "H.no-Better-Auth-signup",
-    block.status === 404 && (await accountCounts()).users === 2,
-    { status: block.status },
-  );
-  focus(owner);
-}
-
-async function newTicket(owner, id, n) {
-  const section = owner.locator(".pilot-access");
-  setStep("H.invite." + n);
-  if (!(await section.evaluate((el) => el.open)))
-    await section.locator("summary").click();
-  await section.locator("input[type=checkbox]").check();
-  const pending = waitR(owner, admin(id, "passes"));
-  await section.getByRole("button").click();
-  const r = await pending;
-  check("H.invite." + n, r.status() === 200, { status: r.status() });
-  const value = await section.locator("input[readonly]").inputValue();
-  const verified = await r.json();
-  check(
-    "H.invitation-private." + n,
-    value === verified.pass &&
-      /^N\.[a-f0-9]{32}\./.test(value) &&
-      Date.parse(verified.expiresAt) > Date.now() &&
-      !owner.url().includes(value) &&
-      !(await owner.evaluate(
-        (v) => JSON.stringify([localStorage, sessionStorage]).includes(v),
-        value,
-      )),
-  );
-  await section.getByRole("button", { name: "Hide and clear" }).click();
-  passes.set(n, value);
-  return value;
-}
-
-async function admitTester(p, id, pass, tag) {
-  const path = portal(id);
-  setStep("H.enter." + tag);
-  await visible(p.locator("#pilot-pass"));
-  const [untrusted, challenge] = await Promise.all([
-    http(p, path),
-    http(p, path + "/self"),
-  ]);
-  check(
-    "H.no-public-info." + tag,
-    untrusted.status === 403 &&
-      challenge.status === 403 &&
-      untrusted.json.code === "TEST_PASS_REQUIRED" &&
-      !untrusted.json.eventId &&
-      hiddenBody(untrusted.json) &&
-      !(await p.locator("body").innerText()).includes("Journey primary") &&
-      untrusted.cache?.includes("no-store") &&
-      untrusted.referrer === "no-referrer",
-  );
-  await p.locator("#pilot-pass").fill(pass);
-  const submitted = waitR(p, path + "/access/pass");
-  await p.locator("form.portal-recovery button[type=submit]").click();
-  const result = await submitted;
-  const prior = (await p.context().cookies()).find(
-    (c) => c.name === "__Host-bg_pilot",
-  );
-  check(
-    "H.secure-pass." + tag,
-    result.status() === 200 &&
-      prior?.httpOnly &&
-      prior.secure &&
-      prior.sameSite === "Strict" &&
-      prior.path === "/" &&
-      prior.value === pass &&
-      !p.url().includes(pass) &&
-      !(await p.evaluate(
-        (v) => JSON.stringify([localStorage, sessionStorage]).includes(v),
-        pass,
-      )),
-    { status: result.status() },
-  );
-}
-
-async function returnTicket(owner, id, entry, tag) {
-  setStep("H.return." + tag);
-  const section = owner.locator(".pilot-access:visible");
-  await section.locator("summary").click();
-  await section.locator("input[type=checkbox]").check();
-  const response = waitR(owner, admin(id, "passes"));
-  await section.getByRole("button").click();
-  const r = await response;
-  check(
-    "H.return-permission." + tag,
-    r.ok() && r.request().postDataJSON().requestId === entry.request,
-    { status: r.status() },
-  );
-  const result = await section.locator("input[readonly]").inputValue();
-  check(
-    "H.return-scoped." + tag,
-    result === (await r.json()).pass &&
-      result.startsWith("R." + entry.request.replaceAll("-", "") + "."),
-  );
-  await section.getByRole("button", { name: "Hide and clear" }).click();
-  return result;
-}
-
 async function lostClose(owner, id) {
   const path = admin(id, "availability");
   setStep("H.disconnect");
@@ -2908,141 +2568,166 @@ async function lostClose(owner, id) {
   );
 }
 
-async function hostedJourneyEnd(owner, id, entries, outsider) {
-  setStep("H.post");
-  await ownSchedule(id, entries, 0, 3, "H.pre-stop");
-  const record = await accountCounts();
+async function hostedJourneyEnd(owner, id, entries, outsider, url) {
+  setStep("H.return");
+  const back = await exchange(url, id, entries[0].code, "same-version", 200);
   check(
-    "H.only-organizer-accounts",
-    record.users === 2 &&
-      record.accounts === 2 &&
-      record.sessions === 3 &&
-      record.invitations === 0 &&
-      record.members === 1 &&
-      record.mails === 0,
-    record,
+    "H.return-original-without-invite",
+    back.r.requestId === entries[0].request &&
+      !(await back.p.locator(".pilot-access,#pilot-pass").count()) &&
+      (
+        await db.one(
+          "SELECT count(*)::int n FROM public.portal_registration WHERE event_id=$1",
+          [id],
+        )
+      ).n === 4,
   );
-  const path = portal(id);
-  const access = await http(outsider, path + "/admin/passes", "POST", {
-    acknowledgeSynthetic: true,
-    expectedConfigVersion: 4,
-    requestId: entries[0].request,
-  });
-  check("H.outsider-no-return-invite", access.status === 403, {
-    status: access.status,
-  });
+  entries[0].p = back.p;
+  await ownSchedule(id, entries, 0, 3, "H.return");
+  await expiry(owner, id, entries);
+  await roleMatrix(owner, outsider, id);
+  const c = await accountCounts();
+  check(
+    "H.no-registration-or-side-effects",
+    c.users === 2 &&
+      c.accounts === 2 &&
+      c.sessions === 2 &&
+      !c.invitations &&
+      !c.mails,
+    c,
+  );
   focus(owner);
-  await owner.locator(".roster-row").filter({ hasText: people[0] }).click();
-  await returnTicket(owner, id, entries[0], "roster");
   await pageAt(owner, id, "participant-portal");
   await visible(button(owner, "Close registration"));
-  setStep("H.emergency");
-  const statuses = [];
+  const writes = [];
   for (let i = 0; i < 11; i++) {
-    const denied = await http(owner, pub(id, "commands"), "POST", {
-      action: "SUSPEND",
+    const r = await http(owner, pub(id, "commands"), "POST", {
+      action: "PUBLISH",
       confirmed: false,
       operationKey: randomUUID(),
-      versionId: randomUUID(),
-      reason: "EMERGENCY",
-      epoch: 4,
-      revision: 3,
+      token: "not-an-approval",
     });
-    statuses.push(denied.status);
-    if (denied.status === 429) break;
-    assert.equal(denied.json.code, "EXPLICIT_APPROVAL_REQUIRED");
+    writes.push(r.status);
+    if (r.status === 429) {
+      assert(r.retry >= 1 && r.retry <= 900);
+      break;
+    }
+    assert.equal(r.json.code, "EXPLICIT_APPROVAL_REQUIRED");
   }
   check(
-    "H.review-quota",
-    statuses.at(-1) === 429 && statuses.slice(0, -1).every((s) => s === 409),
-    { statuses },
+    "H.review-budget",
+    writes.at(-1) === 429 && writes.slice(0, -1).every((v) => v === 409),
+    { writes },
   );
   await lostClose(owner, id);
-  const closed = (await http(owner, admin(id, "config"))).json.state.config;
-  const stopped = await http(entries[0].p, personal(id));
+  const restricted = await http(entries[0].p, portal(id));
   check(
-    "H.no-schedule-after-close",
-    closed.availability === "CLOSED" &&
-      stopped.status === 403 &&
-      hiddenBody(stopped.json),
+    "H.closed-private-only",
+    restricted.status === 200 &&
+      !restricted.json.canStart &&
+      restricted.json.availability === "CLOSED" &&
+      !restricted.json.eventName &&
+      !restricted.json.groups &&
+      (await http(entries[0].p, portal(id) + "/self")).status === 200,
+  );
+  const closedReturn = await exchange(url, id, entries[0].code, "closed", 200);
+  check(
+    "H.closed-original-code",
+    closedReturn.r.requestId === entries[0].request &&
+      !(await button(closedReturn.p, "Start a request").count()),
+  );
+  await closedReturn.p.context().close();
+  const blocked = await http(owner, admin(id, "availability"), "POST", {
+    expectedConfigVersion: restricted.json.configVersion,
+    availability: "OPEN",
+    noticeApproved: true,
+    operationKey: randomUUID(),
+  });
+  check(
+    "H.active-needs-suspension-before-reopen",
+    blocked.status === 409 && blocked.json.code === "SUSPEND_BEFORE_REOPEN",
+    { status: blocked.status },
+  );
+  const current = (await http(owner, pub(id, "state"))).json.head;
+  const stopped = await http(owner, pub(id, "commands"), "POST", {
+    action: "SUSPEND",
+    confirmed: true,
+    operationKey: randomUUID(),
+    versionId: current.versionId,
+    epoch: current.epoch,
+    revision: current.revision,
+    reason: "EMERGENCY",
+  });
+  check(
+    "H.emergency-suspend-with-full-ordinary-quota",
+    stopped.status === 200 &&
+      stopped.json.outcome === "COMMITTED" &&
+      stopped.json.effect.state === "SUSPENDED",
     { status: stopped.status },
   );
-  for (const action of ["PAUSED", "OPEN"]) {
-    const denied = await http(owner, admin(id, "availability"), "POST", {
-      expectedConfigVersion: closed.version,
-      availability: action,
-      operationKey: randomUUID(),
-    });
-    check(
-      "H.cannot-reactivate-" + action,
-      denied.status === 409 &&
-        denied.json.code ===
-          (action === "PAUSED"
-            ? "REGISTRATION_CLOSED"
-            : "SUSPEND_BEFORE_REOPEN"),
-      { status: denied.status, code: denied.json.code },
-    );
-  }
-  await entries[0].p.reload();
-  await visible(entries[0].p.locator("#pilot-pass"));
+  await hidden(entries[0].p, id, "H.after-suspend", "SUSPENDED");
+  await availability(owner, id, "OPEN", "H.reopen");
+  await hidden(entries[0].p, id, "H.no-auto-publication", "SUSPENDED");
+  setStep("H.correction");
+  const page = focus(entries[0].p);
+  await page.reload();
+  await button(page, "Request correction").click();
+  await page.locator("#portal-name").fill("Revised synthetic adult");
+  await choose(page, "portal-club", club[0]);
+  await page.locator("#portal-adult").check();
+  const changed = waitR(page, portal(id) + "/changes");
+  await button(page, "Send correction").click();
+  const correction = await changed;
+  const readBack = await http(page, portal(id) + "/self");
   check(
-    "H.blank-after-shutdown",
-    !(await entries[0].p.locator(".pub-list li").count()) &&
-      !/Shared Jo|North training|South training/.test(
-        await entries[0].p.locator("body").innerText(),
-      ),
+    "H.correction-pending-no-auto-approval",
+    correction.status() === 201 &&
+      readBack.json.pendingRevision === 2 &&
+      readBack.json.acceptedRevision === 1 &&
+      readBack.json.participationStatus === "ACTIVE",
+    {
+      status: correction.status(),
+      pending: readBack.json.pendingRevision,
+      accepted: readBack.json.acceptedRevision,
+    },
   );
-  await head(id, "H.final", 3, 4, "ACTIVE");
-  // A rollback to disabled mode is a forward configuration change. It must
-  // preserve already-derived counts, signed-in accounts and all prior rows.
-  setStep("H.back-to-off");
-  const stable = await accountCounts();
+  const logout = await http(owner, "/api/auth/sign-out", "POST", {});
+  const role = await http(owner, admin(id, "config"));
+  const visibleEvent = await http(entries[0].p, portal(id));
+  check(
+    "H.organizer-logout-independent",
+    logout.status === 200 &&
+      role.status === 401 &&
+      visibleEvent.status === 200 &&
+      visibleEvent.json.canStart === true &&
+      (await http(entries[0].p, portal(id) + "/self")).json.requestId ===
+        entries[0].request,
+  );
   await stopServer();
-  controller = undefined;
+  off = true;
   await startServer();
-  const next = await accountCounts();
-  const responses = [
-    await http(owner, "/api/health/ready"),
-    await http(owner, "/api/events"),
-    await http(owner, path + "/navigation"),
-    await http(owner, path + "/admin/config"),
-    await http(entries[2].p, personal(id)),
-    await http(entries[2].p, path + "/self"),
-  ];
-  const offStatuses = responses.map((x) => x.status);
-  check(
-    "H.OFF-with-history",
-    offStatuses.join() === "200,200,200,404,404,404" &&
-      responses[1].json.events.some((x) => x.id === id) &&
-      !responses[2].json.available &&
-      JSON.stringify(stable) === JSON.stringify(next),
-    { offStatuses, stable, next },
-  );
-  await manualRefusal(owner, id, "H.OFF");
-  await head(id, "H.OFF.preserved", 3, 4, "ACTIVE");
-  await entries[2].p.reload();
-  await soon(
-    async () =>
-      await entries[2].p.locator(".portal-state [role=alert]").isVisible(),
+  const status = await Promise.all(
+    [portal(id), portal(id) + "/self", personal(id), admin(id, "config")].map(
+      (path) => http(entries[0].p, path),
+    ),
   );
   check(
-    "H.OFF-no-content",
-    !(await entries[2].p
-      .locator(".pub-list li,#pilot-pass,#portal-name")
-      .count()),
+    "H.emergency-off",
+    status.every((x) => x.status === 404 && hiddenBody(x.json)) &&
+      (await http(outsider, "/api/events")).status === 200 &&
+      (await http(outsider, "/api/health/ready")).status === 200,
+    { statuses: status.map((x) => x.status) },
   );
-  await owner.goto(origin + "/events");
-  await visible(owner.locator(".pilot-access"));
+  await stopServer();
+  off = false;
+  await startServer();
+  await hidden(entries[0].p, id, "H.restored-still-suspended", "SUSPENDED");
   check(
-    "H.OFF-no-business-navigation",
-    !(await owner
-      .locator(
-        "a[href$='/participant-portal'],a[href$='/participant-management']",
-      )
-      .count()),
+    "H.ordinary-restart-without-issuer",
+    (await http(entries[0].p, portal(id))).json.canStart &&
+      (await http(entries[0].p, portal(id) + "/self")).status === 200,
   );
 }
-
 async function seamless() {
   const p = await login(fixture[0]);
   const id = await newEvent(p, "primary", day(21));
@@ -3060,7 +2745,7 @@ async function seamless() {
   });
   const taskSnapshot = await http(p, tasksUrl);
   check(
-    "U.f649-real-task",
+    "U.ph02-real-task",
     created.status === 201 &&
       taskSnapshot.status === 200 &&
       taskSnapshot.json.tasks.length === 1 &&
@@ -3074,6 +2759,8 @@ async function seamless() {
       `SELECT e.version AS event_version, p.revision AS program_revision,
     encode(sha256(convert_to(p.document::text,'UTF8')),'hex') AS program_digest,
     (SELECT count(*)::int FROM public.portal_event_state WHERE event_id=e.id) configurations,
+    (SELECT count(*)::int FROM public.portal_registration WHERE event_id=e.id AND workflow='PENDING') pending,
+    (SELECT count(*)::int FROM public.portal_access WHERE event_id=e.id AND revoked_at IS NULL) credentials,
     (SELECT count(*)::int FROM public.schema_migrations) migrations,
     (SELECT count(*)::int FROM public.event_member WHERE event_id=e.id AND active AND access_role='ORGANIZER') organizers,
     (SELECT count(*)::int FROM public.task WHERE event_id=e.id) tasks
@@ -3087,7 +2774,7 @@ async function seamless() {
   const before = await dbStamp(),
     accounts = await accountCounts();
   check(
-    "U.f649-real-setup",
+    "U.ph02-real-setup",
     evidence.servers[0].baseline &&
       old.status === 404 &&
       before.migrations === 25 &&
@@ -3103,37 +2790,145 @@ async function seamless() {
   await visible(
     p.locator("body").getByText("Journey primary", { exact: false }),
   );
-  setStep("U.first-overlap");
+  setStep("U.real-legacy-window");
+  const reference = await http(p, path + "/window", "POST", {
+    acknowledgeSynthetic: true,
+  });
+  check(
+    "U.reference",
+    reference.status === 200 && Boolean(reference.json.authorization),
+    { status: reference.status },
+  );
+  await stopServer();
+  await startServer(false, reference.json.authorization, true);
+  setStep("U.legacy-entry");
+  await pageAt(p, id, "participant-portal");
+  await p.locator("#portal-block-label").fill("Synthetic training");
+  await p
+    .locator("#portal-notice-input")
+    .fill("Historical exercise. Synthetic participants only.");
+  await p.locator(".portal-group-editor input[required]").fill(parts[0]);
+  await p.getByLabel(/^Discipline key/).fill("aikido");
+  const waiting = waitR(p, admin(id, "config"), "PUT");
+  await button(p, "Save closed configuration").click();
+  const original = await waiting;
+  check("U.legacy-config", original.status() === 200, {
+    status: original.status(),
+  });
+  const switchOld = (expectedConfigVersion, availability) =>
+    http(p, admin(id, "availability"), "POST", {
+      expectedConfigVersion,
+      availability,
+      operationKey: randomUUID(),
+    });
+  const opened = await switchOld(1, "OPEN");
+  const invite = await http(p, admin(id, "passes"), "POST", {
+    requestId: null,
+    expectedConfigVersion: 2,
+    acknowledgeSynthetic: true,
+  });
+  check(
+    "U.legacy-invite",
+    opened.status === 200 && invite.status === 200 && !!invite.json.pass,
+    { statuses: [opened.status, invite.status] },
+  );
+  const guest = focus(await tab());
+  await guest.goto(origin + "/api/health/ready");
+  const use = await http(guest, path + "/access/pass", "POST", {
+    pass: invite.json.pass,
+  });
+  const info = await http(guest, path);
+  const started = await http(guest, path + "/access/start", "POST", {
+    expectedConfigVersion: 2,
+  });
+  check(
+    "U.real-legacy-code",
+    use.status === 200 &&
+      info.json.syntheticAlias &&
+      started.status === 201 &&
+      started.json.privateCode?.length === 43,
+    { statuses: [use.status, info.status, started.status] },
+  );
+  const submit = await http(
+    guest,
+    path + "/requests",
+    "POST",
+    initialIntent(info.json, started.json, info.json.syntheticAlias, 0),
+  );
+  const self = await http(guest, path + "/self");
+  check(
+    "U.legacy-request",
+    submit.status === 201 &&
+      self.status === 200 &&
+      self.json.workflow === "PENDING",
+    { statuses: [submit.status, self.status] },
+  );
+  const closed = await switchOld(2, "CLOSED");
+  check("U.legacy-closed", closed.status === 200, { status: closed.status });
+  // No manual construction of a completed pilot row, pass or personal code.
+  const legacy = await dbStamp();
+  check(
+    "U.history",
+    legacy.configurations === 1 &&
+      legacy.pending === 1 &&
+      legacy.credentials === 2,
+    legacy,
+  );
+  await p.goto(origin + "/api/health/ready");
+  await stopServer();
+  await startServer(false, undefined, true);
+  check(
+    "U.real-legacy-off",
+    (await http(p, admin(id, "config"))).status === 404,
+  );
+  setStep("U.overlap");
+  const previous = await sessions();
+  await soon(async () => (await sessions()).connections <= 1, 45000);
+  const idle = await sessions();
+  check("U.starting-budget", idle.maximum === 4 && idle.connections <= 1, {
+    ...idle,
+    beforeDrain: previous.connections,
+  });
   await startServer(true);
-  const peer = () => "https://127.0.0.1:" + evidence.servers.at(-1).port;
-  const onPeer = async (page) => {
-    const twin = await page.context().newPage();
-    twin.on("pageerror", () => evidence.pageErrors++);
-    twin.setDefaultTimeout(7500);
-    await twin.goto(peer() + "/api/health/ready");
-    return twin;
-  };
-  const n = await onPeer(p);
+  const peer = "https://127.0.0.1:" + evidence.servers.at(-1).port;
+  const n = await p.context().newPage();
+  await n.goto(peer + "/api/health/ready");
   const readBoth = await Promise.all([
     http(p, "/api/events"),
     http(n, "/api/events"),
   ]);
   const leases = await sessions();
-  const off = await http(n, admin(id, "config"));
-  const hint = await http(n, "/api/participant-portal/navigation");
   check(
-    "U.unchanged-f649-session",
+    "U.same-session",
     readBoth.every(
       (r) => r.status === 200 && r.json.events.some((x) => x.id === id),
     ) &&
-      leases.connections >= 2 &&
       leases.maximum === 4 &&
-      leases.connections <= 4 &&
-      hint.status === 200 &&
-      hint.json.canPrepareWindow &&
-      !hint.json.available.length &&
-      off.status === 404,
+      leases.connections >= 2 &&
+      leases.connections <= 4,
     { statuses: readBoth.map((x) => x.status), ...leases },
+  );
+  const historic = await http(n, admin(id, "config"));
+  const reopen = await http(n, admin(id, "availability"), "POST", {
+    expectedConfigVersion: 3,
+    availability: "OPEN",
+    noticeApproved: true,
+    operationKey: randomUUID(),
+  });
+  const edit = await http(n, admin(id, "config"), "PUT", {
+    ...original.request().postDataJSON(),
+    operationKey: randomUUID(),
+    expectedConfigVersion: 3,
+  });
+  check(
+    "U.frozen-pilot",
+    historic.status === 200 &&
+      historic.json.historical === true &&
+      historic.json.state.config.availability === "CLOSED" &&
+      [edit, reopen].every(
+        (r) => r.status === 409 && r.json.code === "HISTORICAL_READ_ONLY",
+      ),
+    { statuses: [historic.status, reopen.status, edit.status] },
   );
   await n.close();
   await stopServer(true);
@@ -3149,121 +2944,321 @@ async function seamless() {
     unchanged.status === 200 &&
       JSON.stringify(unchanged.json) === JSON.stringify(taskSnapshot.json),
   );
+  await pageAt(p, id, "participant-portal");
+  await visible(p.getByText(/^Historical registration/));
+  check(
+    "U.read-only-ui",
+    !(await p
+      .locator(".portal-availability-actions,#portal-block-label,.pilot-access")
+      .count()),
+  );
+  const expired = [
+    await http(guest, path),
+    await http(guest, path + "/self"),
+    await http(guest, path + "/access/exchange", "POST", {
+      code: started.json.privateCode,
+    }),
+    await http(guest, path + "/access/pass", "POST", {
+      pass: invite.json.pass,
+    }),
+    await http(p, path + "/window", "POST", { acknowledgeSynthetic: true }),
+    await http(p, path + "/admin/passes", "POST", {
+      requestId: null,
+      expectedConfigVersion: 3,
+      acknowledgeSynthetic: true,
+    }),
+  ];
+  check(
+    "U.no-legacy-access",
+    expired.every((r) => r.status === 404 && hiddenBody(r.json)),
+    { statuses: expired.map((r) => r.status) },
+  );
   const after = await dbStamp(),
     next = await accountCounts();
   check(
     "U.no-migration-or-reseed",
-    JSON.stringify(before) === JSON.stringify(after) &&
-      JSON.stringify(accounts) === JSON.stringify(next),
+    JSON.stringify(after) === JSON.stringify(legacy) &&
+      JSON.stringify(next) === JSON.stringify(accounts),
     after,
   );
-  await prepareHosted(p, id);
-  const url = await settings(p, id, false);
-  const pass = await newTicket(p, id, 0);
+}
+
+function initialIntent(info, access, displayName, index) {
+  return {
+    expectedRequestVersion: access.requestVersion,
+    expectedConfigVersion: info.configVersion,
+    privateCodeSaved: true,
+    operationKey: randomUUID(),
+    declaration: {
+      displayName,
+      clubId: info.clubs[index].id,
+      blockId: info.block.id,
+      adultAttestation: true,
+      noticeVersion: info.noticeVersion,
+    },
+  };
+}
+
+async function capacityJourney(owner, id) {
+  setStep("D.seminar");
   const guest = focus(await tab());
-  await guest.goto(url);
-  await admitTester(guest, id, pass, "overlap");
-  await visible(button(guest, "Start a request"));
-  const current = (await http(p, admin(id, "config"))).json.state.config
-    .version;
-  setStep("U.active-overlap");
-  await startServer(true);
-  const twin = await onPeer(guest);
-  const twinOwner = await onPeer(p);
-  const shared = await http(twin, path);
-  const more = await sessions();
+  await guest.goto(origin + "/api/health/ready");
+  const path = portal(id);
+  const info = (await http(guest, path)).json;
+  const start = (n) =>
+    http(
+      guest,
+      path + "/access/start",
+      "POST",
+      { expectedConfigVersion: info.configVersion, operationKey: randomUUID() },
+      { "x-forwarded-for": "192.0.2." + n },
+    );
+  const budget = async (scope, ms) =>
+    db.one(
+      "SELECT count::int AS used,ceil(EXTRACT(epoch FROM expires_at-clock_timestamp()))::int AS seconds FROM budograph_private.rate_counter WHERE key_hash=$1",
+      [
+        privateIdentifier(
+          secrets.RATE_LIMIT_HMAC_KEY,
+          "portal-d3-v2:" + scope + ":" + ms + ":event",
+          id,
+        ),
+      ],
+    );
+  const limited = async (label, r, scope, ms, used) => {
+    const timing = await budget(scope, ms);
+    check(
+      "D." + label,
+      r.status === 429 &&
+        !r.json.privateCode &&
+        Number.isInteger(r.retry) &&
+        timing.used === used &&
+        r.retry > 0 &&
+        r.retry >= timing.seconds &&
+        r.retry - timing.seconds <= 1,
+      { status: r.status, retry: r.retry, ...timing },
+    );
+  };
+  const attack = (n) =>
+    http(
+      guest,
+      path + "/access/exchange",
+      "POST",
+      { code: randomBytes(32).toString("base64url") },
+      { "x-forwarded-for": "198.51.100." + n },
+    );
+  const guards = [];
+  for (let i = 1; i <= 10; i++) guards.push(await attack(i));
   check(
-    "U.cross-process-grant",
-    shared.status === 200 &&
-      shared.json.canStart &&
-      shared.json.configVersion === current &&
-      more.maximum === 4 &&
-      more.connections >= 2 &&
-      more.connections <= 4,
-    more,
+    "D.refused-codes",
+    guards.every((x) => x.status === 401 && hiddenBody(x.json)),
   );
-  // A fresh start and an emergency close deliberately contend for the
-  // same Event row on independent server processes. Both serial orders
-  // are legitimate; post-close reads must never return the root.
-  const [closed, start] = await Promise.all([
-    http(p, admin(id, "availability"), "POST", {
-      availability: "CLOSED",
-      expectedConfigVersion: current,
-      operationKey: randomUUID(),
-    }),
-    http(twin, path + "/access/start", "POST", {
-      expectedConfigVersion: current,
-    }),
-  ]);
-  const rows = await db.one(
-    `SELECT
-    (SELECT count(*)::int FROM public.portal_registration WHERE event_id=$1) roots,
-    (SELECT count(*)::int FROM public.portal_access WHERE event_id=$1) credentials,
-    (SELECT count(*)::int FROM public.portal_registration_revision WHERE event_id=$1) revisions,
-    (SELECT count(*)::int FROM public.portal_person WHERE event_id=$1) people`,
+  await limited("exchange-guessing", await attack(11), "exchange", 10000, 10);
+  const begin = performance.now();
+  let first, key;
+  // Sequential requests from one shared network. Use a new synthetic
+  // participant session for every request. Never retry a failed command.
+  for (let batch = 0; batch < 12; batch++) {
+    if (batch > 0) {
+      const seconds = (await budget("start", 10000)).seconds;
+      await new Promise((resolve) =>
+        setTimeout(resolve, Math.max(0, seconds) * 1000 + 75),
+      );
+    }
+    const ids = new Set();
+    for (let i = 1; i <= 5; i++) {
+      const n = batch * 5 + i;
+      setStep("D.intake." + n);
+      await guest.context().clearCookies();
+      const session = await start(n);
+      check(
+        "D.start-" + n,
+        session.status === 201 && session.json.privateCode?.length === 43,
+        { status: session.status },
+      );
+      const sent = await http(
+        guest,
+        path + "/requests",
+        "POST",
+        initialIntent(info, session.json, "Synthetic adult " + n, n % 2),
+      );
+      check(
+        "D.submit-" + n,
+        sent.status === 201 && sent.json.workflow === "PENDING",
+        { status: sent.status },
+      );
+      ids.add(sent.json.requestId);
+      if (!first) {
+        first = sent.json.requestId;
+        key = session.json.privateCode;
+      }
+    }
+    check("D.batch-" + batch, ids.size === 5);
+    if (!batch)
+      await limited("start-burst", await start(201), "start", 10000, 5);
+  }
+  await limited("start-seminar", await start(202), "start", 900000, 60);
+  const counter = await budget("start", 86400000);
+  const actual = await db.one(
+    `SELECT count(*)::int AS roots,count(*) FILTER(WHERE workflow='PENDING')::int AS pending,
+  (SELECT count(*)::int FROM public.portal_access WHERE event_id=$1 AND kind='CODE') codes,
+  (SELECT count(*)::int FROM public.portal_access WHERE event_id=$1 AND kind='SESSION') sessions
+  FROM public.portal_registration WHERE event_id=$1`,
     [id],
   );
-  const started = start.status === 201;
   check(
-    "U.serial-order-close-vs-start",
-    closed.status === 200 &&
-      (started || start.status === 403) &&
-      rows.roots === Number(started) &&
-      rows.credentials === Number(started) * 2 &&
-      rows.revisions === 0 &&
-      rows.people === 0,
-    { close: closed.status, start: start.status, ...rows },
+    "D.sixty-intake",
+    counter.used === 60 && Object.values(actual).every((x) => x === 60),
+    { ...actual, elapsedMs: Math.round(performance.now() - begin) },
   );
-  const stopped = [
-    await http(guest, path + "/self"),
-    await http(twin, path + "/self"),
-    await http(twin, path + "/access/start", "POST", {
-      expectedConfigVersion: current,
-    }),
-  ];
+  const back = await http(guest, path + "/access/exchange", "POST", {
+    code: key,
+  });
   check(
-    "U.no-revival-across-processes",
-    stopped.every((r, i) => {
-      // If CLOSE won, there is no session cookie: the access module
-      // rejects it at the format gate before consulting the closed event.
-      const absent = i < 2 && !started;
-      return (
-        r.status === (absent ? 401 : 403) &&
-        r.json.code ===
-          (absent ? "ACCESS_UNAVAILABLE" : "TEST_PASS_REQUIRED") &&
-        hiddenBody(r.json) &&
-        !r.json.requestId &&
-        !r.json.privateCode
-      );
-    }),
-    { statuses: stopped.map((x) => x.status) },
+    "D.exchange-independent",
+    back.status === 200 &&
+      back.json.requestId === first &&
+      !back.json.privateCode,
+    { status: back.status },
   );
-  const kill = await http(controllingPage, "/api/auth/sign-out", "POST", {});
-  const both = await Promise.all([
-    http(p, admin(id, "config")),
-    http(twinOwner, admin(id, "config")),
-  ]);
-  check(
-    "U.kill-active-processes",
-    kill.status === 200 &&
-      both.every((r) => r.status === 404 && hiddenBody(r.json)),
-    { statuses: both.map((x) => x.status) },
+  const seen = new Set();
+  let cursor;
+  for (let i = 0; i < 3; i++) {
+    const data = await http(
+      owner,
+      admin(id, "requests") +
+        (cursor ? "?cursor=" + encodeURIComponent(cursor) : ""),
+    );
+    check(
+      "D.page-" + i,
+      data.status === 200 &&
+        data.json.total === 60 &&
+        data.json.rows?.length === [25, 25, 10][i],
+      { status: data.status, rows: data.json.rows?.length },
+    );
+    for (const row of data.json.rows) seen.add(row.id);
+    cursor = data.json.nextCursor;
+  }
+  check("D.complete-list", seen.size === 60 && !cursor && seen.has(first));
+  // Flood only the disposable loopback HTTP listener. The application must
+  // still admit the organizer's separate, explicit closing command.
+  const burst = await Promise.all(
+    Array.from({ length: 260 }, () => http(guest, path)),
   );
-  await twin.close();
-  await twinOwner.close();
-  await stopServer(true);
-  const finalStamp = await dbStamp(),
-    finalCounts = await accountCounts();
+  const ok = burst.filter((r) => r.status === 200).length;
+  const refused = burst.filter(
+    (r) => r.status === 429 && r.retry > 0 && r.retry <= 60,
+  ).length;
   check(
-    "U.after-overlap",
-    finalCounts.users === 2 &&
-      finalCounts.invitations === 0 &&
-      finalCounts.mails === 0 &&
-      finalStamp.program_digest === before.program_digest &&
-      finalStamp.configurations === 1 &&
-      (await http(p, "/api/health/ready")).status === 200 &&
-      (await http(p, "/api/events")).json.events.some((x) => x.id === id),
-    finalStamp,
+    "D.bounded-burst",
+    ok > 0 && refused > 0 && ok + refused === burst.length,
+    { ok, refused },
+  );
+  await availability(owner, id, "CLOSED", "D.emergency");
+  const state = await db.one(`SELECT count(*)::int AS leases,
+    count(*) FILTER(WHERE state='idle in transaction')::int AS abandoned,
+    (SELECT rolconnlimit::int FROM pg_roles WHERE rolname='budograph_runtime') AS maximum
+    FROM pg_stat_activity WHERE usename='budograph_runtime'`);
+  check(
+    "D.bounded-pool",
+    state.leases > 0 &&
+      state.leases <= 3 &&
+      state.maximum === 4 &&
+      !state.abandoned &&
+      (await http(owner, admin(id, "config"))).json.state.config
+        .availability === "CLOSED",
+    state,
+  );
+}
+
+// A real elapsed-time acceptance. No fake clock, manual session refresh,
+// operation retry, owner heartbeat or D3 connection during the interval.
+async function durationJourney(owner, id) {
+  setStep("T.start");
+  const guest = focus(await tab());
+  await guest.goto(origin + "/api/health/ready");
+  const path = portal(id);
+  const info = (await http(guest, path)).json;
+  const start = () =>
+    http(guest, path + "/access/start", "POST", {
+      expectedConfigVersion: info.configVersion,
+      operationKey: randomUUID(),
+    });
+  const first = await start();
+  check(
+    "T.first-start",
+    first.status === 201 && first.json.privateCode?.length === 43,
+  );
+  const sent = await http(
+    guest,
+    path + "/requests",
+    "POST",
+    initialIntent(info, first.json, "Synthetic duration", 0),
+  );
+  const signedOut = await http(owner, "/api/auth/sign-out", "POST", {});
+  check(
+    "T.no-issuer",
+    sent.status === 201 &&
+      signedOut.status === 200 &&
+      (await http(owner, admin(id, "config"))).status === 401,
+  );
+  await owner.context().close();
+  const clock = async () =>
+    Number(
+      (
+        await db.one(
+          "SELECT floor(EXTRACT(epoch FROM clock_timestamp())*1000)::bigint AS ms",
+        )
+      ).ms,
+    );
+  const initial = await clock();
+  const startAt = performance.now();
+  const long = process.argv[2] === "--compiled-duration";
+  const milliseconds = long ? 14410000 : 1000;
+  setStep("T.wait");
+  await new Promise((resolve) => setTimeout(resolve, milliseconds));
+  const elapsed = Math.round(performance.now() - startAt);
+  const dbElapsed = (await clock()) - initial;
+  check(
+    long ? "T.four-hours" : "T.protocol-only",
+    !long || (elapsed > 14400000 && dbElapsed > 14400000),
+    {
+      startUTC: new Date(initial).toISOString(),
+      elapsedMs: elapsed,
+      dbElapsedMs: dbElapsed,
+    },
+  );
+  setStep("T.old-process");
+  const stillOpen = await http(guest, path);
+  const session = await http(guest, path + "/self");
+  check(
+    "T.previous-process",
+    stillOpen.status === 200 &&
+      stillOpen.json.canStart &&
+      session.status === (long ? 401 : 200),
+    { portal: stillOpen.status, session: session.status },
+  );
+  await stopServer();
+  await startServer();
+  setStep("T.new-process");
+  const restored = await http(guest, path + "/access/exchange", "POST", {
+    code: first.json.privateCode,
+  });
+  check(
+    "T.protected-return",
+    restored.status === 200 &&
+      restored.json.requestId === sent.json.requestId &&
+      restored.json.workflow === "PENDING",
+    { status: restored.status },
+  );
+  await guest.context().clearCookies();
+  const second = await start();
+  check(
+    "T.another-start",
+    second.status === 201 &&
+      second.json.requestId !== sent.json.requestId &&
+      (await http(guest, path)).json.canStart &&
+      (await accountCounts()).mails === 0,
+    { status: second.status },
   );
 }
 
@@ -3271,9 +3266,10 @@ async function journey() {
   if (upgrade) return seamless();
   const p = await login(fixture[0]);
   const id = await newEvent(p, "primary", day(21));
-  if (hosted) await prepareHosted(p, id);
   await setProgram(p, id);
   const url = await settings(p, id);
+  if (duration) return durationJourney(p, id);
+  if (capacity) return capacityJourney(p, id);
   if (edge) return independentEvents(p, id, url);
   const entries = await initialFlow(p, id, url);
   const deadline = recovery ? await reenter(id, url, entries) : 0;
@@ -3287,7 +3283,7 @@ async function journey() {
   await removal(p, id, entries, url);
   await suspension(p, id, entries);
   await restart(p, id, entries);
-  if (hosted) return hostedJourneyEnd(p, id, entries, outsider);
+  if (hosted) return hostedJourneyEnd(p, id, entries, outsider, url);
   await expiry(p, id, entries);
   setStep("G.no-side-effects");
   const counts = await accountCounts();

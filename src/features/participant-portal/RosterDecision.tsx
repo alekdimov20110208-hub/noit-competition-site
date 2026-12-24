@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: GPL-3.0-only
-import {PilotAccess} from "./PilotAccess.tsx";
 import {useEffect,useRef,useState,type ReactNode} from "react";
 import {X} from "lucide-react";
 import {useI18n} from "../../i18n/index.ts";
@@ -26,8 +25,7 @@ export function Sheet({title,children,close,busy}:{title:string;children:ReactNo
 }
 export type Review={row:ManagementRow;detail:Detail|null};
 export type Plan={projection:Projection;choice:Choice|null};
-export function RosterDecision({rows,queue,review,plan,busy,valid,preview,approve,close,error,pilotEvent}:{
- pilotEvent?:string|undefined;
+export function RosterDecision({rows,queue,review,plan,busy,valid,preview,approve,close,error}:{
  rows:ManagementRow[];queue:Queue;review:Review|null;plan:Plan|null;busy:boolean;valid:boolean;
  preview:(c:Choice)=>void;approve:()=>void;close:()=>void;error:string;
 }){
@@ -104,7 +102,6 @@ export function RosterDecision({rows,queue,review,plan,busy,valid,preview,approv
      <select value={target} onChange={e=>setTarget(e.target.value)}><option value="">—</option>{rows.filter(r=>r.participationStatus==="ACTIVE").map(r=><option key={r.id} value={r.id}>{displayName(r)} · {r.id.slice(-8)}</option>)}</select></label>
     <button className="button button--secondary" disabled={!target||busy} onClick={()=>choose("DUPLICATE")}>{l("Преглед на връзката","Preview link")}</button></details>}
   </div>}
-  {active&&pilotEvent&&<PilotAccess key={row.id} eventId={pilotEvent} requestId={row.id} kind="return"/>}
   {active&&<div className="management-review-section"><button className="button button--secondary management-danger" disabled={busy} onClick={()=>choose("REMOVE")}>{l("Преглед за премахване","Preview removal")}</button></div>}
   {footer}
  </Sheet>;

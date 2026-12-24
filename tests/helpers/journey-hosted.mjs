@@ -9,14 +9,10 @@ import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 import { createApp } from "../../server/src/app.ts";
 import { createApplicationServices } from "../../server/src/runtime.ts";
-import {
-  prepareController,
-  createHostedPilot,
-} from "../../server/src/participant-portal/hosted.ts";
+import { createHostedPortal } from "../../server/src/participant-portal/hosted.ts";
 import { createParticipantPortalService } from "../../server/src/participant-portal/service.ts";
 import { createSeminarService } from "../../server/src/seminar/service.ts";
 import { STAGING } from "../../server/src/staging/target.ts";
-import { pilotProfile } from "../../server/src/participant-portal/profile.ts";
 
 const host = "127.0.0.1";
 export function proxy(req, res, origin, upstream) {
@@ -43,7 +39,7 @@ export function proxy(req, res, origin, upstream) {
 // Production startup contract tested only with a real, independent clean
 // release. The syntactic DB input is never passed to pg. The only pool passed
 // to the actual compiled entry functions has the verified local nonce.
-export function renderInputs(receipt, operations, window) {
+export function renderInputs(receipt, operations, enabled = false) {
   assert.equal(typeof receipt.workingTreeModified, "boolean");
   assert.match(receipt.baseCommit, /^[0-9a-f]{40}$/);
   assert.match(receipt.sourceSha256, /^[0-9a-f]{64}$/);
@@ -83,13 +79,7 @@ export function renderInputs(receipt, operations, window) {
     EMAIL_MODE: "resend",
     SERVE_FRONTEND: "true",
     REMINDER_WORKER_ENABLED: "false",
-    BUDOGRAPH_PARTICIPANT_PORTAL_ENABLED: window ? "true" : "false",
-    ...(window
-      ? {
-          BUDOGRAPH_PORTAL_PROFILE: pilotProfile,
-          BUDOGRAPH_PORTAL_WINDOW: window,
-        }
-      : {}),
+    BUDOGRAPH_PARTICIPANT_PORTAL_ENABLED: enabled ? "true" : "false",
     BUDOGRAPH_PUBLIC_SIGNUP_ENABLED: "false",
     EMAIL_CLEANUP_PAUSED: "false",
     EMAIL_DISPATCH_PAUSED: "false",
@@ -98,8 +88,14 @@ export function renderInputs(receipt, operations, window) {
   };
 }
 
-async function legacyApplication(pool, operational, emailTasks, safeLog) {
-  // A local, independently rebuilt copy of the exact accepted f649 parent.
+async function legacyApplication(
+  pool,
+  operational,
+  emailTasks,
+  safeLog,
+  historicalReference,
+) {
+  // A local, digest-verified copy of the accepted PH02 build.
   // Never import an application path from an environment variable or an URL.
   const baseline = existsSync(resolve("../baseline/app"))
     ? resolve("../baseline/app")
@@ -109,14 +105,22 @@ async function legacyApplication(pool, operational, emailTasks, safeLog) {
     readFileSync(resolve(baseline, "server/dist/release.json"), "utf8"),
   );
   assert.deepEqual(receipt, {
-    baseCommit: "f649b9f10b8d4e23fd4ebd27a3422b234d1b7205",
+    baseCommit: "149b18b61177156e7c5b6a0e98c79182cf56d172",
     workingTreeModified: false,
     sourceSha256:
-      "b6ad93406d3d0b4e2142bc8e329d6d82f308d367da0f6acf97cd813469d2d7a8",
+      "1cc919d16690215189feab722a179425b7c35bd3c85abda04b1cb24123e931ab",
     node: "v24.16.0",
     packageManager: "pnpm@11.9.0",
   });
-  const input = renderInputs(receipt, operational);
+  const input = renderInputs(
+    receipt,
+    operational,
+    Boolean(historicalReference),
+  );
+  if (historicalReference) {
+    input.BUDOGRAPH_PORTAL_PROFILE = "d3-aikido-synthetic-v1";
+    input.BUDOGRAPH_PORTAL_WINDOW = historicalReference;
+  }
   input.DATABASE_TLS_CA_FILE = resolve(baseline, "server/staging/fresh-ca.pem");
   const load = (module) =>
     import(
@@ -127,21 +131,24 @@ async function legacyApplication(pool, operational, emailTasks, safeLog) {
   const { readDeploymentEnv } = await load("config/deployment");
   const { createApplicationServices: compose } = await load("runtime");
   const { createApp: makeApp } = await load("app");
-  assertCleanDeployment(input);
+  const release = assertCleanDeployment(input);
   const config = readServerEnv(input);
-  assert(!config.participantPortalEnabled && !config.publicSignupEnabled);
+  assert(
+    config.participantPortalEnabled === Boolean(historicalReference) &&
+      !config.publicSignupEnabled,
+  );
   const { emailOperations, ...services } = compose(
     pool,
     config,
     emailTasks,
     safeLog,
     true,
-    readDeploymentEnv(input),
+    { ...readDeploymentEnv(input), release },
   );
   assert(
     emailOperations &&
-      !services.participantPortal &&
-      !services.portalController &&
+      !!services.participantPortal === Boolean(historicalReference) &&
+      !!services.portalController &&
       !services.authentication.publicSignup,
   );
   return makeApp({
@@ -157,7 +164,8 @@ export async function hostedApp({
   guardChecks,
   baseline = false,
   pool,
-  window,
+  enabled,
+  historicalReference,
   compiled,
   config,
   operational,
@@ -169,8 +177,14 @@ export async function hostedApp({
     host + "/32",
   );
   if (baseline) {
-    assert(!window);
-    return legacyApplication(pool, operational, emailTasks, safeLog);
+    assert(!enabled || historicalReference);
+    return legacyApplication(
+      pool,
+      operational,
+      emailTasks,
+      safeLog,
+      historicalReference,
+    );
   }
   let runtime,
     makeApp = createApp;
@@ -179,7 +193,7 @@ export async function hostedApp({
       readFileSync(resolve("server/dist/release.json"), "utf8"),
     );
     assert.equal(receipt.workingTreeModified, false);
-    const env = renderInputs(receipt, operational, window);
+    const env = renderInputs(receipt, operational, enabled);
     const { readServerEnv } =
       await import("../../server/dist/src/config/env.js");
     const { assertCleanDeployment } =
@@ -220,46 +234,39 @@ export async function hostedApp({
       safeLog,
       true,
     );
-    const release = Object.freeze({
-      commit: "local-precommit",
-      source: "local-precommit",
-      origin: STAGING.origin,
-      window,
-    });
-    const key = config.operations.hmacKey;
-    runtime.portalController = {
-      origin: release.origin,
-      prepare: prepareController(pool, release, key),
-    };
-    if (window) {
-      const pilot = createHostedPilot(pool, release, key);
-      const service = (scope) =>
-        createParticipantPortalService(pool, {
-          publicAppUrl: release.origin,
+    if (enabled) {
+      const key = config.operations.hmacKey;
+      const hosted = createHostedPortal(
+        {
+          commit: "local-precommit",
+          source: "local-precommit",
+          origin: STAGING.origin,
+          mode: "D3_PERMANENT",
+        },
+        key,
+      );
+      runtime.participantPortal = {
+        origin: STAGING.origin,
+        service: createParticipantPortalService(pool, {
+          publicAppUrl: STAGING.origin,
           hmacKey: key,
           trustedNetwork: true,
-          pilot: scope,
-        });
-      runtime.participantPortal = {
-        origin: release.origin,
-        service: service(pilot.admin),
-        hosted: {
-          pilot,
-          participant: (event, pass) => service(pilot.authorize(event, pass)),
-        },
+          hosted,
+        }),
+        hosted,
       };
-      runtime.seminar = createSeminarService(pool, pilot.admin.guard);
+      runtime.seminar = createSeminarService(pool, hosted.restoration);
     }
   }
-  assert.equal(!!runtime.participantPortal, !!window);
+  assert.equal(!!runtime.participantPortal, enabled);
   assert(
-    runtime.portalController &&
+    !("portalController" in runtime) &&
       runtime.authentication.emailEnabled &&
       !runtime.authentication.publicSignup,
   );
   const { emailOperations, ...services } = runtime;
   assert(emailOperations && typeof emailOperations.dispatch === "function");
-  if (window) {
+  if (enabled) {
     assert.throws(
       () =>
         makeApp({
@@ -290,8 +297,8 @@ export async function hostedApp({
   };
   verify(
     "runtime.routes-bound",
-    Boolean(services.participantPortal?.hosted) === Boolean(window) &&
-      !!services.portalController &&
+    Boolean(services.participantPortal?.hosted) === enabled &&
+      !("portalController" in services) &&
       !Object.hasOwn(services.authentication, "publicSignup") &&
       auth.options.emailAndPassword.disableSignUp === true &&
       auth.options.disabledPaths.includes("/sign-up/email") &&
@@ -331,7 +338,39 @@ export async function hostedApp({
       "runtime.no-registration-handler",
       denied.statusCode === 404 && !denied.headers["set-cookie"],
     );
-    if (window)
+    for (const route of ["window", "admin/passes", "access/pass"]) {
+      const r = await app.inject({
+        method: "POST",
+        url: "/api/events/" + randomUUID() + "/participant-portal/" + route,
+        headers: validHeaders,
+        payload: {},
+      });
+      verify(
+        "removed." + route,
+        r.statusCode === 404 && !r.headers["set-cookie"],
+      );
+    }
+    if (enabled) {
+      // Neither the first nor the last candidate is allowed to reach the database.
+      const duplicate = await app.inject({
+        method: "GET",
+        url: "/api/events/" + randomUUID() + "/participant-portal/self",
+        headers: {
+          ...validHeaders,
+          cookie:
+            "__Host-bg_portal=" +
+            "A".repeat(43) +
+            "; __Host-bg_portal=" +
+            "B".repeat(42) +
+            "A",
+        },
+      });
+      verify(
+        "runtime.duplicate-session",
+        duplicate.statusCode === 401 && !duplicate.headers["set-cookie"],
+      );
+    }
+    if (enabled)
       for (const [tag, change] of [
         ["host", { host: "unrelated.invalid" }],
         ["origin", { origin: "https://another.invalid" }],
@@ -340,7 +379,11 @@ export async function hostedApp({
         ["another-subdomain", { "sec-fetch-site": "same-site" }],
         ["header", { "x-budograph-portal": "0" }],
       ]) {
-        for (const action of ["access/pass", "admin/availability", "window"]) {
+        for (const action of [
+          "access/exchange",
+          "admin/availability",
+          "access/start",
+        ]) {
           const headers = {
             ...validHeaders,
             ...change,
@@ -357,8 +400,7 @@ export async function hostedApp({
           });
           verify(
             "csrf." + tag + "." + action,
-            r.statusCode ===
-              (tag === "header" && action !== "window" ? 400 : 403) &&
+            r.statusCode === (tag === "header" ? 400 : 403) &&
               r.headers["cache-control"].includes("no-store") &&
               r.headers["referrer-policy"] === "no-referrer" &&
               !r.headers["set-cookie"],

@@ -33,12 +33,11 @@ import { registerFrontend } from "./hosting/frontend.ts";
 import { OperationalError } from "./operations/limits.ts";
 
 import { registerMaintenanceGate } from "./operations/maintenance.ts";
-import {registerParticipantPortal,type ParticipantPortalIntegration,type PortalController} from "./routes/participantPortal.ts";
+import {registerParticipantPortal,type ParticipantPortalIntegration} from "./routes/participantPortal.ts";
 import {PortalError} from "./participant-portal/contracts.ts";
 
 export interface AppOptions {
   participantPortal?:ParticipantPortalIntegration;
-  portalController?:PortalController;
   maintenanceMode?: boolean;
   seminar?:SeminarService;
   frontendRoot?: string;
@@ -69,7 +68,6 @@ const standardMethods = new Set([
 
 export function createApp({
   participantPortal,
-  portalController,
   frontendRoot,
   seminar,
   production = false,
@@ -87,9 +85,9 @@ export function createApp({
   email,
   notifications,
 }: AppOptions) {
-  if(participantPortal?.hosted && (!production || !authentication || !portalController ||
+  if(participantPortal?.hosted && (!production || !authentication || !authentication.emailEnabled ||
     trustedProxyIps.length>0 || authentication.publicSignup ||
-    portalController.origin!==participantPortal.origin || authentication.publicAppUrl!==participantPortal.origin))
+    participantPortal.hosted.origin!==participantPortal.origin || authentication.publicAppUrl!==participantPortal.origin))
     throw new Error("Untrusted portal runtime.");
   const app = Fastify({
     trustProxy: [...trustedProxyIps],
@@ -144,7 +142,7 @@ export function createApp({
   registerMaintenanceGate(app, maintenanceMode);
   app.addHook("onSend", async (request, reply, payload) => {
     if (/^\/api(?:\/|\?|$)/i.test(request.url)) {
-      reply.header("cache-control", "no-store");
+      reply.header("cache-control", participantPortal?.hosted && /\/participant-portal(?:\/|\?|$)/i.test(request.url) ? "private, no-store" : "no-store");
       reply.header("pragma", "no-cache");
       reply.header("expires", "0");
     }
@@ -232,7 +230,7 @@ export function createApp({
   if (authentication && notifications)
     registerNotificationRoutes(app, authentication, notifications);
   if (authentication && events)
-    {registerEventReadRoutes(app, authentication, events, participantPortal, portalController);registerSeminarPreview(app, authentication, events);}
+    {registerEventReadRoutes(app, authentication, events, participantPortal);registerSeminarPreview(app, authentication, events);}
   if (authentication && invitations)
     registerInvitationRoutes(app, authentication, invitations, email);
   if (frontendRoot) registerFrontend(app, frontendRoot);

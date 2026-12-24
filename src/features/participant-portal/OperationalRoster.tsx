@@ -13,7 +13,7 @@ import "./lifecycle.css";
 
 type Snapshot={state:OperationalState;rows:ManagementRow[]};
 type Result=NonNullable<ReturnType<typeof committed>>;
-export function OperationalRoster({queue,eventId,actorId,syntheticOnly=false}:{queue:Queue;eventId:string;actorId:string;syntheticOnly?:boolean}){
+export function OperationalRoster({queue,eventId,actorId,historical=false}:{queue:Queue;eventId:string;actorId:string;historical?:boolean}){
  const {language,t}=useI18n(),l=useLabelsFor(language);
  const api=useMemo(()=>participantManagementApi(eventId),[eventId]);
  const key="budograph:roster:v1:"+eventId+":"+actorId,derived=queue.attendanceMode==="DERIVED";
@@ -113,7 +113,7 @@ export function OperationalRoster({queue,eventId,actorId,syntheticOnly=false}:{q
   failure==="rate"?l("Изчакайте преди следващата проверка.","Please wait before checking again."):
   failure==="native"?l("Промяната не решава конфликта.","This change does not resolve the conflict."):
   failure?l("Данните може да са променени. Обновете списъка и прегледайте отново.","Details may have changed. Refresh and review again."):"";
- const lock=busy||!!pending||blocked;
+ const lock=historical||busy||!!pending||blocked;
  const tabs=[["ALL",l("Всички","All")],["INITIAL",l("Нови","New")],["CORRECTION",l("Корекции","Corrections")],["WITHDRAWAL",l("Оттегляния","Withdrawals")],["ACTIVE",l("Потвърдени","Confirmed")],["REVIEWED",l("Решени","Reviewed")]] as const;
  const visible=rows.filter(r=>(filter==="ALL"||filter===r.pendingKind||filter===r.participationStatus||filter==="REVIEWED"&&!r.pendingKind)&&r.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
  const valid=state?.state==="VALID";
@@ -166,7 +166,7 @@ export function OperationalRoster({queue,eventId,actorId,syntheticOnly=false}:{q
      </button>):<p className="management-empty" role="status">{l("Няма видими заявки в тази категория.","No visible requests in this category.")}</p>}</div>
    </>}
   </>}
-  {(review||plan)&&<RosterDecision pilotEvent={syntheticOnly?eventId:undefined} {...{queue,rows,review,plan,close,busy,preview,valid,error}} approve={()=>execute(plan?.choice?.action??"CUTOVER")}/>}
+  {(review||plan)&&<RosterDecision {...{queue,rows,review,plan,close,busy,preview,valid,error}} approve={()=>execute(plan?.choice?.action??"CUTOVER")}/>}
   {resources&&<ResourceRepair {...{close,busy,error}} data={resources} submit={repair=>execute(repair.action,repair)}/>}
  </section>;
 }

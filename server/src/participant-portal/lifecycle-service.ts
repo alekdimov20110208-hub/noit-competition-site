@@ -3,7 +3,7 @@ import { createHash,randomUUID,timingSafeEqual } from "node:crypto";
 import type { AuthenticatedUser } from "../auth/session.ts";
 import type { TransactionPool,TransactionDatabase } from "../db/transaction.ts";
 import { requireOperational } from "./eligibility.ts";
-import type { PilotScope } from "./hosted.ts";
+import type { HostedPortal } from "./hosted.ts";
 import { privateIdentifier } from "../operations/crypto.ts";
 import { parseEntity,type Collection } from "../seminar/model.ts";
 import { PortalError,record,businessId,revision,boundedDto } from "./contracts.ts";
@@ -44,9 +44,9 @@ function selection(input:unknown):LifecycleSelection {
 }
 interface Manifest {v:1;e:string;u:string;m:string;d:string;n:string;i:number;x:number;s:LifecycleSelection}
 const operationHash=(v:unknown)=>createHash("sha256").update(canonicalJson(v)).digest("hex");
-export function createLifecycleService(pool:TransactionPool,options:{hmacKey:string;trustedNetwork:boolean;pilot?:PilotScope}){
+export function createLifecycleService(pool:TransactionPool,options:{hmacKey:string;trustedNetwork:boolean;hosted?:HostedPortal}){
  const repo=createLifecycleRepository(pool),sourceRepo=createPortalRepository(pool),controls=createPortalControls(sourceRepo,options.hmacKey,options.trustedNetwork);
- const sign=(payload:string)=>privateIdentifier(options.hmacKey,"participant-lifecycle-preview-v1",options.pilot?options.pilot.binding+":"+payload:payload);
+ const sign=(payload:string)=>privateIdentifier(options.hmacKey,"participant-lifecycle-preview-v1",options.hosted?options.hosted.binding+":"+payload:payload);
  async function principal(user:AuthenticatedUser,eventInput:unknown){
   if(!user?.id)throw new PortalError(401,"ACCESS_UNAVAILABLE");
   const event=businessId(eventInput),source=await sourceRepo.source(event,user.id);
@@ -71,7 +71,7 @@ export function createLifecycleService(pool:TransactionPool,options:{hmacKey:str
   const {event,actor}=await principal(user,eventInput),chosen=selection(input);await controls.organizerPreview(event,actor);
   return repo.transaction(event,actor,async ctx=>{
    const source=await ctx.source(),at=Date.parse(source.now);
-   if(options.pilot && chosen.action==="CONFIRM")requireOperational(source.portal.config);
+   if(options.hosted && chosen.action==="CONFIRM")requireOperational(source.portal.config);
    if(!Number.isSafeInteger(at)||!/^[a-f0-9]{64}$/.test(source.digest))throw new PortalError(503,"CONTROLS_UNAVAILABLE");
    const m:Manifest={v:1,e:event,u:actor,m:source.memberId,d:source.digest,n:randomUUID(),i:at,x:at+300000,s:chosen};
    const candidate=native(()=>prepareLifecycle(source,chosen,person(m),m.n)),payload=Buffer.from(JSON.stringify(m)).toString("base64url");
@@ -90,7 +90,7 @@ export function createLifecycleService(pool:TransactionPool,options:{hmacKey:str
    const m=decode(b.token);if(m.e!==event||m.u!==actor)throw new PortalError(403,"INVALID_PREVIEW");
    if(!b.approved)throw new PortalError(409,"EXPLICIT_APPROVAL_REQUIRED");
    const source=await ctx.source(),now=Date.parse(source.now);
-   if(options.pilot && m.s.action==="CONFIRM")requireOperational(source.portal.config);
+   if(options.hosted && m.s.action==="CONFIRM")requireOperational(source.portal.config);
    if(m.m!==source.memberId)throw new PortalError(403,"INVALID_PREVIEW");
    if(!Number.isSafeInteger(now)||now<m.i||now>=m.x)throw new PortalError(409,"PREVIEW_EXPIRED");
    if(m.d!==source.digest)throw new PortalError(409,"STALE_SOURCE");

@@ -11,12 +11,12 @@ import { intakePolicy } from "./policy.ts";
 
 export function supported(
   config: Pick<PortalConfig, "disciplineKey" | "fieldPolicy">,
-  synthetic: boolean,
+  hosted: boolean,
 ) {
   const fields = config.fieldPolicy;
   return (
     config.disciplineKey === "aikido" &&
-    (!synthetic ||
+    (!hosted ||
       !(
         fields.contactEmail ||
         fields.experienceText ||
@@ -25,14 +25,13 @@ export function supported(
   );
 }
 
-export function onlySynthetic(value: RegistrationDeclaration, alias: string) {
+export function requireMinimalDeclaration(value: RegistrationDeclaration) {
   if (
-    value.displayName !== alias ||
     value.contactEmail !== null ||
     value.experienceText !== null ||
     value.personalEquipment.length !== 0
   )
-    throw new PortalError(400, "SYNTHETIC_ONLY");
+    throw new PortalError(400, "UNSUPPORTED_FIELDS");
 }
 
 // This decision is calculated again inside the availability transaction.
@@ -65,13 +64,10 @@ export async function lockedSource(
   return { row, member, source };
 }
 
-export function scopeCurrent(
-  { event, state }: PortalSource,
-  synthetic: boolean,
-) {
+export function scopeCurrent({ event, state }: PortalSource, hosted: boolean) {
   if (
     !state ||
-    !supported(state.config, synthetic) ||
+    !supported(state.config, hosted) ||
     !state.publicInfo ||
     !state.groupDisplay ||
     event.archived ||
@@ -98,10 +94,13 @@ export function scopeCurrent(
 export async function openingBlocker(
   tx: TransactionDatabase,
   facts: Awaited<ReturnType<typeof lockedSource>>,
-  synthetic: boolean,
+  hosted: boolean,
 ) {
   const { source, row, member } = facts;
-  if (!scopeCurrent(source, synthetic))
+  if (
+    !scopeCurrent(source, hosted) ||
+    (hosted && !(Date.parse(source.state!.config.block.endAt) > Date.now()))
+  )
     return "CONFIG_REFRESH_REQUIRED" as const;
   const { tasks, links } = await taskContext(tx, row.id);
   try {

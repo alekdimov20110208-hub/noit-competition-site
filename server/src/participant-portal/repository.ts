@@ -41,8 +41,8 @@ export function safeDatabaseFailure(error: unknown): never {
 
 export function createPortalRepository(pool: TransactionPool) {
   async function query(text: string, values: unknown[]) {
-    // Independent rate charges are also portal writes. The controller must
-    // still be active when the quota is debited, including after a restart.
+    // Independent rate charges are also portal writes. The event and access
+    // rules apply before allocating a counter, including after a restart.
     if (hasGuard(pool)) {
       try { return await inTransaction(pool, tx => tx.query(text, values)); }
       catch (error) { return safeDatabaseFailure(error); }
@@ -61,8 +61,8 @@ export function createPortalRepository(pool: TransactionPool) {
     };
     try { return (write || hasGuard(pool)) ? await inTransaction(pool, execute) : await execute({ query }); }
     catch (error) {
-      if(procedure === "start" && hasGuard(pool) && (error as {code?:string})?.code === "23505")
-        throw new PortalError(409,"PASS_ALREADY_USED");
+      if (procedure==="start" && hasGuard(pool) && (error as {code?:string})?.code==="23505")
+        throw new PortalError(409,"ALREADY_STARTED");
       return safeDatabaseFailure(error);
     }
   }

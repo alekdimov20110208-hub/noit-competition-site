@@ -1,5 +1,4 @@
 import { useState,useEffect } from "react";
-import { PilotAccess } from "../features/participant-portal/PilotAccess.tsx";
 import { organizerDestinations } from "../services/participantPortal.ts";
 import { EventArchiveDialog } from "../components/EventArchiveDialog.tsx";
 import { EventClearDialog } from "../components/EventClearDialog.tsx";
@@ -59,13 +58,13 @@ export function EventManagementPage({
 }) {
   const { t, formatDate } = useI18n();
   const [destinations,setDestinations]=useState<Awaited<ReturnType<typeof organizerDestinations>>|null>(null);
-  const controllerEvent=status==="ready" ? events.find(canEditEvent)?.id : undefined;
+  const firstEditableEvent=status==="ready" ? events.find(canEditEvent)?.id : undefined;
   useEffect(()=>{
     let current:AbortController|undefined;
     function load(){
       current?.abort();
       setDestinations(null);
-      if(!controllerEvent || document.visibilityState!=="visible" || !navigator.onLine)return;
+      if(!firstEditableEvent || document.visibilityState!=="visible" || !navigator.onLine)return;
       const request=current=new AbortController();
       void organizerDestinations(request.signal).then(result=>{
         if(!request.signal.aborted)setDestinations(result);
@@ -81,7 +80,7 @@ export function EventManagementPage({
       window.removeEventListener("offline",load);
       window.removeEventListener("online",load);
     };
-  },[controllerEvent,identityId]);
+  },[firstEditableEvent,identityId]);
   const [archived, setArchived] = useState(false);
   const [query, setQuery] = useState("");
   const [archiveTarget, setArchiveTarget] = useState<TaskEvent | null>(null);
@@ -134,7 +133,6 @@ export function EventManagementPage({
           </AppLink>
         }
       />
-      {controllerEvent && destinations?.canPrepareWindow && <PilotAccess key={controllerEvent} eventId={controllerEvent} kind="window"/>}
       {success && (
         <p className="notice" role="status">
           {t(

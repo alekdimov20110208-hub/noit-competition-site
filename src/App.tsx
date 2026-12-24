@@ -586,7 +586,7 @@ export default function App() {
       ? { userId: identity.user.id, eventId: contextEvent.id } : null,
     [identity.user?.id, remoteTasks.status, contextEvent?.id, contextEvent?.membership.accessRole, contextEvent?.archived],
   );
-  const [participantNavigation, setParticipantNavigation] = useState<{scope:typeof participantScope;available:boolean;syntheticOnly?:boolean}|null>(null);
+  const [participantNavigation, setParticipantNavigation] = useState<{scope:typeof participantScope;available:boolean;historical?:boolean}|null>(null);
   useEffect(() => {
     if (!participantScope) return;
     const scope = participantScope;
@@ -594,7 +594,7 @@ export default function App() {
     const check = () => {
       const request = ++generation;
       void portalApi(scope.eventId).navigation().then(value => {
-        if (active && request === generation) setParticipantNavigation({scope,available:value.available,syntheticOnly:value.syntheticOnly});
+        if (active && request === generation) setParticipantNavigation({scope,available:value.available,historical:value.historical});
       }).catch(() => {
         if (active && request === generation) setParticipantNavigation({scope,available:false});
       });
@@ -794,7 +794,7 @@ export default function App() {
 
   if(currentLocation.path==='/seminar-operations')page=persistentSeminar&&remoteEvent?<Suspense fallback={<p role="status">{t('seminar.checking')}</p>}><PersistentSeminarPage key={remoteEvent.id} eventId={remoteEvent.id}/></Suspense>:seminarAllowed&&seminarGate.grant&&identity.user?<Suspense fallback={<p role="status">{t('seminar.checking')}</p>}><SeminarPreviewPage key={`${identity.user.id}:${seminarGate.grant.eventId}:${seminarGate.grant.membershipId}`} authorize={seminarGate.authorize}/></Suspense>:<div className="page"><PageHeader title={t('nav.seminar')} description={seminarGate.settled?t('seminar.denied'):t('seminar.checking')}/><p role="status">{seminarGate.settled?t('seminar.denied'):t('seminar.checking')}</p></div>;
   if(currentLocation.path==="/participant-portal")page=participantsAvailable&&remoteTasks.status==="ready"&&contextEvent?.membership.accessRole==="ORGANIZER"&&!contextEvent.archived?<ParticipantPortalSettingsPage key={`${identity.user?.id}:${contextEvent.id}`} eventId={contextEvent.id} onNavigate={navigate}/>:<p role="alert">{t("portal.unavailable")}</p>;
-  if(currentLocation.path==="/participant-management")page=participantsAvailable&&remoteTasks.status==="ready"&&contextEvent?.membership.accessRole==="ORGANIZER"&&!contextEvent.archived&&identity.user?<Suspense fallback={<p role="status">{t("management.loading")}</p>}><ParticipantManagementPage key={`${identity.user.id}:${contextEvent.id}`} eventId={contextEvent.id} actorId={identity.user.id} syntheticOnly={participantNavigation?.syntheticOnly===true} onNavigate={navigate}/></Suspense>:<p role="alert">{t("management.unavailable")}</p>;
+  if(currentLocation.path==="/participant-management")page=participantsAvailable&&remoteTasks.status==="ready"&&contextEvent?.membership.accessRole==="ORGANIZER"&&!contextEvent.archived&&identity.user?<Suspense fallback={<p role="status">{t("management.loading")}</p>}><ParticipantManagementPage key={`${identity.user.id}:${contextEvent.id}`} eventId={contextEvent.id} actorId={identity.user.id} historical={participantNavigation?.historical===true} onNavigate={navigate}/></Suspense>:<p role="alert">{t("management.unavailable")}</p>;
   return (
     <AppShell
       seminarPreviewAvailable={seminarAllowed}
