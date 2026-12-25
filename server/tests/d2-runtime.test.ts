@@ -9,12 +9,13 @@ import { registerEmailWorker } from "../src/email/worker.ts";
 import { createApp } from "../src/app.ts";
 
 const directory = resolve("server/migrations");
-test("BudoGraph v8 pins 25 canonical migrations; incomplete history and changed bytes fail closed before catalog or connection", async (t) => {
+test("BudoGraph v11 pins 28 canonical migrations; incomplete history and changed bytes fail closed before catalog or connection", async (t) => {
   const { readProductionContract } = await import("../src/db/production-contract.ts");
   const { manifest, files } = await readProductionContract(directory);
-  assert.equal(files.length, 25);
+  assert.equal(files.length, 28);
   assert.equal(manifest.pins[22]?.version, "0023");
   assert.equal(manifest.pins[24]?.version, "0025");
+  assert.equal(manifest.pins[25]?.name, "0026_event_domain_profiles.sql");
   let connections = 0;
   const client = {
     query: async (input: string | {text: string}) => ({ rows: (typeof input === "string" ? input : input.text).startsWith("SELECT version") ? manifest.pins.slice(0,24) : [] }),

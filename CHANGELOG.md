@@ -1,5 +1,37 @@
 # Changelog
 
+## 2026-12-24 · DP-03 local review candidate
+
+- Added bounded, versioned registration fields and review for the four v1 profiles.
+- Connected group assignments to shared demand validation and private publication.
+- Distinguished unavailable registration states in participant management.
+- Added 0028 with contract and assignment guards. Previous migrations are unchanged.
+- Preserved the DP-02 conditional local decision with 29 human checks passed and three failed.
+
+## 2026-12-24 · DP-02 local review candidate
+
+- Integrated the verified DP-01 patch on PH04. DP-01 subsequently received
+  conditional local acceptance with 18 PASS, 2 FAIL and 2 BLOCKED.
+- Added four operational v1 catalogs, editable session presets, eligibility,
+  supervision, exclusive spaces, inventory rules and bilingual findings.
+- Retained PH04 registration scope and separated authorization from navigation.
+  Local migration 0027 extends two restrictive program policies. No data backfill.
+- No dependency, license, portal activation or hosted change. Owner review pending.
+
+## 2026-12-23 · DP-01 local review candidate
+
+- Added a bilingual, versioned catalog and an optional immutable binding for
+  new events. Migration 0026 leaves all existing events and evidence untouched.
+- Integrated selection, confirmation and error feedback with event creation,
+  management, editing, archive and duplication. Copies retain the saved pair
+  and start with no program or participant data.
+- Limited seminar work to compatible profiles and the existing legacy path.
+  Kept template review v1 independent of the additional event metadata.
+- Added regression checks for the catalog, request validation, profile
+  persistence boundaries, migration pins and deterministic Aikido behavior.
+  No package, lockfile, asset, external service or activation flag changed.
+  Owner acceptance is pending. No new sport-specific engine is available.
+
 ## 2026-12-08 — NOIT-03B2C1-R1
 
 - Completed actual built HTTPS/BetterAuth/PostgreSQL browser acceptance.

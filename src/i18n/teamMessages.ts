@@ -1,6 +1,6 @@
 export const TEAM_EN_MESSAGES = {
   "team.workspace.description":
-    "Seminar responsibilities and preparation tasks.",
+    "Event responsibilities and preparation tasks.",
   "team.workspace.order": "People with tasks needing attention first.",
   "team.workspace.selected": "Selected",
   "team.workspace.goToDetail": "Go to {name}'s tasks",
@@ -35,7 +35,7 @@ export const TEAM_EN_MESSAGES = {
     "Tasks already needing attention are shown above.",
   "team.workspace.noTasks": "No tasks assigned",
   "team.workspace.noTasksDescription":
-    "No task in this seminar is assigned to this person.",
+    "No task in this event is assigned to this person.",
   "team.workspace.noOpen": "All assigned tasks are completed",
   "team.workspace.noMembers": "No team members",
   "team.workspace.noMembersDescription":
@@ -43,7 +43,7 @@ export const TEAM_EN_MESSAGES = {
   "team.workspace.more": "Show {count} more",
   "team.workspace.less": "Show less",
   "team.workspace.openTasks": "Open Tasks",
-  "team.workspace.allEventTasks": "Full seminar register · all people",
+  "team.workspace.allEventTasks": "Full event register · all people",
   "team.workspace.today": "Today",
   "team.workspace.near": "Next 7 days",
   "team.workspace.later": "Later",
@@ -53,7 +53,7 @@ export const TEAM_EN_MESSAGES = {
 
 export const TEAM_BG_MESSAGES = {
   "team.workspace.description":
-    "Отговорности и задачи за подготовката на семинара.",
+    "Отговорности и задачи за подготовката на събитието.",
   "team.workspace.order": "Първо хората със задачи за внимание.",
   "team.workspace.selected": "Избран",
   "team.workspace.goToDetail": "Към задачите на {name}",
@@ -88,7 +88,7 @@ export const TEAM_BG_MESSAGES = {
     "Задачите, които вече изискват внимание, са показани по-горе.",
   "team.workspace.noTasks": "Няма възложени задачи",
   "team.workspace.noTasksDescription":
-    "Няма задача от този семинар, възложена на този човек.",
+    "Няма задача от това събитие, възложена на този човек.",
   "team.workspace.noOpen": "Всички възложени задачи са завършени",
   "team.workspace.noMembers": "Няма членове на екипа",
   "team.workspace.noMembersDescription":
@@ -96,7 +96,7 @@ export const TEAM_BG_MESSAGES = {
   "team.workspace.more": "Покажи още {count}",
   "team.workspace.less": "Покажи по-малко",
   "team.workspace.openTasks": "Отвори Задачи",
-  "team.workspace.allEventTasks": "Пълен регистър на семинара · всички хора",
+  "team.workspace.allEventTasks": "Пълен регистър на събитието · всички хора",
   "team.workspace.today": "Днес",
   "team.workspace.near": "Следващите 7 дни",
   "team.workspace.later": "По-късно",

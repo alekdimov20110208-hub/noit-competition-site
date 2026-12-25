@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
+import { validAnswers } from "../../../server/src/events/registration-fields.ts";
 import type {Declaration,PublicPortal,OwnAccess,PortalOperation} from "../../services/participantPortal.ts";
 export interface PendingOperation {eventId:string;kind:PortalOperation;key:string}
 const uuid=/^[a-f\d]{8}(-[a-f\d]{4}){3}-[a-f\d]{12}$/i;
@@ -23,6 +24,7 @@ export function validateDeclaration(d:Omit<Declaration,"adultAttestation">&{adul
  const errors:string[]=[];
  if(!d.displayName.trim()||[...d.displayName].length>120||/[\p{Cc}\p{Cf}]/u.test(d.displayName))errors.push("name");
  if(!info.clubs.some(c=>c.id===d.clubId)||!compatibleGroups(info,d.clubId).length)errors.push("club");
+ if(!validAnswers(info.fieldPolicy.sport,d.answers))errors.push("sport");
  if(!d.adultAttestation)errors.push("adult");
  if(d.preferredGroupId&&!compatibleGroups(info,d.clubId).some(g=>g.groupId===d.preferredGroupId))errors.push("preference");
  if(d.contactEmail&&!/^[a-z0-9_+'.-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(d.contactEmail))errors.push("email");

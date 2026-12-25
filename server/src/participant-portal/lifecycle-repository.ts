@@ -2,7 +2,7 @@
 import { portalTransaction as inTransaction } from "./transaction.ts";
 import {type TransactionPool,type TransactionDatabase } from "../db/transaction.ts";
 import { PortalError } from "./contracts.ts";
-import { safeDatabaseFailure } from "./repository.ts";
+import { requireOperationalProfile, safeDatabaseFailure } from "./repository.ts";
 import type { LifecycleSource,LifecycleChoice,NativeProof,ResourceKind,ResourceAction,LifecycleAction } from "./native-validation.ts";
 export interface LifecycleEffect {
  action:LifecycleAction|ResourceAction;requestId?:string;revision?:number;requestVersion?:number;
@@ -22,7 +22,11 @@ export function lifecycleContext(tx:TransactionDatabase,event:string,user:string
   if(!row || row.result===undefined || row.result===null)throw new PortalError(503,"CONTROLS_UNAVAILABLE");return row.result;
  }
  return {
-  source:()=>call("SELECT budograph_private.portal_lifecycle_snapshot($1::uuid,$2::text) result",[event,user]),
+  source:async()=>{
+    const source=await call<LifecycleSource>("SELECT budograph_private.portal_lifecycle_snapshot($1::uuid,$2::text) result",[event,user]);
+    await requireOperationalProfile(tx,event,source);
+    return source;
+  },
   receipt:key=>call("SELECT budograph_private.portal_lifecycle_receipt($1::uuid,$2::text,$3::uuid) result",[event,user,key]),
   execute:(key,fingerprint,digest,choice,counts,proof,conflictApproved)=>call(
    "SELECT budograph_private.portal_lifecycle_commit($1::uuid,$2::text,$3::uuid,$4::text,$5::text,$6::jsonb,$7::jsonb,$8::jsonb,$9::boolean) result",

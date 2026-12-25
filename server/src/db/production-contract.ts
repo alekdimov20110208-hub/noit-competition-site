@@ -7,7 +7,7 @@ import { EnvironmentError } from "../config/env.ts";
 export type Catalog = Record<string, unknown[]>;
 export type CatalogEnvironment = "production" | "staging";
 export interface ProductionContract {
-  contractVersion: 2 | 3 | 4 | 5 | 6 | 7 | 8;
+  contractVersion: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
   application: string;
   states: string[];
   pins: { version: string; name: string; checksum: string }[];
@@ -20,7 +20,7 @@ interface ContractProfile {
   readonly upgradePrefixes: readonly number[];
   readonly historicalPrefixes: readonly string[];
 }
-const profiles: Record<2 | 3 | 4 | 5 | 6 | 7 | 8, ContractProfile> = {
+const profiles: Record<ProductionContract["contractVersion"], ContractProfile> = {
   2: { targetCount: 19, targetVersion: "0019", upgradePrefixes: [16,17,18,19], historicalPrefixes: ["0016","0017","0018"] },
   3: { targetCount: 20, targetVersion: "0020", upgradePrefixes: [16,17,18,19,20], historicalPrefixes: ["0016","0017","0018","0019"] },
   4: { targetCount: 21, targetVersion: "0021", upgradePrefixes: [16,17,18,19,20,21], historicalPrefixes: ["0016","0017","0018","0019","0020"] },
@@ -28,6 +28,9 @@ const profiles: Record<2 | 3 | 4 | 5 | 6 | 7 | 8, ContractProfile> = {
   6: { targetCount: 23, targetVersion: "0023", upgradePrefixes: [16,17,18,19,20,21,22,23], historicalPrefixes: ["0016","0017","0018","0019","0020","0021","0022"] },
   7: { targetCount: 24, targetVersion: "0024", upgradePrefixes: [16,17,18,19,20,21,22,23,24], historicalPrefixes: ["0016","0017","0018","0019","0020","0021","0022","0023"] },
   8: { targetCount: 25, targetVersion: "0025", upgradePrefixes: [16,17,18,19,20,21,22,23,24,25], historicalPrefixes: ["0016","0017","0018","0019","0020","0021","0022","0023","0024"] },
+  9: { targetCount: 26, targetVersion: "0026", upgradePrefixes: [16,17,18,19,20,21,22,23,24,25,26], historicalPrefixes: ["0016","0017","0018","0019","0020","0021","0022","0023","0024","0025"] },
+  10: { targetCount: 27, targetVersion: "0027", upgradePrefixes: [16,17,18,19,20,21,22,23,24,25,26,27], historicalPrefixes: ["0016","0017","0018","0019","0020","0021","0022","0023","0024","0025","0026"] },
+  11: { targetCount: 28, targetVersion: "0028", upgradePrefixes: [16,17,18,19,20,21,22,23,24,25,26,27,28], historicalPrefixes: ["0016","0017","0018","0019","0020","0021","0022","0023","0024","0025","0026","0027"] },
 };
 // Independent identities frozen from the approved pre-extension distribution.
 // A self-consistent historical SQL/catalog repin is not an allowed extension.
@@ -60,6 +63,10 @@ const publicationCatalogs = {
   production: "fd907eba0ab0f0ee89b4c718b22bd08cf7496ab91dbceab4fd98d96cb2821087",
   staging: "a8c59bd1db4c37d998acd1f1bc79d5c4a6d3683fe19f9775100244a5544f590e",
 };
+const domainProfileCatalogs = {
+  production: "3a8766ad63bedf54e13c743378409838ac7e87c847584eb6decce242652fa461",
+  staging: "2bfc76ab24fa643d781eac94c5ff167ad6bee1c0558537ae7e9e6749d7b26db8",
+};
 const hash = (value: string | Uint8Array) => createHash("sha256").update(value).digest("hex");
 
 // Flat canonical inventories; no implicit downgrade or runtime migration.
@@ -68,7 +75,7 @@ export async function readProductionContract(directory: string) {
   if (entries.some(e => e.isDirectory() || e.isSymbolicLink()))
     throw new EnvironmentError("Canonical migration distribution must be flat regular files without duplicate subdirectories.");
   const manifest = JSON.parse(await readFile(join(directory, "production-manifest.json"), "utf8")) as ProductionContract;
-  if (!manifest || (manifest.contractVersion !== 2 && manifest.contractVersion !== 3 && manifest.contractVersion !== 4 && manifest.contractVersion !== 5 && manifest.contractVersion !== 6 && manifest.contractVersion !== 7 && manifest.contractVersion !== 8))
+  if (!manifest || (manifest.contractVersion !== 2 && manifest.contractVersion !== 3 && manifest.contractVersion !== 4 && manifest.contractVersion !== 5 && manifest.contractVersion !== 6 && manifest.contractVersion !== 7 && manifest.contractVersion !== 8 && manifest.contractVersion !== 9 && manifest.contractVersion !== 10 && manifest.contractVersion !== 11))
     throw new EnvironmentError("An exact supported migration contract version is required.");
   const profile = profiles[manifest.contractVersion];
   const files = await discoverMigrations(directory);
@@ -94,13 +101,33 @@ export async function readProductionContract(directory: string) {
       manifest.pins[23]?.name !== "0024_participant_lifecycle.sql" || manifest.pins[23]?.checksum !== lifecycleMigration ||
       (["production","staging"] as const).some(env=>(manifest.contractVersion===7 ? manifest.catalogs : manifest.migrationCatalogs?.["0024"])?.[env]?.sha256!==lifecycleCatalogs[env])))
     throw new EnvironmentError("Accepted v6/23 prefix or exact v7/24 target pin changed; STOP.");
-  if (manifest.contractVersion === 8 && (
+  if (manifest.contractVersion >= 8 && (
       hash(JSON.stringify(manifest.pins.slice(0,24).map(p=>[p.version,p.name,p.checksum]))) !==
         "e44d448ff6817d9ac4c65fb93185586979631acd3ae424773f6b0a428dfd199c" ||
       manifest.pins[24]?.name !== "0025_participant_publication.sql" ||
       manifest.pins[24]?.checksum !== publicationMigration ||
-      (["production","staging"] as const).some(env=>manifest.catalogs?.[env]?.sha256!==publicationCatalogs[env])))
+      (["production","staging"] as const).some(env=>(manifest.contractVersion === 8 ? manifest.catalogs : manifest.migrationCatalogs?.["0025"])?.[env]?.sha256!==publicationCatalogs[env])))
     throw new EnvironmentError("Accepted v7/24 prefix or exact v8/25 target pin changed; STOP.");
+  if (manifest.contractVersion >= 9 && (
+      hash(JSON.stringify(manifest.pins.slice(0,25).map(p=>[p.version,p.name,p.checksum]))) !==
+        "c53a1b71c5dacbe4970387fcd8ba1a042fd746ec4b30ff603dde70c2913f43a8" ||
+      manifest.pins[25]?.name !== "0026_event_domain_profiles.sql" ||
+      manifest.pins[25]?.checksum !== "a33cd94f4f9b378b331891e9352e3ed4d29794475a61e55855d6b52f06e595b3" ||
+      (["production","staging"] as const).some(env=>(manifest.contractVersion===9 ? manifest.catalogs : manifest.migrationCatalogs?.["0026"])?.[env]?.sha256!==domainProfileCatalogs[env])))
+    throw new EnvironmentError("Accepted v8/25 prefix or exact v9/26 target pin changed; STOP.");
+  const operations = manifest.contractVersion === 10 ? manifest.catalogs : manifest.migrationCatalogs?.["0027"];
+  if (manifest.contractVersion >= 10 && (
+      manifest.pins[26]?.name !== "0027_operational_profiles.sql" ||
+      manifest.pins[26]?.checksum !== "08773d68ec99a2b366ddfeb777fabaef01160736df561a2341407592e1645b4a" ||
+      operations?.production?.sha256 !== "3422d8fa3ac060710c6347bdf4c23849a68194fcfd025d00ceb29c33cdf176e2" ||
+      operations?.staging?.sha256 !== "529d4df065c2e1d41ae559b6c9c0d5b64eec1766951055c6de2fdd28ca4edff8"))
+    throw new EnvironmentError("Operational profile exact v10/27 target pin changed; STOP.");
+  if (manifest.contractVersion === 11 && (
+      manifest.pins[27]?.name !== "0028_registration_profiles.sql" ||
+      manifest.pins[27]?.checksum !== "b7c4d69c3d4701c69ca994271e16f1c4722f7a25136f0485a29ad5a5137cf4db" ||
+      manifest.catalogs?.production?.sha256 !== "73f0cfb9892242f8b035c49460d33ea4fac7b4af6c1e61e7d2dc013418862572" ||
+      manifest.catalogs?.staging?.sha256 !== "a56866583c1e5b9859c8b11429b5303d561b9caa3f35c52d9751347c68b96971"))
+    throw new EnvironmentError("Registration profile exact v11/28 target pin changed; STOP.");
   if (validateAppliedMigrations(files, manifest.pins).length)
     throw new EnvironmentError("Production migration manifest is incomplete.");
   if (JSON.stringify(Object.keys(manifest.migrationCatalogs ?? {}).sort()) !==

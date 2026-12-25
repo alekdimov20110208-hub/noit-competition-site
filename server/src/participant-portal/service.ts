@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
+import { registrationKey, defaultPolicy } from "../events/registration-fields.ts";
+import { portalCompatible } from "../seminar/operational.ts";
+import type { Program } from "../seminar/model.ts";
 import { randomUUID } from "node:crypto";
 import {STAGING} from "../staging/target.ts";
 import { currentContract, hostedNotice, type HostedPortal } from "./hosted.ts";
@@ -12,12 +15,21 @@ import { createParticipationService } from "./participation-service.ts";
 import type { TransactionPool } from "../db/transaction.ts";
 import type { AuthenticatedUser } from "../auth/session.ts";
 import { createPortalRepository } from "./repository.ts";
+import {portalScopeSql} from "./repository.ts";
 import { configuredPreview, normalizeConfiguration, normalizeDeclaration, programFacts } from "./public-config.ts";
 import { parseRegistrationDeclaration } from "./validation.ts";
 import { intakePolicy } from "./policy.ts";
 import { createPortalControls } from "./rate-controls.ts";
 import { credentialDigest, newPrivateSecret } from "./access.ts";
 import { record, businessId, revision, availability, operationKind, operationFingerprint, boundedDto, PortalError, type AccessFact } from "./contracts.ts";
+
+function registrationReady(program: Program) {
+  const {groups,clubs,sessions}=program;
+  return groups.length>=1 && groups.length<=intakePolicy.maxGroups && sessions.length>=1 && sessions.length<=intakePolicy.maxSessions &&
+    groups.every(g=>g.compositionConfirmed && clubs.some(c=>c.id===g.clubId && c.confirmation==="confirmed") &&
+      sessions.some(s=>s.groupIds.includes(g.id))) &&
+    sessions.every(s=>s.groupIds.length && s.instructorId && s.zoneId);
+}
 
 export function createParticipantPortalService(database: TransactionPool, options: { publicAppUrl: string; hmacKey: string; trustedNetwork: boolean; hosted?:HostedPortal }) {
   const hosted = options.hosted;
@@ -59,7 +71,7 @@ export function createParticipantPortalService(database: TransactionPool, option
       return { availability: "UNAVAILABLE" as const, canStart: false, ...(hosted?{configVersion:state.config.version}:{}) };
     return boundedDto({ eventId: event, ...info, availability: state.config.availability,
       configVersion: state.config.version, noticeVersion: state.config.version,
-      block: state.config.block, fieldPolicy: state.config.fieldPolicy, groups: display.map(g => ({ ...g,
+      ...(state.config.fieldPolicy.sport ? {profile:source.profile}:{}), block: state.config.block, fieldPolicy: state.config.fieldPolicy, groups: display.map(g => ({ ...g,
         clubId: current.program.groups.find(p => p.id === g.groupId)?.clubId ?? null })),
       ...(hosted?{permanent:true}:{}),
       canStart: state.config.availability === "OPEN" && (!hosted || Date.parse(state.config.block.endAt)>Date.now()) });
@@ -70,21 +82,26 @@ export function createParticipantPortalService(database: TransactionPool, option
       const rows=(await tx.query(`SELECT e.id FROM public.event e JOIN public.event_member m ON e.id=m.event_id
         JOIN public."user" u ON u.id=m.user_id JOIN public.seminar_program p ON p.event_id=e.id
         WHERE u.id=$1 AND e.archived_at IS NULL AND u.active AND m.active AND m.deactivated_at IS NULL
-          AND m.access_role='ORGANIZER' ORDER BY e.id`,[actor])).rows as {id:string}[];
+          AND m.access_role='ORGANIZER'
+          AND ${portalScopeSql}
+          ORDER BY e.id`,[actor])).rows as {id:string}[];
       return rows.map(row=>row.id);
     }).catch(safeDatabaseFailure);
   }
   async function navigation(user:AuthenticatedUser,eventInput:unknown){
     const source=await navigationRepo.source(businessId(eventInput),requireActor(user));
     if(!source || source.event.archived)throw new PortalError(403,"ORGANIZER_REQUIRED");
-    return { historical: !!hosted && !!source.state && !currentContract(source.state.publicInfo?.noticeText) };
+    return { ...(!source.state ? {reason:registrationReady(source.event.program)?"NOT_CONFIGURED" as const:"UNSUPPORTED_CONFIGURATION" as const}:
+      {availability:source.state.config.availability}), historical: !!hosted && !!source.state && !currentContract(source.state.publicInfo?.noticeText) };
   }
   async function adminConfiguration(user: AuthenticatedUser, eventInput: unknown) {
     const actor = requireActor(user), event = businessId(eventInput);
-    const {source,blocker}=await portalTransaction(pool,async tx=>{
+    const {source,blocker,locked}=await portalTransaction(pool,async tx=>{
       const facts=await lockedSource(tx,repo,event,actor);
       const blocker=facts.source.state?await openingBlocker(tx,facts,!!hosted):null;
-      return {source:facts.source,blocker};
+      const locked=!!facts.source.state && (facts.source.state.config.availability!=="CLOSED" ||
+        !!(await tx.query("SELECT FROM public.portal_registration WHERE event_id=$1 LIMIT 1",[event])).rows.length);
+      return {source:facts.source,blocker,locked};
     }).catch(safeDatabaseFailure);
     const { event: current } = source;
     const historical=!!hosted && !!source.state && !currentContract(source.state.publicInfo?.noticeText);
@@ -92,12 +109,17 @@ export function createParticipantPortalService(database: TransactionPool, option
       const info=source.state.publicInfo;
       info.noticeText=info.noticeText.slice(hostedNotice.length);
     }
-    const groups = current.program.groups.map(g => ({ id: g.id, label: g.label, clubId: g.clubId,
+    const key=registrationKey(source.profile);
+    const ready=registrationReady(current.program);
+    const modeGroups=current.program.groups.every(g=>!!g.mode);
+    const defaults=key && ready && (!source.state || source.state.config.fieldPolicy.sport)
+      ? defaultPolicy(key,current.program.sessions.map(s=>s.practiceType),modeGroups) : undefined;
+    const groups = current.program.groups.slice(0,intakePolicy.maxGroups+1).map(g => ({ id: g.id, label: g.label, clubId: g.clubId,
       clubLabel: current.program.clubs.find(c => c.id === g.clubId)?.label ?? "", compositionConfirmed: g.compositionConfirmed,
       clubConfirmed: current.program.clubs.find(c => c.id === g.clubId)?.confirmation === "confirmed" }));
     return boundedDto({ eventId: event, eventName: current.name, startDate: current.startDate, endDate: current.endDate,
       timeZone: current.timeZone, eventVersion: current.version, programRevision: current.programRevision,
-      groups, state: source.state, openingBlocker:blocker,
+      groups, state: source.state, openingBlocker:blocker, profile:source.profile,ready,locked,modeGroups,defaults,
       ...(hosted?{permanent:true,historical}:{}), publicUrl: new URL("/register/" + event, origin).href });
   }
   async function configure(user: AuthenticatedUser, eventInput: unknown, input: unknown) {
@@ -120,6 +142,15 @@ export function createParticipantPortalService(database: TransactionPool, option
     const intent = { expectedConfigVersion: expected, expectedEventVersion: ev, expectedProgramRevision: pr, ...normalized };
     const source = await repo.source(event, actor);
     if (!source || source.event.archived) throw new PortalError(403, "ORGANIZER_REQUIRED");
+    // A portal key may remain unspecified. Explicit new keys must agree with
+    // the chosen event. Never infer consent or admission from the profile.
+    const keyBinding=registrationKey(source.profile);
+    const sport=normalized.config.fieldPolicy.sport;
+    if (sport ? (!keyBinding || normalized.config.disciplineKey!==keyBinding || sport.profileVersion!==source.profile?.version ||
+        !registrationReady(source.event.program)) :
+      ((keyBinding && keyBinding!=="aikido") || !portalCompatible(source.event.program) ||
+        (normalized.config.disciplineKey!==null && normalized.config.disciplineKey!=="aikido")))
+      throw new PortalError(409, "UNSUPPORTED_CONFIGURATION");
     let publicInfo: unknown = {};
     // A replay must reach the SQL receipt check before new-operation freshness checks.
     if ((source.state?.config.version ?? null) === expected && source.event.version === ev && source.event.programRevision === pr && (expected ?? 0)<2147483646)
@@ -189,7 +220,7 @@ export function createParticipantPortalService(database: TransactionPool, option
     if ((a.workflow === "DRAFT" || (a.workflow === "CLOSED" && a.lastDecision === "REJECTED")) && source?.state && source.state.config.version === intent.expectedConfigVersion &&
       source.state.sourceEventVersion === source.event.version && source.state.sourceProgramRevision === source.event.programRevision) {
       const parsed = parseRegistrationDeclaration(intent.declaration, source.state.config, intakePolicy, programFacts(source.event));
-      if (!parsed.ok) throw new PortalError(400, "INVALID_INPUT");
+      if (!parsed.ok) throw new PortalError(400, parsed.error.code==="INCOMPATIBLE_GROUP"?"INCOMPATIBLE_GROUP":"INVALID_INPUT");
     }
     return repo.call<{requestId:string;revision:number;requestVersion:number;workflow:string;replayed:boolean}>("submit", [event, hash(event, secret), intent.expectedRequestVersion, intent.expectedConfigVersion,
       JSON.stringify(intent.declaration), true, businessId(b.operationKey), operationFingerprint(event, a.requestId, "INITIAL", intent)]);

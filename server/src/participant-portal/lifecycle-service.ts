@@ -124,11 +124,11 @@ export function isRestorationInput(input:unknown):input is RestorationInput {
 }
 /** Called only by the existing authenticated/Origin-guarded Seminar entity PUT,
  * in its existing Event/current-user/Program transaction. No new resource API. */
-export async function restoreResourceInTransaction(tx:TransactionDatabase,user:string,event:string,kind:Collection,entityId:string|null,method:"POST"|"PUT"|"DELETE",input:unknown):Promise<LifecycleOutwardReceipt>{
+export async function restoreResourceInTransaction(tx:TransactionDatabase,user:string,event:string,kind:Collection,entityId:string|null,method:"POST"|"PUT"|"DELETE",input:unknown,profile?:import("../events/domain-profiles.ts").ProfileBinding|null):Promise<LifecycleOutwardReceipt>{
  if(method!=="PUT"||!entityId||!(kind==="equipmentPools"||kind==="sessions"))throw new PortalError(409,"INVALID_RESOURCE_DELTA");
  const b=record(input,["expectedRevision","entity","restoration"]),r=record(b.restoration,["action","operationKey"]),expected=revision(b.expectedRevision),key=businessId(r.operationKey);
  if(r.action!=="RESOURCE_EDIT"&&r.action!=="RESOURCE_RECHECK")throw new PortalError(400,"INVALID_INPUT");
- const action=r.action,value=parseEntity(kind,b.entity,entityId),fingerprint=operationHash(["portal-resource-operation-v1",event,user,kind,entityId,action,expected,value]);
+ const action=r.action,value=parseEntity(kind,b.entity,entityId,profile),fingerprint=operationHash(["portal-resource-operation-v1",event,user,kind,entityId,action,expected,value]);
  const ctx=lifecycleContext(tx,event,user),prior=await ctx.receipt(key);
  if(prior.outcome==="COMMITTED"){if(prior.intentFingerprint!==fingerprint)throw new PortalError(409,"IDEMPOTENCY_CONFLICT");return outwardLifecycleReceipt(prior);}
  const source:LifecycleSource=await ctx.source();

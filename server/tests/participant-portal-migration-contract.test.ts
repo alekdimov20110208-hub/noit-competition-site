@@ -17,13 +17,13 @@ async function copy(version: 2 | 3 | 4 = 4) {
   const dir = await mkdtemp(join(tmpdir(),"b2b-contract-"));
   await cp(current,dir,{recursive:true});
   const m = JSON.parse(await readFile(join(dir,"production-manifest.json"),"utf8")) as ProductionContract;
-  // Project v4 from the immutable v8 prefix in a private fixture only.
+  // Project v4 from the immutable v10 prefix in a private fixture only.
   // Never feed later migration files to a historical-contract test.
-  assert.equal(m.contractVersion,8);
-  assert.equal(m.pins.length,25);
+  assert.equal(m.contractVersion,11);
+  assert.equal(m.pins.length,28);
   for (const later of m.pins.slice(21)) {
     await unlink(join(dir,later.name));
-    const cats=later.version==="0025"?m.catalogs:m.migrationCatalogs[later.version]!;
+    const cats=later.version==="0028"?m.catalogs:m.migrationCatalogs[later.version]!;
     for(const env of ["production","staging"] as const) await unlink(join(dir,cats[env].file));
     delete m.migrationCatalogs[later.version];
   }
@@ -82,7 +82,7 @@ test("historical v2 distribution remains exact19 with eight verified references 
   assert.equal(c.manifest.catalogs.production.file,"catalog-production.json");
 });
 test("unknown contract, wrong target state, omitted prefix and duplicate pin fail before connection", async () => {
-  const a=await copy();await json(join(a.dir,"production-manifest.json"),{...a.m,contractVersion:9});
+  const a=await copy();await json(join(a.dir,"production-manifest.json"),{...a.m,contractVersion:12});
   await refusedBeforeConnection(a.dir,/supported migration contract version/);
   const b=await copy();b.m.states=["0019"];await json(join(b.dir,"production-manifest.json"),b.m);
   await refusedBeforeConnection(b.dir,/exact canonical versioned/);

@@ -1,16 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-only
+import type { SportPolicy, Answers } from "../../server/src/events/registration-fields.ts";
+import type { ProfileBinding } from "../../server/src/events/domain-profiles.ts";
 export type PortalAvailability="OPEN"|"PAUSED"|"CLOSED";
 export type PortalOperation="CORRECTION"|"WITHDRAWAL"|"INITIAL"|"CONFIGURE"|"AVAILABILITY"|"REFRESH"|"LOGOUT"|"REVOKE_ACCESS";
-export interface FieldPolicy {contactEmail:boolean;experienceText:boolean;preferredGroupId:boolean;personalEquipment:boolean}
+export interface FieldPolicy {sport?:SportPolicy;contactEmail:boolean;experienceText:boolean;preferredGroupId:boolean;personalEquipment:boolean}
 export interface PortalBlock {id:string;startAt:string;endAt:string;label:string}
 export interface GroupDisplay {groupId:string;publicName:string;description:string|null;eligibilityText:string|null;clubId:string|null}
 export interface PublicInfo {eventName:string;startDate:string;endDate:string;timeZone:string;place:string|null;disciplineLabel:string|null;clubs:{id:string;label:string}[];noticeText:string}
-export interface PublicPortal extends PublicInfo {permanent?:boolean;eventId:string;availability:PortalAvailability;canStart:boolean;configVersion:number;noticeVersion:number;block:PortalBlock;fieldPolicy:FieldPolicy;groups:GroupDisplay[]}
+export interface PublicPortal extends PublicInfo {profile?:ProfileBinding;permanent?:boolean;eventId:string;availability:PortalAvailability;canStart:boolean;configVersion:number;noticeVersion:number;block:PortalBlock;fieldPolicy:FieldPolicy;groups:GroupDisplay[]}
 export interface OwnAccess {requestId:string;requestVersion:number;workflow:"DRAFT"|"PENDING"|"READY_FOR_CUTOVER"|"CLOSED";latestRevision:number|null;sessionVersion:number;codeVersion:number;expiresAt:string;absoluteExpiresAt:string;accessState:"ACTIVE";participationVersion?:number|null;pendingRevision?:number|null;acceptedRevision?:number|null;participationStatus?:"ACTIVE"|"REMOVED"|null;lastDecision?:"NONE"|"REJECTED"|"ACCEPTED"|"REMOVED"|"DUPLICATE";canResubmit?:boolean}
-export interface Declaration {displayName:string;clubId:string;blockId:string;adultAttestation:true;noticeVersion:number;contactEmail:string|null;experienceText:string|null;preferredGroupId:string|null;personalEquipment:{kind:"jo"|"bokken"|"other";quantity:number;otherLabel:string|null}[]}
+export interface Declaration {answers?:Answers;displayName:string;clubId:string;blockId:string;adultAttestation:true;noticeVersion:number;contactEmail:string|null;experienceText:string|null;preferredGroupId:string|null;personalEquipment:{kind:"jo"|"bokken"|"other";quantity:number;otherLabel:string|null}[]}
 export interface InitialIntent {expectedRequestVersion:number;expectedConfigVersion:number;privateCodeSaved:true;declaration:Declaration;operationKey:string}
 export interface PortalConfiguration {expectedConfigVersion:number|null;expectedEventVersion:number;expectedProgramRevision:number;config:{block:PortalBlock;allowedGroupIds:string[];disciplineKey:string|null;fieldPolicy:FieldPolicy};groupDisplay:Omit<GroupDisplay,"clubId">[];publicInfo:{place:string|null;disciplineLabel:string|null;noticeText:string};operationKey:string}
-export interface AdminConfiguration {openingBlocker?:"NATIVE_INPUT_UNAVAILABLE"|"CONFIG_REFRESH_REQUIRED"|null;permanent?:boolean;historical?:boolean;eventId:string;eventName:string;startDate:string;endDate:string;timeZone:string;eventVersion:number;programRevision:number;publicUrl:string;groups:{id:string;label:string;clubId:string|null;clubLabel:string;compositionConfirmed:boolean;clubConfirmed:boolean}[];state:null|{config:PortalConfiguration["config"]&{version:number;availability:PortalAvailability};publicEntryEnabled:boolean;sourceEventVersion:number;sourceProgramRevision:number;publicInfo:PublicInfo;groupDisplay:Omit<GroupDisplay,"clubId">[]}}
+export interface AdminConfiguration {profile?:ProfileBinding|null;ready?:boolean;locked?:boolean;modeGroups?:boolean;defaults?:SportPolicy;openingBlocker?:"NATIVE_INPUT_UNAVAILABLE"|"CONFIG_REFRESH_REQUIRED"|null;permanent?:boolean;historical?:boolean;eventId:string;eventName:string;startDate:string;endDate:string;timeZone:string;eventVersion:number;programRevision:number;publicUrl:string;groups:{id:string;label:string;clubId:string|null;clubLabel:string;compositionConfirmed:boolean;clubConfirmed:boolean}[];state:null|{config:PortalConfiguration["config"]&{version:number;availability:PortalAvailability};publicEntryEnabled:boolean;sourceEventVersion:number;sourceProgramRevision:number;publicInfo:PublicInfo;groupDisplay:Omit<GroupDisplay,"clubId">[]}}
 export interface Receipt {outcome:"UNKNOWN"|"COMMITTED";effect?:{requestId?:string;revision?:number;requestVersion?:number;workflow?:OwnAccess["workflow"];configVersion?:number;sessionVersion?:number;expiresAt?:string}}
 export class PortalClientError extends Error {
  readonly status:number;readonly code:string;readonly uncertain:boolean;readonly retryAfter:number|null;
@@ -125,8 +127,10 @@ export function portalApi(event:string,fetcher:typeof fetch=globalThis.fetch){
    const value=await request<unknown>("/navigation");
    if(!value||typeof value!=="object"||Array.isArray(value))throw new PortalClientError(503,"UNAVAILABLE");
    const v=value as Record<string,unknown>;
-   if(Object.keys(v).sort().join(",")!==(v.historical===true?"available,eventId,historical":"available,eventId")||v.eventId!==event.toLowerCase()||typeof v.available!=="boolean")throw new PortalClientError(503,"UNAVAILABLE");
-   return {eventId:v.eventId,available:v.available,...(v.historical===true?{historical:true}:{})};
+   const reason=v.reason==="UNSUPPORTED_PROFILE"||v.reason==="UNSUPPORTED_CONFIGURATION"||v.reason==="NOT_CONFIGURED"||v.reason==="PERMISSION"?v.reason:undefined;
+   const availability=v.availability==="OPEN"||v.availability==="PAUSED"||v.availability==="CLOSED"?v.availability:undefined;
+   if(Object.keys(v).sort().join(",")!==(v.historical===true?"available,eventId,historical":reason?"available,eventId,reason":availability?"availability,available,eventId":"available,eventId")||v.eventId!==event.toLowerCase()||typeof v.available!=="boolean")throw new PortalClientError(503,"UNAVAILABLE");
+   return {eventId:v.eventId,available:v.available,...(reason?{reason}:{}),...(availability?{availability}:{}),...(v.historical===true?{historical:true}:{})};
   },
   information:()=>request<PublicPortal|{availability:"UNAVAILABLE"|"CLOSED";canStart:false;configVersion?:number}>(""),
   admin:()=>request<AdminConfiguration>("/admin/config"),

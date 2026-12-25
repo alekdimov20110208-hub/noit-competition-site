@@ -111,7 +111,7 @@ export async function createPostgresFixture(client: PoolClient) {
   };
 }
 
-// Pre-0014 had no policies. A complete v8 database must match the pinned SQL
+// Pre-0014 had no policies. A complete v10 database must match the pinned SQL
 // history and the exact per-command policies, restricted to the runtime role.
 export async function assertBusinessPolicies(
   client: {
@@ -138,7 +138,7 @@ export async function assertBusinessPolicies(
   const contract = await readProductionContract(
     fileURLToPath(new URL("../migrations/", import.meta.url)),
   );
-  assert.equal(contract.manifest.contractVersion, 8);
+  assert.equal(contract.manifest.contractVersion, 11);
   assert.deepEqual(rows, contract.manifest.pins);
   const policies = contract.catalogs.staging.policies as Record<
     string,

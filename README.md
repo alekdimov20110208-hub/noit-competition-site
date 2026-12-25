@@ -1,5 +1,15 @@
 # BudoGraph 2.0
 
+## DP-03 · Local candidate for owner review
+
+Aikido, Karate, Boxing and Brazilian Jiu-Jitsu use the same registration,
+assignment, roster and private publication workflow. See the bilingual
+[user guide](docs/USER_GUIDE.md). The local schema contract is v11 through
+`0028_registration_profiles.sql`. Use the separate DP03_HUMAN_PASS_BG.md in
+the sibling evidence directory for the disposable Windows demonstration.
+It uses synthetic identities, local HTTPS and PostgreSQL 17 with outbound
+email disabled. No hosted change is included. Earlier stages are recorded below.
+
 ## NOIT-03B2C1-R1 — verified synthetic registration, 2026-12-08
 
 The built application now demonstrates actual Organizer sign-in, configuration,

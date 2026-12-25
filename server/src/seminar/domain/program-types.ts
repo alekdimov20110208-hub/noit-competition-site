@@ -2,7 +2,8 @@
 import type { InstructorId, GroupId, ZoneId, SegmentId, PoolId, SessionId, ValidationError } from './types.ts';
 export type Rule = 'R01'|'R02'|'R03'|'R04'|'R05'|'R06'|'R07'|'R08'|'R09';
 export type Outcome = 'constraints_satisfied'|'conflict'|'unknown'|'invalid_input';
-export type ReasonCode = 'STRUCTURAL_INPUT'|'ARITHMETIC_BOUNDS'|'POLICY_OWNERSHIP_UNCONFIRMED'|
+export type ReasonCode = 'ELIGIBILITY_UNKNOWN'|'ELIGIBILITY_MISMATCH'|'SPACE_TYPE_UNKNOWN'|'SPACE_TYPE_MISMATCH'|
+  'SUPERVISION_UNCONFIRMED'|'SUPPLY_UNKNOWN'|'RESERVATION_SHORTFALL'|'SPACE_BLOCKED'| 'STRUCTURAL_INPUT'|'ARITHMETIC_BOUNDS'|'POLICY_OWNERSHIP_UNCONFIRMED'|
   'INSTRUCTOR_OVERLAP'|'INSTRUCTOR_BREAK'|'ASSIGNMENT_PENDING'|'ASSIGNMENT_DECLINED'|
   'LEAD_UNCONFIRMED'|'CAPABILITY_UNKNOWN'|'CAPABILITY_GROUP_MISMATCH'|
   'AVAILABILITY_MISSING'|'AVAILABILITY_UNKNOWN'|'AVAILABILITY_CONTRADICTORY'|'INSTRUCTOR_UNAVAILABLE'|
@@ -23,6 +24,9 @@ export interface ConstraintFinding extends FindingBase {
   readonly interval?: ComputedInterval;
   readonly actual?: number;
   readonly required?: number;
+  readonly dimension?: string;
+  readonly expectedLabel?: string;
+  readonly observedLabel?: string;
   readonly structuralError?: ValidationError;
 }
 export interface EquipmentOverloadFinding extends FindingBase {

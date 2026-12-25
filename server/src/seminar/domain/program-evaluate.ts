@@ -110,7 +110,7 @@ export function evaluateAdmittedProgram(s: SeminarSnapshot): ProgramEvaluation {
       for (const overload of sweepEquipment(bookings,exact(BigInt(pool.totalUnits)-BigInt(pool.unavailableUnits),'R08'))) findings.push({rule:'R08',code:'EQUIPMENT_OVERLOAD',status:'conflict',poolId:pool.id,entityIds:[pool.id],sessionIds:overload.sessionIds,interval:interval(overload),totalDemand:overload.totalDemand,availableSupply:overload.availableSupply,deficit:overload.deficit,policyRef,explanation:'Concurrent buffered reservations exceed available pool supply (total minus unavailable units).'});
     }
     for (const session of sessions) {
-      if (session.practiceType==='tai-jutsu') continue;
+      if (session.practiceType!=='jo' && session.practiceType!=='bokken') continue;
       const requirement=p.equipmentRequirements.find(r=>r.practiceType===session.practiceType);
       if (!requirement) { add({rule:'R09',code:'PRACTICE_POLICY_MISSING',status:'unknown',sessionIds:[session.id],entityIds:[],explanation:'Applicable practice equipment policy is absent; requirements are not inferred.'}); continue; }
       if (requirement.unitsPerParticipant===0) { add({rule:'R09',code:'PRACTICE_POLICY_INVALID',status:'invalid_input',sessionIds:[session.id],entityIds:[],explanation:'An applicable weapons practice policy requires a positive per-participant quantity. Zero is structurally representable but does not define this practice requirement.'}); continue; }

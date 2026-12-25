@@ -1,3 +1,4 @@
+import { permitsSeminar } from "../../server/src/events/domain-profiles.ts";
 import { useState,useEffect } from "react";
 import { organizerDestinations } from "../services/participantPortal.ts";
 import { EventArchiveDialog } from "../components/EventArchiveDialog.tsx";
@@ -19,6 +20,7 @@ import type { TaskEvent } from "../services/RemoteWorkspaceService.ts";
 import {
   canEditEvent,
   canDuplicateEvent,
+  eventProfileLabel,
   filterEvents,
 } from "./events/listing.ts";
 import "./events/eventManagement.css";
@@ -56,7 +58,8 @@ export function EventManagementPage({
     signal?: AbortSignal,
   ) => Promise<ClearResult>;
 }) {
-  const { t, formatDate } = useI18n();
+  const i18n = useI18n();
+  const { t, formatDate } = i18n;
   const [destinations,setDestinations]=useState<Awaited<ReturnType<typeof organizerDestinations>>|null>(null);
   const firstEditableEvent=status==="ready" ? events.find(canEditEvent)?.id : undefined;
   useEffect(()=>{
@@ -258,6 +261,10 @@ export function EventManagementPage({
                   )}
                   <dl>
                     <div>
+                      <dt>{t("events.profile.label")}</dt>
+                      <dd>{eventProfileLabel(event, i18n)}</dd>
+                    </div>
+                    <div>
                       <dt>{t("events.startDate")}</dt>
                       <dd>
                         <time dateTime={event.startDate}>
@@ -298,7 +305,7 @@ export function EventManagementPage({
                   >
                     {t(event.archived ? "events.openArchived" : "events.open")}
                   </AppLink>
-                  {canEditEvent(event) && destinations?.available.includes(event.id) && (
+                  {canEditEvent(event) && permitsSeminar(event.profile) && destinations?.available.includes(event.id) && (
                     <><AppLink href={eventHref(event.id,"/participant-portal")} onNavigate={onNavigate} className="button button--secondary">{t("portal.settings")}</AppLink>
                     <AppLink href={eventHref(event.id,"/participant-management")} onNavigate={onNavigate} className="button button--secondary">{t("management.title")}</AppLink></>
                   )}

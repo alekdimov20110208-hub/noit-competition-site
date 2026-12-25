@@ -49,7 +49,7 @@ export function projectAdmitted(snapshot: PortalSnapshot, data: PortalData,
   if (intent === "CURRENT" && countReplacements.some(x => x.previous !== x.proposed))
     reject("DRIFT_DETECTED", "$program.groups.expectedHeadcount");
   const equipmentRequirements = sessions.flatMap(session => {
-    if (session.practiceType === "tai-jutsu") return [];
+    if (session.practiceType !== "jo" && session.practiceType !== "bokken") return [];
     const rule = snapshot.program.equipmentRules.find(r => r.practiceType === session.practiceType);
     if (!rule) reject("UNREPRESENTABLE", "$program.equipmentRules");
     // Personal equipment is information, never shared supply or demand credit.

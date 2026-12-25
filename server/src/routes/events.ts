@@ -1,3 +1,4 @@
+import { resolveProfile } from "../events/domain-profiles.ts";
 import type { FastifyInstance } from "fastify";
 import { requireAuthenticatedUser } from "../auth/session.ts";
 import type { EventService } from "../events/service.ts";
@@ -41,12 +42,19 @@ export function registerEventReadRoutes(
       if (!event) throw new EventCommandError(404, "EVENT_NOT_FOUND");
       let available = false;
       if (participantPortal && !event.archived && event.membership.accessRole === "ORGANIZER") {
+        if (!event.seminarEnabled || (event.profile && !resolveProfile(event.profile)))
+          return {eventId,available:false,reason:"UNSUPPORTED_PROFILE"};
         try {
           const hint = await participantPortal.service.navigation(user, eventId);
           if (hint?.historical) return { eventId, available:true, historical:true };
+          if (hint && "reason" in hint) return { eventId,available:true,reason:hint.reason };
+          if (hint && "availability" in hint) return {eventId,available:true,availability:hint.availability};
           available = true;
         } catch (error) {
+          if (error instanceof PortalError && ["UNSUPPORTED_CONFIGURATION","UNSUPPORTED_PROFILE"].includes(error.code))
+            return {eventId,available:false,reason:error.code};
           if (!(error instanceof PortalError && [403, 404].includes(error.statusCode))) throw error;
+          return {eventId,available:false,reason:"PERMISSION"};
         }
       }
       return { eventId, available };

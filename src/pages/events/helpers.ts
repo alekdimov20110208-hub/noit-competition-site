@@ -1,12 +1,10 @@
+import { resolveProfile } from "../../../server/src/events/domain-profiles.ts";
+import type { EventFields } from "../../services/RemoteWorkspaceService.ts";
 import { getCalendarDayNumber } from "../../domain/taskTiming.ts";
 
-export interface EventFormFields {
-  name: string;
-  startDate: string;
-  endDate: string;
-  timezone: string;
-}
-export type EventFieldError = "name" | "date" | "dateOrder" | "timezone";
+export type EventFormFields = EventFields;
+export type EventFieldError =
+  | "name" | "date" | "dateOrder" | "timezone" | "profile" | "seminarLimit";
 export type EventFormErrors = Partial<
   Record<keyof EventFormFields, EventFieldError>
 >;
@@ -44,6 +42,13 @@ export function validateEventForm(fields: EventFormFields): EventFormErrors {
   }
   if (!errors.startDate && !errors.endDate && fields.endDate < fields.startDate)
     errors.endDate = "dateOrder";
+  const profile = resolveProfile(fields.profile);
+  if (fields.profile && (!profile || fields.eventType !== "seminar"))
+    errors.profile = "profile";
+  const limit = profile?.configuration?.maxSeminarDays;
+  if (limit && !errors.startDate && !errors.endDate &&
+    getCalendarDayNumber(fields.endDate)! - getCalendarDayNumber(fields.startDate)! >= limit)
+    errors.endDate = "seminarLimit";
   if (!isEventTimezone(fields.timezone)) errors.timezone = "timezone";
   return errors;
 }

@@ -12,7 +12,7 @@ import { STAGING } from "../src/staging/target.ts";
 import { openPublicationDisposable } from "./helpers/participant-publication-disposable.ts";
 
 const directory = resolve("server/migrations");
-test("P01-P04 isolated v8/25 migration and runtime contract", async t => {
+test("P01-P04 isolated publication migration through v11/28 and runtime contract", async t => {
   const db = await openPublicationDisposable();
   try {
     const match = /^(fresh|prefix(1[6-9]|2[0-4]))-(production|staging)$/.exec(db.profile.caseName);
@@ -21,14 +21,16 @@ test("P01-P04 isolated v8/25 migration and runtime contract", async t => {
     const identity = env === "staging" ? { databaseId: STAGING.databaseId, projectRef: STAGING.projectRef,
       environment: "staging" as const } : db.identity;
     const contract = await readProductionContract(directory);
-    assert.equal(contract.manifest.contractVersion,8);
-    assert.equal(contract.files.length,25);
-    assert.deepEqual(contract.profile.upgradePrefixes,[16,17,18,19,20,21,22,23,24,25]);
-    assert.equal(Object.keys(contract.migrationCatalogs).length,9);
+    assert.equal(contract.manifest.contractVersion,11);
+    assert.equal(contract.files.length,28);
+    assert.deepEqual(contract.profile.upgradePrefixes,[16,17,18,19,20,21,22,23,24,25,26,27,28]);
+    assert.equal(Object.keys(contract.migrationCatalogs).length,12);
     assert.equal(contract.files[23]!.checksum,"a0c9c9718f9c821b7ea444006f8bab9d1ebc3fbc120cb82df5e281619eecf118");
     assert.equal(contract.files[24]!.name,"0025_participant_publication.sql");
+    assert.ok(contract.migrationCatalogs["0025"]);
+    assert.equal(contract.files[25]!.name,"0026_event_domain_profiles.sql");
     assert.notDeepEqual(contract.catalogs.production,contract.catalogs.staging);
-    if (!prefix) assert.deepEqual(await runProductionMigrations(db.migrator,directory,"fresh"),{applied:25,alreadyApplied:0});
+    if (!prefix) assert.deepEqual(await runProductionMigrations(db.migrator,directory,"fresh"),{applied:28,alreadyApplied:0});
     else assert.deepEqual(await runMigrationFiles(db.migrator,contract.files.slice(0,prefix)),{applied:prefix,alreadyApplied:0});
     const before = prefix ? contract.migrationCatalogs[String(prefix).padStart(4,"0")]![env] : contract.catalogs[env];
     const c = await db.migrator.connect();
@@ -64,9 +66,9 @@ test("P01-P04 isolated v8/25 migration and runtime contract", async t => {
       t.diagnostic("P03 expected 22012 after DDL, one rollback, exact 24 restored");
     }
     if (prefix) assert.deepEqual(await runProductionMigrations(db.migrator,directory,"upgrade",identity),
-      {applied:25-prefix,alreadyApplied:prefix});
-    assert.deepEqual(await runProductionMigrations(db.migrator,directory,"upgrade",identity),{applied:0,alreadyApplied:25});
-    assert.deepEqual(await verifyProductionSchema(db.runtime,directory,env),{recognized:25,applied:25});
+      {applied:28-prefix,alreadyApplied:prefix});
+    assert.deepEqual(await runProductionMigrations(db.migrator,directory,"upgrade",identity),{applied:0,alreadyApplied:28});
+    assert.deepEqual(await verifyProductionSchema(db.runtime,directory,env),{recognized:28,applied:28});
     const runtime = await db.runtime.connect();
     try {
       const rows = (await runtime.query(`SELECT relrowsecurity AS rls,pg_get_userbyid(relowner) AS owner,
@@ -83,6 +85,6 @@ test("P01-P04 isolated v8/25 migration and runtime contract", async t => {
         await assert.rejects(runtime.query(sql),{code:"42501"});
       t.diagnostic("P04 five expected 42501 denials, two protected RLS tables, four narrow entry points");
     } finally { runtime.release(); }
-    assert.deepEqual(await verifyProductionSchema(db.runtime,directory,env),{recognized:25,applied:25});
+    assert.deepEqual(await verifyProductionSchema(db.runtime,directory,env),{recognized:28,applied:28});
   } finally { await db.close(); }
 });

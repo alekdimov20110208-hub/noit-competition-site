@@ -165,7 +165,7 @@ const UI_EN_MESSAGES = {
     "The requested task does not exist in this event. The task list is still available.",
   "taskDetails.invalid.back": "Back to tasks",
   "dashboard.eyebrow": "Organizer command center",
-  "dashboard.title": "The seminar, at a glance",
+  "dashboard.title": "Event overview",
   "dashboard.description":
     "Decisions, deadlines, workload, readiness, and recent changes.",
   "dashboard.reviewAllTasks": "Review all tasks",
@@ -230,7 +230,7 @@ const UI_EN_MESSAGES = {
   "dashboard.attention.action.acknowledge": "Accept task",
   "dashboard.attention.action.reviewCritical": "Review upcoming deadline",
   "dashboard.timeline.label": "Preparation time",
-  "dashboard.timeline.title": "Seminar preparation",
+  "dashboard.timeline.title": "Event preparation",
   "dashboard.timeline.description":
     "One sequence for immediate work, near-term deadlines, and later preparation.",
   "dashboard.timeline.window.current": "Current or missed",
@@ -295,7 +295,7 @@ const UI_EN_MESSAGES = {
   "tasks.board.moveRequested": "Requested move to {status}.",
   "tasks.board.moveCancelled": "Move cancelled.",
   "tasks.board.updated": "Task updated.",
-  "tasks.description": "Seminar preparation register · {event}",
+  "tasks.description": "Event preparation register · {event}",
   "tasks.resultCount": "{visible} of {total} tasks",
   "tasks.summary.label": "Task summary",
   "tasks.summary.total": "Total",
@@ -546,7 +546,7 @@ const UI_BG_MESSAGES = {
     "Заявената задача не съществува в това събитие. Списъкът със задачи остава достъпен.",
   "taskDetails.invalid.back": "Към задачите",
   "dashboard.eyebrow": "Оперативен център",
-  "dashboard.title": "Семинарът с един поглед",
+  "dashboard.title": "Преглед на събитието",
   "dashboard.description":
     "Решения, срокове, натоварване, готовност и последни промени.",
   "dashboard.reviewAllTasks": "Преглед на всички задачи",
@@ -610,7 +610,7 @@ const UI_BG_MESSAGES = {
   "dashboard.attention.action.acknowledge": "Приемане на задачата",
   "dashboard.attention.action.reviewCritical": "Преглед на предстоящия срок",
   "dashboard.timeline.label": "Време за подготовка",
-  "dashboard.timeline.title": "Подготовка на семинара",
+  "dashboard.timeline.title": "Подготовка на събитието",
   "dashboard.timeline.description":
     "Една последователност за незабавната работа, близките срокове и по-късната подготовка.",
   "dashboard.timeline.window.current": "Текущи или пропуснати",
@@ -676,7 +676,7 @@ const UI_BG_MESSAGES = {
   "tasks.board.moveRequested": "Заявено е преместване в „{status}“.",
   "tasks.board.moveCancelled": "Преместването е отменено.",
   "tasks.board.updated": "Задачата е обновена.",
-  "tasks.description": "Регистър за подготовката на семинара · {event}",
+  "tasks.description": "Регистър за подготовката на събитието · {event}",
   "tasks.resultCount": "{visible} от {total} задачи",
   "tasks.summary.label": "Обобщение на задачите",
   "tasks.summary.total": "Всички",

@@ -113,6 +113,22 @@ test("server Gregorian calendar preserves month/year/leap/DST boundaries and dat
   );
 });
 
+test("DP01 • task template v1 review survives new event metadata and still binds task inputs", async () => {
+  const f = templateFixture();
+  const service = createTemplateApplicationService(f.pool);
+  const old = await service.preview(user, eventId, selection);
+  f.store.event.seminar_enabled = true;
+  const legacy = await service.preview(user, eventId, selection);
+  assert.equal(legacy.event.seminarEnabled, true);
+  assert.equal(legacy.reviewRevision, old.reviewRevision);
+  f.store.event.profile = { key: "aikido", version: 1 };
+  const reviewed = await service.preview(user, eventId, selection);
+  assert.deepEqual(reviewed.event.profile, f.store.event.profile);
+  assert.equal(reviewed.reviewRevision, old.reviewRevision);
+  f.store.event.start_date = "2026-11-21";
+  assert.notEqual((await service.preview(user, eventId, selection)).reviewRevision, old.reviewRevision);
+});
+
 test("server review is Event scoped and distinguishes Organizer/Member/archive without writes", async () => {
   const f = templateFixture(),
     service = createTemplateApplicationService(f.pool);

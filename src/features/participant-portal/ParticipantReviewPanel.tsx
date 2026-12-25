@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
+import {AnswerReview} from "./SportFields.tsx";
 import { X,ShieldAlert,History,UserRound } from "lucide-react";
 import { useEffect,useRef } from "react";
 import { useI18n } from "../../i18n/index.ts";
@@ -16,6 +17,8 @@ export function ParticipantReviewPanel({detail,queue,assignment,busy,onAssignmen
   <dl className="management-facts"><div><dt>{t("management.reference")}</dt><dd className="management-private management-reference">{d.id}</dd></div><div><dt>{t("management.version")}</dt><dd>{d.version}</dd></div></dl>
   <label className="management-field">{t("management.revision")}<select value={selected?.revision??d.revision} disabled={busy} onChange={e=>onRevision(Number(e.target.value))}>{detail.revisions.map(r=><option key={r.revision} value={r.revision}>{r.revision} · {time(r.created_at)}</option>)}</select></label>
   {declaration?<dl className="management-facts management-private"><div><dt>{t("management.name")}</dt><dd>{declaration.displayName}</dd></div><div><dt>{t("management.club")}</dt><dd>{queue.clubs.find(c=>c.id===declaration.clubId)?.label}</dd></div>{declaration.contactEmail?<div><dt>{t("management.contact")}</dt><dd>{declaration.contactEmail}</dd></div>:null}{declaration.experienceText?<div><dt>{t("management.experience")}</dt><dd>{declaration.experienceText}</dd></div>:null}{declaration.personalEquipment.length?<div><dt>{t("management.equipment")}</dt><dd>{declaration.personalEquipment.map((e,i)=><span key={i}>{e.kind==="other"?e.otherLabel:e.kind==="jo"?t("portal.jo"):t("portal.bokken")}: {e.quantity}{i<declaration.personalEquipment.length-1?" · ":""}</span>)}</dd></div>:null}</dl>:null}
+  {declaration?.answers&&<AnswerReview answers={declaration.answers}/>}
+  {declaration?.preferredGroupId&&<p>{t("portal.preference")} · {queue.groups.find(g=>g.id===declaration.preferredGroupId)?.label}</p>}
   <details className="management-notice"><summary>{t("management.notice")} · {selected?.notice_version??"—"}</summary>{selected?.admission?.status==="PROVEN"&&selected.admission.noticeVersion===selected.notice_version&&selected.admission.noticeText!==null?<p>{selected.admission.noticeText}</p>:<ReadinessReasons reasons={["CONTRACT_UNPROVEN"]}/>}</details>
   <section className="management-review-section"><h3><ShieldAlert size={17} aria-hidden="true"/>{t("management.current")}</h3><ReadinessReasons reasons={d.reasons}/>
    <label className="management-field">{t("management.assignment")}<select value={assignment.groupId??""} disabled={busy} onChange={e=>onAssignment({...assignment,groupId:e.target.value||null})}><option value="">{t("management.chooseGroup")}</option>{queue.groups.filter(g=>d.compatibleGroupIds.includes(g.id)).map(g=><option key={g.id} value={g.id}>{g.label}</option>)}</select></label>

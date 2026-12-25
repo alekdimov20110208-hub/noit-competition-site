@@ -2,7 +2,7 @@
 import { portalTransaction as inTransaction } from "./transaction.ts";
 import { TransactionOutcomeUnknownError, type TransactionPool } from "../db/transaction.ts";
 import { PortalError } from "./contracts.ts";
-import { safeDatabaseFailure } from "./repository.ts";
+import { requireOperationalProfile, safeDatabaseFailure } from "./repository.ts";
 import type { ParticipationSource } from "./native-validation.ts";
 
 export interface ParticipationReceipt {
@@ -25,7 +25,11 @@ export function createParticipationRepository(pool:TransactionPool) {
         // Each entry point locks Event and CURRENT user/member. A commit/recovery
         // caller checks receipt before asking for a new-operation source snapshot.
         return work({
-          source:()=>call("SELECT budograph_private.portal_participation_snapshot($1::uuid,$2::text) result",[event,user]),
+          source:async()=>{
+            const source=await call<ParticipationSource>("SELECT budograph_private.portal_participation_snapshot($1::uuid,$2::text) result",[event,user]);
+            await requireOperationalProfile(tx,event,source);
+            return source;
+          },
           receipt:key=>call("SELECT budograph_private.portal_cutover_receipt($1::uuid,$2::text,$3::uuid) result",[event,user,key]),
           execute:(key,fingerprint,digest,counts,complete,discrepancies)=>call(
             "SELECT budograph_private.portal_cutover($1::uuid,$2::text,$3::uuid,$4::text,$5::text,$6::jsonb,$7::boolean,$8::boolean) result",

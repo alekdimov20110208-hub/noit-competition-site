@@ -1,3 +1,5 @@
+import { operationalReview } from "./operational.ts";
+import { resolveProfile } from "../events/domain-profiles.ts";
 import type { TransactionDatabase } from "../db/transaction.ts";
 import type { EventRow } from "../events/model.ts";
 import type {
@@ -11,6 +13,7 @@ import {
   window,
   fail,
   collections,
+  parseEntity,
   type Program,
 } from "./model.ts";
 export type TaskRow = {
@@ -55,6 +58,10 @@ export function validateProgram(p: Program, event: EventRow): void {
     for (const e of p[key]) {
       if (seen.has(e.id)) fail("DUPLICATE_ID");
       seen.add(e.id);
+      if (event.profile) {
+        const { id, ...fields } = e;
+        parseEntity(key, fields, id, event.profile);
+      }
     }
   }
   if (nodes > 400 || Buffer.byteLength(JSON.stringify(p)) > 800000)
@@ -67,6 +74,16 @@ export function validateProgram(p: Program, event: EventRow): void {
     ref("clubs", g.clubId);
     if (g.compositionConfirmed && !g.clubId) fail("GROUP_CLUB_REQUIRED");
   }
+  for (const z of p.zones)
+    if (z.sharedWith) {
+      const root = p.zones.find((other) => other.id === z.sharedWith);
+      if (
+        !root ||
+        root.sharedWith ||
+        z.configuredCapacity > root.configuredCapacity
+      )
+        fail("INVALID_SHARED_ZONE");
+    }
   for (const i of p.instructors) {
     for (const g of i.groupIds) ref("groups", g);
     if (new Set(i.practiceTypes).size !== i.practiceTypes.length)
@@ -128,7 +145,7 @@ export function buildSnapshot(
       kind: "zone_segment",
       eventId,
       zoneId: z.id,
-      segmentId: z.id,
+      segmentId: z.sharedWith ?? z.id,
     });
   for (const s of complete) {
     relationships.push({
@@ -159,7 +176,8 @@ export function buildSnapshot(
         kind: "equipment_reservation",
         eventId,
         sessionId: s.id,
-        ...e,
+        poolId: e.poolId,
+        quantity: e.quantity,
       });
   }
   const liveTasks = new Set(tasks.map((t) => t.id));
@@ -201,6 +219,9 @@ export function buildSnapshot(
     next.setUTCDate(next.getUTCDate() + 1);
     day = next.toISOString().slice(0, 10);
   }
+  const discipline = event.profile
+    ? (resolveProfile(event.profile)?.key ?? fail("UNSUPPORTED_PROFILE", 409))
+    : "aikido";
   const raw = {
     schemaVersion: "budograph.seminar-foundation.v1",
     synthetic: false,
@@ -208,7 +229,7 @@ export function buildSnapshot(
     event: {
       id: eventId,
       label: event.name,
-      discipline: "aikido",
+      discipline,
       startDate: event.start_date,
       endDate: event.end_date,
       timeZone: event.timezone,
@@ -224,14 +245,21 @@ export function buildSnapshot(
       groupMembershipAssumption: "disjoint",
       requiredLeadCount: 1,
       ...p.policy,
-      equipmentRequirements: [
-        { practiceType: "jo", equipmentType: "jo", unitsPerParticipant: 1 },
-        {
-          practiceType: "bokken",
-          equipmentType: "bokken",
-          unitsPerParticipant: 1,
-        },
-      ],
+      equipmentRequirements:
+        discipline !== "aikido"
+          ? []
+          : [
+              {
+                practiceType: "jo",
+                equipmentType: "jo",
+                unitsPerParticipant: 1,
+              },
+              {
+                practiceType: "bokken",
+                equipmentType: "bokken",
+                unitsPerParticipant: 1,
+              },
+            ],
     },
     membershipReferences: [
       ...new Set([
@@ -248,7 +276,7 @@ export function buildSnapshot(
     instructors: p.instructors.map((i) => ({
       ...owned(i.id),
       label: i.label,
-      discipline: "aikido",
+      discipline,
       capabilities: i.practiceTypes.map((practiceType) => ({
         practiceType,
         allowedGroupIds: i.groupIds,
@@ -271,11 +299,13 @@ export function buildSnapshot(
       ...owned(g.id),
       label: g.label,
       expectedHeadcount: g.expectedHeadcount,
-      discipline: "aikido",
+      discipline,
       rankScope: "Organizer-defined group",
       compositionConfirmed: g.compositionConfirmed,
     })),
-    physicalSegments: p.zones.map((z) => ({ ...owned(z.id), label: z.label })),
+    physicalSegments: p.zones
+      .filter((z) => !z.sharedWith)
+      .map((z) => ({ ...owned(z.id), label: z.label })),
     zones: p.zones.map((z) => ({
       ...owned(z.id),
       label: z.label,
@@ -313,12 +343,30 @@ export function buildSnapshot(
   const checked = validateSeminarSnapshot(raw);
   if (!checked.ok) fail("STRUCTURE_" + checked.error.code);
   const snapshot = (checked as { ok: true; value: SeminarSnapshot }).value;
-  const validation = evaluateProgram(snapshot);
+  const {
+    evaluation: validation,
+    demands,
+    warnings,
+    policyBlocked,
+  } = operationalReview(
+    p,
+    event.profile,
+    event.timezone,
+    complete,
+    evaluateProgram(snapshot),
+  );
   return {
     snapshot,
     incomplete,
+    policyBlocked,
     validation: {
       ...validation,
+      ...(event.profile &&
+      (warnings.length ||
+        p.sessions.some((s) => s.equipment.some((e) => e.demand)) ||
+        p.equipmentPools.some((e) => e.supplyUnknown))
+        ? { demands, warnings }
+        : {}),
       ...(incomplete.length || !p.sessions.length
         ? {
             outcome: validation.outcome === "conflict" ? "conflict" : "unknown",

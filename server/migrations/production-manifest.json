@@ -1,8 +1,8 @@
 {
-  "contractVersion": 8,
+  "contractVersion": 11,
   "application": "BudoGraph 2.0",
   "states": [
-    "0025"
+    "0028"
   ],
   "pins": [
     {
@@ -129,16 +129,31 @@
       "version": "0025",
       "name": "0025_participant_publication.sql",
       "checksum": "736372707783684cddc2f0006ece5a03087963c89ca1672b5de540be953bfeb4"
+    },
+    {
+      "version": "0026",
+      "name": "0026_event_domain_profiles.sql",
+      "checksum": "a33cd94f4f9b378b331891e9352e3ed4d29794475a61e55855d6b52f06e595b3"
+    },
+    {
+      "version": "0027",
+      "name": "0027_operational_profiles.sql",
+      "checksum": "08773d68ec99a2b366ddfeb777fabaef01160736df561a2341407592e1645b4a"
+    },
+    {
+      "version": "0028",
+      "name": "0028_registration_profiles.sql",
+      "checksum": "b7c4d69c3d4701c69ca994271e16f1c4722f7a25136f0485a29ad5a5137cf4db"
     }
   ],
   "catalogs": {
     "production": {
-      "file": "catalog-0025-production.json",
-      "sha256": "fd907eba0ab0f0ee89b4c718b22bd08cf7496ab91dbceab4fd98d96cb2821087"
+      "file": "catalog-0028-production.json",
+      "sha256": "73f0cfb9892242f8b035c49460d33ea4fac7b4af6c1e61e7d2dc013418862572"
     },
     "staging": {
-      "file": "catalog-0025-staging.json",
-      "sha256": "a8c59bd1db4c37d998acd1f1bc79d5c4a6d3683fe19f9775100244a5544f590e"
+      "file": "catalog-0028-staging.json",
+      "sha256": "a56866583c1e5b9859c8b11429b5303d561b9caa3f35c52d9751347c68b96971"
     }
   },
   "migrationCatalogs": {
@@ -230,6 +245,36 @@
       "staging": {
         "file": "catalog-0024-staging.json",
         "sha256": "2df03de760fd28ecc8d9db4b020cb4381edbebd6b043abf3fc0430edad4afdd9"
+      }
+    },
+    "0025": {
+      "production": {
+        "file": "catalog-0025-production.json",
+        "sha256": "fd907eba0ab0f0ee89b4c718b22bd08cf7496ab91dbceab4fd98d96cb2821087"
+      },
+      "staging": {
+        "file": "catalog-0025-staging.json",
+        "sha256": "a8c59bd1db4c37d998acd1f1bc79d5c4a6d3683fe19f9775100244a5544f590e"
+      }
+    },
+    "0026": {
+      "production": {
+        "file": "catalog-0026-production.json",
+        "sha256": "3a8766ad63bedf54e13c743378409838ac7e87c847584eb6decce242652fa461"
+      },
+      "staging": {
+        "file": "catalog-0026-staging.json",
+        "sha256": "2bfc76ab24fa643d781eac94c5ff167ad6bee1c0558537ae7e9e6749d7b26db8"
+      }
+    },
+    "0027": {
+      "production": {
+        "file": "catalog-0027-production.json",
+        "sha256": "3422d8fa3ac060710c6347bdf4c23849a68194fcfd025d00ceb29c33cdf176e2"
+      },
+      "staging": {
+        "file": "catalog-0027-staging.json",
+        "sha256": "529d4df065c2e1d41ae559b6c9c0d5b64eec1766951055c6de2fdd28ca4edff8"
       }
     }
   }

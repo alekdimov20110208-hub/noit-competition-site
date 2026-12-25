@@ -6,7 +6,8 @@ import type { InstructorUnavailableChange, ResponseDraft, SeminarSnapshot, Struc
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 type RecordValue = { [key: string]: Json };
 export const LIMITS = Object.freeze({ bytes: 1_048_576, nodes: 500, relationships: 1000, depth: 16 });
-const practices = ['tai-jutsu', 'jo', 'bokken'] as const;
+import {contracts,legacy} from "../../events/training-catalog.ts";
+import type {DisciplineKey} from "../../events/domain-profiles.ts";
 const confirmations = ['pending', 'confirmed', 'declined'] as const;
 const patterns = {
   event: /^EV-SYN-[A-Z0-9][A-Z0-9-]{0,31}$/,
@@ -159,7 +160,10 @@ export function validateSeminarSnapshot(input: unknown): StructuralResult<Semina
     choice(root.synthetic, [true,false], '$.synthetic'); revision(root.revision, '$.revision');
     const event = object(root.event, ['id', 'label', 'discipline', 'startDate', 'endDate', 'timeZone', 'organizerRefId', 'venueId', 'operatingWindows'], '$.event');
     const eventId = id(event.id, 'event', '$.event.id');
-    text(event.label, '$.event.label'); choice(event.discipline, ['aikido'], '$.event.discipline');
+    text(event.label, '$.event.label'); choice(event.discipline, root.synthetic ? ['aikido'] : Object.keys(contracts), '$.event.discipline');
+    const discipline = event.discipline as DisciplineKey;
+    const catalog = root.synthetic ? legacy : contracts[discipline];
+    const practices = catalog.kinds;
     if(root.synthetic)choice(event.timeZone, ['Europe/Sofia'], '$.event.timeZone');
     try{new Intl.DateTimeFormat('en',{timeZone:String(event.timeZone)});}catch{fail('INVALID_SCHEMA','$.event.timeZone');} choice(event.venueId, ['VENUE-SYN-01'], '$.event.venueId');
     id(event.organizerRefId, 'member', '$.event.organizerRefId');
@@ -210,9 +214,9 @@ export function validateSeminarSnapshot(input: unknown): StructuralResult<Semina
     });
     if (rows.membershipReferences!.find(r => r.id === event.organizerRefId)?.declaredRole !== 'ORGANIZER') fail('INVALID_SCHEMA', '$.event.organizerRefId');
     each('instructors', ['label', 'discipline', 'capabilities', 'availability'], (r, p) => {
-      text(r.label, p + '.label'); choice(r.discipline, ['aikido'], p + '.discipline');
+      text(r.label, p + '.label'); choice(r.discipline, [discipline], p + '.discipline');
       const seen = new Set<Json>();
-      for (const [i, raw] of list(r.capabilities, p + '.capabilities', 3).entries()) {
+      for (const [i, raw] of list(r.capabilities, p + '.capabilities', practices.length).entries()) {
         const cp = `${p}.capabilities[${i}]`, c = object(raw, ['practiceType', 'allowedGroupIds', 'evidenceState', 'verifiedByMemberRefId'], cp);
         choice(c.practiceType, practices, cp + '.practiceType');
         if (seen.has(c.practiceType!)) fail('DUPLICATE_RELATIONSHIP', cp); seen.add(c.practiceType!);
@@ -228,7 +232,7 @@ export function validateSeminarSnapshot(input: unknown): StructuralResult<Semina
     each('clubs', ['label', 'confirmation'], (r, p) => { text(r.label, p + '.label'); choice(r.confirmation, confirmations, p + '.confirmation'); });
     each('groups', ['label', 'expectedHeadcount', 'discipline', 'rankScope', 'compositionConfirmed'], (r, p) => {
       text(r.label, p + '.label'); number(r.expectedHeadcount, p + '.expectedHeadcount'); text(r.rankScope, p + '.rankScope');
-      choice(r.discipline, ['aikido'], p + '.discipline'); choice(r.compositionConfirmed, [true, false], p + '.compositionConfirmed');
+      choice(r.discipline, [discipline], p + '.discipline'); choice(r.compositionConfirmed, [true, false], p + '.compositionConfirmed');
     });
     each('physicalSegments', ['label'], (r, p) => { text(r.label, p + '.label'); });
     each('zones', ['label', 'configuredCapacity', 'availability'], (r, p) => {
@@ -237,7 +241,7 @@ export function validateSeminarSnapshot(input: unknown): StructuralResult<Semina
       list(r.availability, p + '.availability', 100).forEach((v, i) => interval(v, `${p}.availability[${i}]`, startDate, endDate, String(event.timeZone)));
     }, ['usableAreaM2']);
     each('equipmentPools', ['label', 'equipmentType', 'totalUnits', 'unavailableUnits', 'venueId'], (r, p) => {
-      text(r.label, p + '.label'); choice(r.equipmentType, ['jo', 'bokken'], p + '.equipmentType');
+      text(r.label, p + '.label'); choice(r.equipmentType, catalog.resources, p + '.equipmentType');
       number(r.totalUnits, p + '.totalUnits'); number(r.unavailableUnits, p + '.unavailableUnits', 0, r.totalUnits as number);
       if (r.venueId !== event.venueId) fail('MISSING_REFERENCE', p + '.venueId');
     });
@@ -259,7 +263,7 @@ export function validateSeminarSnapshot(input: unknown): StructuralResult<Semina
     const requirementKinds = new Set<Json>();
     for (const [i, raw] of list(policy.equipmentRequirements, '$.policy.equipmentRequirements', 2).entries()) {
       const p = `$.policy.equipmentRequirements[${i}]`, r = object(raw, ['practiceType', 'equipmentType', 'unitsPerParticipant'], p);
-      choice(r.practiceType, ['jo', 'bokken'], p + '.practiceType'); choice(r.equipmentType, ['jo', 'bokken'], p + '.equipmentType'); number(r.unitsPerParticipant, p + '.unitsPerParticipant');
+      choice(r.practiceType, discipline==='aikido'?['jo','bokken']:[], p + '.practiceType'); choice(r.equipmentType, ['jo', 'bokken'], p + '.equipmentType'); number(r.unitsPerParticipant, p + '.unitsPerParticipant');
       if (requirementKinds.has(r.practiceType!)) fail('DUPLICATE_RELATIONSHIP', p); requirementKinds.add(r.practiceType!);
     }
     const links = list(root.relationships, '$.relationships');

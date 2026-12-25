@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { filterEvents, canEditEvent } from "./listing.ts";
+import { createI18n } from "../../i18n/createI18n.ts";
+import { filterEvents, canEditEvent, canDuplicateEvent, eventProfileLabel } from "./listing.ts";
 import type { TaskEvent } from "../../services/RemoteWorkspaceService.ts";
 
 const member: TaskEvent = {
@@ -30,6 +31,22 @@ const archived = {
   archived: true,
 };
 const events = [member, organizer, archived];
+
+test("DP01 • saved labels localize without reclassifying legacy or future Events", () => {
+  const bg = createI18n("bg");
+  const en = createI18n("en");
+  const profile = { key: "bjj", version: 1 };
+  assert.equal(eventProfileLabel(organizer, bg), "Общо събитие");
+  assert.equal(eventProfileLabel({ seminarEnabled: true }, en), "Seminar without a profile");
+  assert.equal(eventProfileLabel({ profile }, bg), "Бразилско жиу-жицу (BJJ) · v1");
+  assert.equal(eventProfileLabel({ profile }, en), "Brazilian Jiu-Jitsu (BJJ) · v1");
+  assert.equal(canDuplicateEvent({ ...archived, profile }), true);
+  assert.equal(canDuplicateEvent({ ...member, profile }), false);
+  const future = { ...organizer, profile: { key: "aikido", version: 2 } };
+  assert.match(eventProfileLabel(future, en), /Unrecognized profile.*aikido.*v2/);
+  assert.equal(canEditEvent(future), true);
+  assert.equal(canDuplicateEvent(future), false);
+});
 
 test("Active and Archived filters preserve only supplied authorized Events", () => {
   assert.deepEqual(filterEvents(events, false, ""), [member, organizer]);

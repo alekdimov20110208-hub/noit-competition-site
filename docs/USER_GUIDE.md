@@ -1,5 +1,114 @@
 # BudoGraph User Guide
 
+## Профил на събитието / Event profile · DP-03
+
+**Български**
+
+В **Управление → Създаване на събитие** въведете име и изберете профил.
+За среща или друго събитие без дисциплина оставете **Общо събитие**.
+Изберете начална и крайна дата и проверете часовата зона. За един ден
+въведете една и съща дата в двете полета.
+
+**Айкидо**, **Карате**, **Бокс** и **Бразилско жиу-жицу** започват с празна
+програма за до 100 календарни дни. В „Хора и групи“ въведете клуб, групи и
+инструктори. Потвърдете само известните състави и конкретните компетентности.
+В „Ресурси“ задайте капацитет, интервали и наличности. За една и съща площ
+посочете основната зона. За общ запас използвайте един запис във всички сесии.
+
+Изберете „Добави тренировка“. Шаблонът предлага практика и име. Проверете
+предложената площ и изберете хора и часове. За етикетите на групата се изисква
+точно съвпадение само ако сте задали условие. При BJJ техниките с Ги и без Ги
+изискват същия режим на групата. За двата вида боксов спаринг опишете и
+потвърдете надзора. Проверете компетентността за точната практика. Решението
+за безопасност остава на отговорните хора.
+
+Една станция за всеки двама от 15 души означава осем станции. Задайте правилото
+и резервираните бройки поотделно. Личната екипировка е напомняне за проверка.
+Прегледайте „Проблеми и решения“. Коригирайте записите и проверете резултата.
+При неналичност прегледайте предложението, запишете действителното съгласие
+и одобрете преди прилагане. Смяна на програмата изисква нов преглед.
+
+**Регистрация и личен график.** Използвайте един блок с 1–6 занятия и една
+или две потвърдени групи. Включете всяка група в програмата. Задайте зона
+и инструктор на всяко занятие. В „Участници“ отворете настройките. Задайте
+време, публични имена и съобщение. Изберете кои данни за опит, степен и
+интереси са нужни. При BJJ с изрични режими добавете предпочитание за Ги или
+без Ги. Прегледайте формата, запишете я затворена и отворете приема изрично.
+Първата чернова заключва условията. За друга форма създайте отделно събитие.
+
+Участникът запазва личния код извън браузъра и подава заявката. Не споделяйте
+кода. За връщане използвайте същата връзка за събитието и кода. Организаторът
+преглежда декларираните данни и потвърждава една група за целия блок. При
+недостиг коригира наличности, резервации или капацитет и подготвя списъка отново.
+След потвърждаване проверява и публикува отделно. Участникът вижда занятията
+на своята група. След приета корекция или оттегляне проверете нуждата от нова
+публикация. Затварянето на приема и спирането на графика са отделни действия.
+Историческите форми остават по старите си условия.
+
+След записа отворете **Управление** или **Редактиране на събитието**.
+Например **Карате · v1** означава версия 1 на профила. Името, датите и часовата
+зона могат да се редактират при обичайните ограничения. Дисциплината и версията
+се избират само при създаване. При грешен избор създайте отделно събитие.
+
+Дублирането запазва профила и версията, ако са зададени. Задайте нови дати.
+Екипът, задачите, програмата, регистрациите, настройките и публикациите остават
+при източника. За копие с профил отворете редакцията и изберете
+**Активирайте семинарните операции**, за да започнете с празна програма.
+
+**Семинар без избран профил** запазва досегашната програма. При общо събитие
+можете отделно да активирате съществуващата програма за айкидо. Това не добавя
+профил. При неразпозната версия се виждат ключът и версията. Можете да променяте
+основните данни, но семинарните операции и дублирането са недостъпни.
+
+**English**
+
+Open **Manage → Create event**. Enter a name, choose an event profile, check
+the timezone and enter both dates. Use the same date twice for a one-day event.
+Leave **General event** selected to work without a martial arts profile.
+
+**Aikido**, **Karate**, **Boxing** and **Brazilian Jiu-Jitsu** start an empty
+program for up to 100 days. Add a club and disjoint groups, specify each
+instructor's practice and group coverage, then configure spaces and stock.
+Use one pool ID for each shared inventory and link exclusive areas to their
+primary space. Add availability windows and explicit reservations.
+
+Choose **Add session**, optionally start from a preset and check its suggested
+space. Set exact group labels only when required. Gi and No-Gi technique require
+the corresponding group mode. Confirm supervision for either boxing sparring
+activity and check that the lead covers that specific activity. Real safety
+decisions remain with qualified people.
+
+A station for every two people requires eight stations for 15. Set the rule
+and reservation separately. Personal kit reminders do not reduce shared needs.
+Review **Problems and responses**, correct conflicts and reload. Record actual
+consent and approve the precise proposal before applying a substitution.
+**Registration and personal schedules.** Use one block, 1–6 sessions and one
+or two confirmed groups. Include each group and assign a space and instructor
+to every session. In Participants, open settings, enter public names, times and
+notice. Choose required or optional experience, rank and interests where offered.
+BJJ supports a mode preference with explicit group modes. Preview, save closed
+and open explicitly. The first draft locks the terms. Use a new event for new terms.
+
+Save the private code separately, submit and return with the same event link
+and code. Keep the code private. The organizer reviews declarations and assigns
+one group for the block. Resolve any supply, reservation or capacity conflicts
+and prepare the roster again. Confirm the roster, review publication and publish.
+Participants see their own group's sessions. Review publication after accepting
+a correction or withdrawal. Closing registration and suspending a publication
+are independent. Historical forms retain their original contract.
+
+Check **Manage** or **Edit event** after saving. **Boxing · v1** identifies
+profile version 1. Editing event details retains the profile. Create a separate
+event to choose a different discipline. A duplicate inherits the exact profile
+when present. Choose new dates. It starts without the original team, tasks,
+program, registrations, settings or publications. To start a new program on
+a profiled copy, edit it and choose **Enable seminar operations**.
+
+A **Seminar without a profile** retains its existing program. Enabling the
+existing Aikido program separately on a general event leaves it unclassified.
+An unrecognized version displays its stored key and number. Basic editing
+remains available while copying and seminar operations are unavailable.
+
 ## Participant registration — verified local synthetic demonstration
 
 Use the reviewed isolated demo controller and invented details only. Start, exact

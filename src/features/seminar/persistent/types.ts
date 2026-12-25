@@ -1,3 +1,12 @@
+import type {
+  Booking,
+  GroupPolicy,
+  SessionPolicy,
+  PracticeType,
+  SpaceType,
+  EquipmentType,
+} from "../../../../server/src/events/training-catalog.ts";
+import type { ProfileBinding } from "../../../../server/src/events/domain-profiles.ts";
 export type Availability = {
   startLocal: string;
   endLocal: string;
@@ -16,7 +25,7 @@ export type Club = {
   label: string;
   confirmation: "pending" | "confirmed" | "declined";
 };
-export type Group = {
+export type Group = GroupPolicy & {
   id: string;
   label: string;
   expectedHeadcount: number;
@@ -24,6 +33,8 @@ export type Group = {
   compositionConfirmed: boolean;
 };
 export type Zone = {
+  space?: SpaceType;
+  sharedWith?: string;
   id: string;
   label: string;
   configuredCapacity: number;
@@ -32,20 +43,21 @@ export type Zone = {
 export type Pool = {
   id: string;
   label: string;
-  equipmentType: "jo" | "bokken";
+  equipmentType: EquipmentType;
+  supplyUnknown?: boolean;
   totalUnits: number;
   unavailableUnits: number;
 };
-export type Session = {
+export type Session = SessionPolicy & {
   id: string;
   title: string;
-  practiceType: "tai-jutsu" | "jo" | "bokken";
+  practiceType: PracticeType;
   startLocal: string;
   endLocal: string;
   instructorId: string | null;
   groupIds: string[];
   zoneId: string | null;
-  equipment: { poolId: string; quantity: number }[];
+  equipment: Booking[];
   assignmentConfirmed: boolean;
 };
 export type Program = {
@@ -73,6 +85,7 @@ export type Proposal = {
     directSessionIds: string[];
     reviewTaskIds: string[];
     affectedGroupIds?: string[];
+    contextOnly?: { zoneIds: string[]; equipmentPoolIds: string[] };
     paths?: unknown[];
   };
   preview: {
@@ -96,6 +109,7 @@ export type Proposal = {
 export type SeminarView = {
   enabled: true;
   event: {
+    profile?: ProfileBinding;
     id: string;
     name: string;
     startDate: string;
@@ -108,7 +122,21 @@ export type SeminarView = {
     outcome: string;
     empty: boolean;
     draftSessionIds: string[];
+    demands?: {
+      sessionId: string;
+      poolId: string;
+      required: number | null;
+      reserved: number;
+      available: number | null;
+    }[];
+    warnings?: { sessionId: string; code: string; text: string }[];
     findings: {
+      actual?: number;
+      required?: number;
+      deficit?: number;
+      expectedLabel?: string;
+      observedLabel?: string;
+      dimension?: string;
       code: string;
       status: string;
       sessionIds: string[];

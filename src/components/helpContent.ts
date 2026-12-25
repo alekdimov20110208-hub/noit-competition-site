@@ -201,12 +201,12 @@ export const HELP_CONTENT = {
     bg: [
       "Тренировъчна програма",
       "Добавете клубове, групи, инструктори, площи и оборудване, после свържете данните в тренировки. Проверяват се записаните условия; непълната тренировка остава чернова и изисква допълване.",
-      "Създайте група от 12 души, наличен инструктор и татами, после ги изберете за тренировка.",
+      "Създайте група от 12 души, наличен инструктор и тренировъчна площ, после ги изберете за тренировка.",
     ],
     en: [
       "Training program",
       "Add clubs, groups, instructors, spaces and equipment, then connect them in sessions. Checks use recorded conditions; incomplete sessions remain drafts needing completion.",
-      "Create a group of 12, an available instructor and a tatami, then select them for a session.",
+      "Create a group of 12, an available instructor and a training space, then select them for a session.",
     ],
   },
   availability: {
@@ -272,12 +272,12 @@ export const HELP_CONTENT = {
   equipment: {
     bg: [
       "Налични бройки",
-      "Наличните бройки са общият брой минус неналичните. Резервациите на едновременните разширени интервали се събират и сравняват с наличността. За Джо и Бокен се изисква по една подходяща бройка на потвърден участник.",
+      "Наличните бройки са общият брой минус неналичните. Резервациите на едновременните разширени интервали се събират и сравняват с наличността. При айкидо за Джо и Бокен се изисква по една подходяща бройка на потвърден участник.",
       "20 общо и 3 неналични оставят 17; две застъпващи се резервации по 10 водят до недостиг 3.",
     ],
     en: [
       "Available equipment",
-      "Available units equal total minus unavailable. Reservations across overlapping buffered intervals are added and compared with supply. Jo and Bokken require one compatible unit per confirmed participant.",
+      "Available units equal total minus unavailable. Reservations across overlapping buffered intervals are added and compared with supply. In Aikido, Jo and Bokken require one compatible unit per confirmed participant.",
       "20 total minus 3 unavailable leaves 17; two overlapping reservations of 10 cause a shortage of 3.",
     ],
   },
@@ -285,12 +285,12 @@ export const HELP_CONTENT = {
     bg: [
       "Резервирано оборудване",
       "Въведете бройките от всеки запас, отделени за тази тренировка. Нула не създава резервация. Резервацията заема оборудването и през зададената подготовка преди и след тренировката.",
-      "За 12 потвърдени участници в Джо резервирайте поне 12 джо от наличните запаси.",
+      "При нужда от една станция за двама предвидете шест станции за 12 души.",
     ],
     en: [
       "Equipment reservations",
       "Enter units from each pool reserved for this session. Zero creates no reservation. Equipment stays occupied through configured setup before and turnaround after the session.",
-      "For 12 confirmed Jo participants, reserve at least 12 Jo units from available pools.",
+      "If you need one station for two people, plan six stations for 12 people.",
     ],
   },
   assignment: {
@@ -369,12 +369,12 @@ export const HELP_CONTENT = {
     bg: [
       "Подготовка на оборудването след тренировката",
       "Запазва резервираните бройки заети след края, преди да могат да се използват отново. Подготовката преди началото е отделна. Нула не удължава края на резервацията. Недостигът не пренарежда програмата.",
-      "12 джо, използвани до 10:00 с 10 минути подготовка, остават резервирани до 10:10.",
+      "12 бройки, използвани до 10:00 с 10 минути подготовка, остават резервирани до 10:10.",
     ],
     en: [
       "Equipment turnaround after the session",
       "Keeps reserved units occupied after the end before reuse. Setup before the start is separate. Zero does not extend reservation end. Shortages do not reschedule the program.",
-      "12 Jo units used until 10:00 with 10 minutes of turnaround remain reserved until 10:10.",
+      "12 units used until 10:00 with 10 minutes of turnaround remain reserved until 10:10.",
     ],
   },
   conflicts: {
@@ -417,12 +417,12 @@ export const HELP_CONTENT = {
     bg: [
       "Предложение за заместник",
       "Системата търси заместници по записана подготовка, групи, наличност и условия на програмата. Предложението е за преглед; не потвърждава външно съгласие и не гарантира, че решение винаги съществува.",
-      "Свободен инструктор за Джо може да отпадне, ако не покрива избраната група.",
+      "Свободен инструктор може да отпадне, ако не покрива избраната група.",
     ],
     en: [
       "Replacement proposal",
       "Candidates are evaluated using recorded teaching scope, groups, availability and program constraints. A proposal needs review, establishes no external consent and may have no feasible solution.",
-      "An available Jo instructor may be excluded if their scope does not cover the selected group.",
+      "An available instructor may be excluded if their scope does not cover the selected group.",
     ],
   },
   consent: {

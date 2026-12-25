@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
+import {practices} from "../../../server/src/events/training-catalog.ts";
 import {useEffect,useRef,useState} from "react";
 import {flushSync} from "react-dom";
 import {CalendarDays,Clock3,MapPin,RefreshCw,UserRound} from "lucide-react";
@@ -146,7 +147,7 @@ export function PersonalSchedule({eventId,access,api,onUnverified}:Props){
      <ol className="pub-list">{schedule.sessions.filter(s=>fmt(s.startAt,"day")===day).map(s=>
       <li key={s.id} aria-current={s.id===schedule.currentId?"time":undefined}>
        <span className="pub-hour"><time dateTime={s.startAt}>{fmt(s.startAt)}</time> – <time dateTime={s.endAt}>{fmt(s.endAt,fmt(s.endAt,"day")===day?"time":"stamp")}</time></span>
-       <div><strong>{s.title}</strong> · {s.practiceType}
+       <div><strong>{s.title}</strong> · {Object.hasOwn(practices,s.practiceType)?practices[s.practiceType as keyof typeof practices][language==="bg"?0:1]:s.practiceType}
         <div className="pub-details"><span><MapPin size={15} aria-hidden="true"/><span className="sr-only">{t("pub.room")}</span>{s.room}</span>
          <span><UserRound size={15} aria-hidden="true"/><span className="sr-only">{t("pub.coach")}</span>{s.instructor}</span></div>
        </div>

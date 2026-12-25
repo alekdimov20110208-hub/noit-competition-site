@@ -1,3 +1,14 @@
+import {
+  operationsFor,
+  practices as labels,
+  resources,
+  spaces,
+  trainingMode,
+  presets,
+  type PracticeType,
+  type Booking,
+  type Demand,
+} from "../../../../server/src/events/training-catalog.ts";
 import { ContextHelp } from "../../../components/ContextHelp.tsx";
 import type { HelpTopic } from "../../../components/helpContent.ts";
 import { EventLocalDateTime } from "../../../components/EventLocalDateTime.tsx";
@@ -32,6 +43,10 @@ export function EntityEditor({
 }) {
   const { language } = useI18n(),
     c = (bg: string, en: string) => (language === "bg" ? bg : en);
+  const ops = operationsFor(view.event.profile),
+    extended = !!view.event.profile;
+  const local = (pair: readonly [string, string]) =>
+    pair[language === "bg" ? 0 : 1];
   const start = view.event.startDate,
     end = view.event.endDate,
     p = view.program;
@@ -41,7 +56,7 @@ export function EntityEditor({
       : kind === "sessions"
         ? {
             title: "",
-            practiceType: "tai-jutsu",
+            practiceType: ops.kinds[0],
             startLocal: start + "T09:00",
             endLocal: start + "T10:00",
             instructorId: null,
@@ -71,7 +86,7 @@ export function EntityEditor({
                 ? { label: "", configuredCapacity: 0, availability: [] }
                 : {
                     label: "",
-                    equipmentType: "jo",
+                    equipmentType: ops.resources[0],
                     totalUnits: 0,
                     unavailableUnits: 0,
                   },
@@ -79,8 +94,30 @@ export function EntityEditor({
   const [baseRevision] = useState(view.revision);
   const [deleting, setDeleting] = useState(false);
   const set = (key: string, value: unknown) =>
-    setFields((f) => ({ ...f, [key]: value }));
-  const input = (key: string, label: string, type = "text") =>
+    setFields((f) => ({
+      ...f,
+      [key]: value,
+      ...(extended &&
+      kind === "instructors" &&
+      ["practiceTypes", "groupIds"].includes(key)
+        ? { capabilityConfirmed: false }
+        : {}),
+      ...(extended && kind === "sessions" && key === "instructorId"
+        ? { assignmentConfirmed: false }
+        : {}),
+      ...(extended &&
+      kind === "sessions" &&
+      ops.supervised.includes(f.practiceType as PracticeType) &&
+      ["supervision", "instructorId", "groupIds"].includes(key)
+        ? { policyConfirmed: false }
+        : {}),
+    }));
+  const input = (
+    key: string,
+    label: string,
+    type = "text",
+    optional = false,
+  ) =>
     type === "datetime-local" ? (
       <EventLocalDateTime
         key={key + language}
@@ -91,12 +128,15 @@ export function EntityEditor({
       />
     ) : (
       <div className="ps-field" key={key}>
-        <div className="help-label"><label htmlFor={"ps-" + key}>{label}</label>{key === "configuredCapacity" && <ContextHelp topic="capacity" />}</div>
+        <div className="help-label">
+          <label htmlFor={"ps-" + key}>{label}</label>
+          {key === "configuredCapacity" && <ContextHelp topic="capacity" />}
+        </div>
         <input
           id={"ps-" + key}
           data-testid={"ps-" + key}
           type={type}
-          required
+          required={!optional}
           value={String(fields[key] ?? "")}
           min={type === "number" ? 0 : undefined}
           maxLength={type === "text" ? 200 : undefined}
@@ -137,7 +177,11 @@ export function EntityEditor({
       label={label}
       help={topics[key]}
       value={String(fields[key] ?? "")}
-      onChange={(v) => set(key, nullable && !v ? null : v)}
+      onChange={(v) =>
+        key === "practiceType"
+          ? changePractice(v)
+          : set(key, nullable && !v ? null : v)
+      }
       options={
         nullable
           ? [
@@ -161,7 +205,7 @@ export function EntityEditor({
         />
         <span>{label}</span>
       </label>
-      <ContextHelp topic={topics[key]} />
+      {topics[key] && <ContextHelp topic={topics[key]} />}
     </div>
   );
   const multiple = (
@@ -171,7 +215,7 @@ export function EntityEditor({
   ) => (
     <fieldset className="ps-options ps-full">
       <legend>
-        {label} <ContextHelp topic={topics[key]} />
+        {label} {topics[key] && <ContextHelp topic={topics[key]} />}
       </legend>
       {items.length ? (
         items.map((i) => (
@@ -202,15 +246,187 @@ export function EntityEditor({
       )}
     </fieldset>
   );
-  const practices = [
-    { id: "tai-jutsu", label: c("Айкидо · Основи", "Aikido · Foundations") },
-    { id: "jo", label: c("Джо", "Jo") },
-    { id: "bokken", label: c("Бокен", "Bokken") },
-  ];
+  const practices = ops.kinds.map((id) => ({ id, label: local(labels[id]) }));
+  const activity = fields.practiceType as PracticeType;
+  const fixed = trainingMode(activity);
+  const optional = (key: string, label: string) =>
+    input(key, label, "text", true);
+  const eligibility = ops.attributes.map((key) => {
+    const names = {
+      experience: c("Опит", "Experience"),
+      rank: c("Степен по местната система", "Local rank"),
+      weightBand: c("Теглова група", "Weight band"),
+      mode: c("Режим", "Mode"),
+    };
+    return key !== "mode" ? (
+      optional(key, names[key])
+    ) : fixed ? (
+      <p key={key}>
+        {names.mode} · {fixed === "gi" ? "Gi" : "No-Gi"}
+      </p>
+    ) : (
+      <div key={key}>
+        {select(
+          key,
+          names.mode,
+          [
+            { value: "gi", label: "Gi" },
+            { value: "no-gi", label: "No-Gi" },
+          ],
+          true,
+        )}
+      </div>
+    );
+  });
+  const spaceOptions = ops.spaces.map((value) => ({
+    value,
+    label: local(spaces[value]),
+  }));
+  const templates = presets(ops);
+  const template = templates.find((t) => t.kind === activity);
+  const changePractice = (value: string, preset = false) => {
+    const source = templates.find((t) => t.kind === value);
+    if (!source) return;
+    const updated = {
+      ...fields,
+      practiceType: value,
+      assignmentConfirmed: false,
+    } as Record<string, unknown>;
+    for (const key of ["supervision", "policyConfirmed", "mode"])
+      delete updated[key];
+    if (preset) {
+      updated.title = local(labels[source.kind]);
+      updated.requiredSpace = source.space;
+    }
+    setFields(updated);
+  };
+  const reservations = (pool: { id: string; label: string }) => {
+    const items = fields.equipment as Booking[];
+    const item = items.find((i) => i.poolId === pool.id) ?? {
+      poolId: pool.id,
+      quantity: 0,
+    };
+    const update = (quantity: number, demand?: Demand) =>
+      set("equipment", [
+        ...items.filter((e) => e.poolId !== pool.id),
+        ...(quantity || demand
+          ? [{ poolId: pool.id, quantity, ...(demand ? { demand } : {}) }]
+          : []),
+      ]);
+    const d = item.demand;
+    const qty = (
+      label: string,
+      value: number,
+      onChange: (n: number) => void,
+      min = 1,
+    ) => (
+      <label>
+        {label}
+        <input
+          required
+          type="number"
+          step={1}
+          min={min}
+          max={100000}
+          value={value || (min === 0 ? 0 : "")}
+          onChange={(e) => onChange(Number(e.target.value))}
+        />
+      </label>
+    );
+    return (
+      <div key={pool.id} className="ps-booking">
+        <strong>{pool.label}</strong>
+        {qty(
+          c("Резервирани", "Reserved"),
+          item.quantity,
+          (n) => update(n, d),
+          0,
+        )}
+        {extended && (
+          <BudoSelect
+            id={"basis-" + pool.id}
+            label={c("Изчисляване на нуждата", "Demand rule")}
+            disabled={busy}
+            value={d?.basis ?? ""}
+            onChange={(v) =>
+              update(
+                item.quantity,
+                v
+                  ? {
+                      basis: v as Demand["basis"],
+                      units: d?.units ?? 0,
+                      ...(v === "perN" ? { per: 0 } : {}),
+                    }
+                  : undefined,
+              )
+            }
+            popupLayer={supportsSelectTopLayer() ? "top-layer" : "inline"}
+            options={[
+              {
+                value: "",
+                label: c("Без допълнително правило", "No extra rule"),
+              },
+              {
+                value: "fixed",
+                label: c("За тренировката", "Fixed per session"),
+              },
+              {
+                value: "participant",
+                label: c("На участник", "Per participant"),
+              },
+              { value: "group", label: c("На група", "Per group") },
+              {
+                value: "perN",
+                label: c("На всеки N участници", "Per N participants"),
+              },
+            ]}
+          />
+        )}
+        {d &&
+          qty(c("Нужни бройки", "Units required"), d.units, (units) =>
+            update(item.quantity, { ...d, units }),
+          )}
+        {d?.basis === "perN" &&
+          qty(
+            c("N души (закръгляне нагоре)", "N people (round up)"),
+            d.per ?? 0,
+            (per) => update(item.quantity, { ...d, per }),
+          )}
+      </div>
+    );
+  };
   let controls: ReactNode;
   if (kind === "sessions")
     controls = (
       <>
+        {extended && !existing && (
+          <div className="ps-full">
+            <BudoSelect
+              id="ps-template"
+              label={c("Започни от шаблон", "Start from a preset")}
+              disabled={busy}
+              value=""
+              popupLayer={supportsSelectTopLayer() ? "top-layer" : "inline"}
+              options={[
+                {
+                  value: "",
+                  label: c("Изберете по желание", "Optional preset"),
+                },
+                ...templates.map(({ kind }) => ({
+                  value: kind,
+                  label: local(labels[kind]),
+                })),
+              ]}
+              onChange={(v) => changePractice(v, true)}
+            />
+            <small>
+              {c(
+                "Попълва име, практика и предложение за площ. Потвърдете хората и бройките отделно.",
+                "Fills name, practice and suggested space. Confirm people and quantities separately.",
+              )}
+            </small>
+          </div>
+        )}
         {input("title", c("Име на тренировката", "Session name"))}
         {select(
           "practiceType",
@@ -232,9 +448,47 @@ export function EntityEditor({
         )}
         {select(
           "zoneId",
-          c("Татами / тренировъчна площ", "Tatami / training space"),
+          c("Тренировъчна площ", "Training space"),
           p.zones.map((i) => ({ value: i.id, label: i.label })),
           true,
+        )}
+        {extended && (
+          <>
+            {select(
+              "requiredSpace",
+              c("Изискван вид площ", "Required space type"),
+              spaceOptions,
+              true,
+            )}
+            {optional(
+              "personalEquipment",
+              c("Лична екипировка за проверка", "Personal kit to check"),
+            )}
+            {ops.contact &&
+              optional("contact", c("Характер на контакта", "Contact mode"))}
+            {ops.supervised.includes(activity) && (
+              <>
+                {optional(
+                  "supervision",
+                  c("Изискване за надзор", "Supervision requirement"),
+                )}
+                {check(
+                  "policyConfirmed",
+                  c(
+                    "Потвърждавам правилата за надзор. Нужен е инструктор с тази конкретна компетентност.",
+                    "I confirm the supervision policy. The instructor must cover this exact activity.",
+                  ),
+                )}
+              </>
+            )}
+            <p className="ps-full secondary-copy">
+              {c(
+                "Условия за всяка група. Попълнете само задължителните за тази тренировка етикети. Сравняват се точно.",
+                "Group requirements. Enter only the labels required for this session. Every group must match exactly.",
+              )}
+            </p>
+            {eligibility}
+          </>
         )}
         {check(
           "assignmentConfirmed",
@@ -256,39 +510,22 @@ export function EntityEditor({
               )}
             </p>
           )}
+          {extended && template?.equipment && (
+            <p>
+              {c("Проверете нуждата от", "Consider")} ·{" "}
+              {local(resources[template.equipment])}
+            </p>
+          )}
+          {extended && (activity === "jo" || activity === "bokken") && (
+            <p>
+              {c(
+                "За всеки потвърден участник резервирайте поне един съответен учебен предмет.",
+                "Reserve at least one matching training weapon per confirmed participant.",
+              )}
+            </p>
+          )}
           <div className="ps-equipment-grid">
-            {p.equipmentPools.map((pool) => {
-              const items = fields.equipment as {
-                poolId: string;
-                quantity: number;
-              }[];
-              return (
-                <label key={pool.id}>
-                  {pool.label}
-                  <input
-                    type="number"
-                    min="0"
-                    step="1"
-                    value={
-                      items.find((e) => e.poolId === pool.id)?.quantity ?? 0
-                    }
-                    onChange={(e) =>
-                      set("equipment", [
-                        ...items.filter((x) => x.poolId !== pool.id),
-                        ...(Number(e.target.value) > 0
-                          ? [
-                              {
-                                poolId: pool.id,
-                                quantity: Number(e.target.value),
-                              },
-                            ]
-                          : []),
-                      ])
-                    }
-                  />
-                </label>
-              );
-            })}
+            {p.equipmentPools.map(reservations)}
           </div>
         </fieldset>
       </>
@@ -334,6 +571,7 @@ export function EntityEditor({
     controls = (
       <>
         {input("label", c("Име на групата", "Group name"))}
+        {eligibility}
         {input(
           "expectedHeadcount",
           c("Очакван брой участници", "Expected participants"),
@@ -358,6 +596,19 @@ export function EntityEditor({
     controls = (
       <>
         {input("label", c("Име на тренировъчната площ", "Training space name"))}
+        {extended && (
+          <>
+            {select("space", c("Вид площ", "Space type"), spaceOptions, true)}
+            {select(
+              "sharedWith",
+              c("Дели същата площ с", "Shares exclusive space with"),
+              p.zones
+                .filter((z) => !z.sharedWith && z.id !== existing?.id)
+                .map((z) => ({ value: z.id, label: z.label })),
+              true,
+            )}
+          </>
+        )}
         {input(
           "configuredCapacity",
           c("Капацитет (участници)", "Capacity (participants)"),
@@ -369,10 +620,19 @@ export function EntityEditor({
     controls = (
       <>
         {input("label", c("Име на оборудването", "Equipment pool name"))}
-        {select("equipmentType", c("Вид", "Type"), [
-          { value: "jo", label: c("Джо", "Jo") },
-          { value: "bokken", label: c("Бокен", "Bokken") },
-        ])}
+        {select(
+          "equipmentType",
+          c("Вид", "Type"),
+          ops.resources.map((value) => ({
+            value,
+            label: local(resources[value]),
+          })),
+        )}
+        {extended &&
+          check(
+            "supplyUnknown",
+            c("Наличността предстои да се провери", "Stock is unconfirmed"),
+          )}
         {input("totalUnits", c("Общ брой", "Total units"), "number")}
         {input(
           "unavailableUnits",
@@ -403,7 +663,22 @@ export function EntityEditor({
         className="ps-editor"
         onSubmit={(e) => {
           e.preventDefault();
-          void onSave(fields, baseRevision).then((ok) => {
+          const payload = { ...fields };
+          for (const k of [
+            "experience",
+            "rank",
+            "mode",
+            "weightBand",
+            "personalEquipment",
+            "contact",
+            "supervision",
+            "requiredSpace",
+            "space",
+            "sharedWith",
+          ])
+            if (!String(payload[k] ?? "").trim()) delete payload[k];
+          if (payload.supplyUnknown === false) delete payload.supplyUnknown;
+          void onSave(payload, baseRevision).then((ok) => {
             if (ok) onClose();
           });
         }}
@@ -450,7 +725,7 @@ export function EntityEditor({
                       )
                     }
                   />
-                  {kind === "instructors" && (
+                  {(kind === "instructors" || extended) && (
                     <BudoSelect
                       id={"availability-state-" + i}
                       label={c("Състояние", "State")}

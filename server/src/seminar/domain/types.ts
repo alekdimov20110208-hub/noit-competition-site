@@ -14,8 +14,9 @@ export type MemberRefId = Id<'membership-reference'>;
 export type SessionId = Id<'training-session'>;
 export type ChangeId = Id<'operational-change'>;
 export type ProposalId = Id<'response-draft'>;
-export type PracticeType = 'tai-jutsu' | 'jo' | 'bokken';
-export type EquipmentType = 'jo' | 'bokken';
+import type { DisciplineKey } from "../../events/domain-profiles.ts";
+import type { PracticeType, EquipmentType } from "../../events/training-catalog.ts";
+export type { PracticeType, EquipmentType };
 export type Confirmation = 'pending' | 'confirmed' | 'declined';
 export interface Interval { readonly startAt: string; readonly endAt: string }
 interface Owned<K extends string> {
@@ -26,7 +27,7 @@ interface Owned<K extends string> {
 export interface SeminarEvent {
   readonly id: EventId;
   readonly label: string;
-  readonly discipline: 'aikido';
+  readonly discipline: DisciplineKey;
   readonly startDate: string;
   readonly endDate: string;
   readonly timeZone: string;
@@ -40,7 +41,7 @@ export interface MembershipReference extends Owned<'membership-reference'> {
 }
 export interface Instructor extends Owned<'instructor'> {
   readonly label: string;
-  readonly discipline: 'aikido';
+  readonly discipline: DisciplineKey;
   readonly capabilities: readonly {
     readonly practiceType: PracticeType;
     readonly allowedGroupIds: readonly GroupId[];
@@ -53,7 +54,7 @@ export interface Club extends Owned<'club'> { readonly label: string; readonly c
 export interface ParticipantGroup extends Owned<'group'> {
   readonly label: string;
   readonly expectedHeadcount: number;
-  readonly discipline: 'aikido';
+  readonly discipline: DisciplineKey;
   readonly rankScope: string; // Inert audience label; no federation rank comparison.
   readonly compositionConfirmed: boolean;
 }

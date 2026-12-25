@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
+import {AnswerReview} from "./SportFields.tsx";
 import {useEffect,useRef,useState,type ReactNode} from "react";
 import {X} from "lucide-react";
 import {useI18n} from "../../i18n/index.ts";
@@ -42,7 +43,7 @@ export function RosterDecision({rows,queue,review,plan,busy,valid,preview,approv
    <dd><strong>{names.proposed}</strong> · {queue.clubs.find(c=>c.id===row.clubId)?.label}</dd>
    <dd>{l("Предпочитана група","Preferred group")} · {d?.preferredGroupId?groupLabel(d.preferredGroupId):l("Без предпочитание","No preference")}</dd></div>
  </dl>;
- const groups=queue.groups.filter(g=>g.clubId===row?.clubId);
+ const groups=queue.groups.filter(g=>g.clubId===row?.clubId && (!d?.answers || review?.detail?.item.compatibleGroupIds.includes(g.id)));
  const [group,setGroup]=useState(groups.find(g=>g.id===(d?.preferredGroupId??row?.groupId))?.id??groups[0]?.id??"");
  const [distinct,setDistinct]=useState(false),[target,setTarget]=useState(""),[accepted,setAccepted]=useState(false),[extra,setExtra]=useState(false);
  const active=row?.participationStatus==="ACTIVE",withdraw=row?.pendingKind==="WITHDRAWAL";
@@ -85,6 +86,7 @@ export function RosterDecision({rows,queue,review,plan,busy,valid,preview,approv
   {withdraw&&<p className="management-warning">{l("Поискано оттегляне. Участникът все още е в списъка.","Withdrawal requested. The participant is still on the roster.")}</p>}
   {d&&<div className="management-private">
    {(d.experienceText||(!correction&&d.preferredGroupId))&&<p>{d.experienceText} {!correction&&d.preferredGroupId&&groupLabel(d.preferredGroupId)}</p>}
+   {d.answers&&<AnswerReview answers={d.answers}/>}
    {d.personalEquipment?.map((e,i)=><span className="management-badge" key={i}>{e.otherLabel??e.kind} × {e.quantity}</span>)}
    <details><summary>{l("Декларация и условия","Declaration and terms")}</summary><p>{d.displayName} · {d.contactEmail}</p><p>{review?.detail?.item.admittedNotice}</p></details>
   </div>}

@@ -147,6 +147,9 @@ test(
           "0023_operational_participation.sql",
           "0024_participant_lifecycle.sql",
           "0025_participant_publication.sql",
+          "0026_event_domain_profiles.sql",
+          "0027_operational_profiles.sql",
+          "0028_registration_profiles.sql",
         ],
       );
       client.release();
@@ -158,7 +161,7 @@ test(
           for (let index = 0; index < 2; index += 1) {
             assert.deepEqual(await runMigrations(pool, migrationDirectory), {
               applied: 0,
-              alreadyApplied: 25,
+              alreadyApplied: 28,
             });
           }
         },

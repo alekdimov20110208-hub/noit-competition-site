@@ -1,3 +1,8 @@
+import {
+  isProfileBinding,
+  permitsSeminar,
+  type ProfileBinding,
+} from "../../server/src/events/domain-profiles.ts";
 import { getCalendarDayNumber } from "../domain/taskTiming.ts";
 import { isTaskDeadlineTime } from "../domain/taskDeadlineTime.ts";
 import { validReminderOffsets } from "../domain/taskReminders.ts";
@@ -24,6 +29,8 @@ import {
 export type TaskAssignee = Pick<TeamMember, "id" | "name" | "role">;
 export type TaskEvent = Pick<Event, "id" | "name" | "startDate" | "endDate"> & {
   timezone: string;
+  profile?: ProfileBinding;
+  seminarEnabled?: boolean;
   archived: boolean;
   membership: { id: string; accessRole: "ORGANIZER" | "MEMBER" };
   version: number;
@@ -109,6 +116,9 @@ export function readAccessibleEvents(value: unknown): TaskEvent[] {
 export function readRemoteEvent(value: unknown): TaskEvent {
   const row = record(value),
     member = record(row.membership);
+  if (row.profile !== undefined && !isProfileBinding(row.profile)) invalid();
+  if (row.seminarEnabled !== undefined && typeof row.seminarEnabled !== "boolean")
+    invalid();
   const timezone = string(row.timezone);
   const name = string(row.name);
   if (!name.trim() || name.length > 200 || name !== name.trim()) invalid();
@@ -137,6 +147,8 @@ export function readRemoteEvent(value: unknown): TaskEvent {
     startDate,
     endDate,
     timezone,
+    ...(row.profile ? { profile: row.profile } : {}),
+    ...(row.seminarEnabled && permitsSeminar(row.profile) ? { seminarEnabled: true } : {}),
     archived: row.archived,
     membership: { id: id(member.id), accessRole },
     version: row.version as number,
@@ -303,14 +315,15 @@ export interface TasksReadService {
 }
 
 export interface EventFields {
-  eventType?:"general"|"seminar";
+  eventType?: "general" | "seminar";
+  profile?: ProfileBinding;
   name: string;
   startDate: string;
   endDate: string;
   timezone: string;
 }
 export type EventActionError =
-  TaskActionError | "key-reused" | "uncertain" | "version-limit";
+  TaskActionError | "registration-locked" | "key-reused" | "uncertain" | "version-limit";
 export type EventFieldErrors = Partial<
   Record<keyof EventFields | "expectedVersion", string>
 >;
@@ -831,7 +844,10 @@ export class RemoteWorkspaceService
       startDate: fields.startDate,
       endDate: fields.endDate,
       timezone: fields.timezone,
-      ...(!update&&fields.eventType?{eventType:fields.eventType}:{}),
+      ...(!update && fields.eventType ? { eventType: fields.eventType } : {}),
+      ...(!update && fields.profile
+        ? { profile: { key: fields.profile.key, version: fields.profile.version } }
+        : {}),
       ...(update ? { expectedVersion: update.expectedVersion } : {}),
     };
     let response: Response;
@@ -865,6 +881,12 @@ export class RemoteWorkspaceService
     };
     if (!response.ok) {
       let code = errors[response.status] ?? "unavailable";
+      if (response.status === 409 && !update?.duplicateKey) {
+        try {
+          if (record(await response.json()).code === "REGISTRATION_LOCKED")
+            code = "registration-locked";
+        } catch { /* Preserve generic conflict on an unreadable response. */ }
+      }
       if (response.status === 409 && update?.duplicateKey) {
         // Only a known version rejection proves this command had no effects.
         // An unreadable/unknown conflict must retain its UUID for safe recovery.
@@ -883,9 +905,10 @@ export class RemoteWorkspaceService
           const raw = record(record(await response.json()).fields);
           const safeCodes: Record<keyof EventFieldErrors, readonly string[]> = {
             eventType: ["INVALID_EVENT_TYPE"],
+            profile: ["INVALID_PROFILE", "UNSUPPORTED_PROFILE"],
             name: ["INVALID_NAME"],
             startDate: ["INVALID_DATE"],
-            endDate: ["INVALID_DATE", "END_BEFORE_START"],
+            endDate: ["INVALID_DATE", "END_BEFORE_START", "SEMINAR_DATE_LIMIT"],
             timezone: ["INVALID_TIMEZONE"],
             expectedVersion: ["INVALID_VERSION"],
           };
@@ -907,6 +930,8 @@ export class RemoteWorkspaceService
     }
     try {
       const event = readRemoteEvent(record(await response.json()).event);
+      if (!update && (event.profile?.key !== fields.profile?.key ||
+        event.profile?.version !== fields.profile?.version)) invalid();
       if (update && !update.duplicateKey && event.id !== update.eventId)
         invalid();
       if (

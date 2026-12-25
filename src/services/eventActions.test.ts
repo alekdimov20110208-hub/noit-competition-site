@@ -194,6 +194,44 @@ test("Event create sends only editable calendar fields and uses canonical Organi
   assert.equal(result.startDate, "2026-10-04");
 });
 
+test("DP01 • creation projects the pair only and verifies its echo, while edit cannot switch it", async () => {
+  const profile = { key: "aikido", version: 1 };
+  const draft: EventFields = {
+    ...fields,
+    eventType: "seminar",
+    profile: { ...profile, configuration: { maxSeminarDays: 999 } } as typeof profile,
+  };
+  const service = new RemoteWorkspaceService(async (_url, request) => {
+    const body = JSON.parse(String(request?.body));
+    if (request?.method === "POST")
+      assert.deepEqual(body, { ...fields, eventType: "seminar", profile });
+    else assert.deepEqual(body, { ...fields, expectedVersion: 1 });
+    return Response.json({ event: { ...next, profile, seminarEnabled: true } });
+  });
+  const result = await service.createEvent(draft, signal());
+  assert.deepEqual(result.profile, profile);
+  assert.equal(result.seminarEnabled, true);
+  assert.deepEqual((await service.updateEvent(next.id, 1, draft, signal())).profile, profile);
+  for (const pair of [undefined, { key: "boxing", version: 1 }, { key: "aikido", version: 2 }]) {
+    const wrong = new RemoteWorkspaceService(async () =>
+      Response.json({ event: { ...next, profile: pair } }, { status: 201 }),
+    );
+    await assert.rejects(wrong.createEvent(draft, signal()), fails("invalid"));
+  }
+});
+
+test("DP01 • read projections keep unknown identities without granting operations", () => {
+  for (const profile of [{ key: "aikido", version: 99 }, { key: "future", version: 1 }, { key: "boxing", version: 2 }]) {
+    const read = readRemoteEvent({ ...next, profile, seminarEnabled: true });
+    assert.deepEqual(read.profile, profile);
+    assert.equal(read.seminarEnabled, undefined);
+  }
+  assert.equal(readRemoteEvent({...next,profile:{key:"boxing",version:1},seminarEnabled:true}).seminarEnabled,true);
+  for (const profile of [null, [], { key: "aikido" }, { key: "aikido", version: "1" }])
+    assert.throws(() => readRemoteEvent({ ...next, profile }), WorkspaceReadFailure);
+  assert.throws(() => readRemoteEvent({ ...next, seminarEnabled: "true" }), WorkspaceReadFailure);
+});
+
 test("Event edit targets explicit Event and carries the caller's expectedVersion", async () => {
   const canonical = {
     ...next,

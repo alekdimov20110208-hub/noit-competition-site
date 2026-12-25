@@ -3,7 +3,7 @@ import type { TransactionPool } from "../db/transaction.ts";
 import { portalTransaction as inTransaction } from "./transaction.ts";
 import { TransactionOutcomeUnknownError } from "../db/transaction.ts";
 import { PortalError } from "./contracts.ts";
-import { safeDatabaseFailure } from "./repository.ts";
+import { requireOperationalProfile, safeDatabaseFailure } from "./repository.ts";
 import { lifecycleContext } from "./lifecycle-repository.ts";
 import type { LifecycleSource } from "./native-validation.ts";
 import type { ManagementSnapshot, ReviewCandidate, ReviewAction } from "./management.ts";
@@ -38,6 +38,7 @@ export function createManagementRepository(pool: TransactionPool) {
         const snapshot = await call<ManagementSnapshot>("SELECT budograph_private.portal_management_snapshot($1::uuid,$2::text) result",[eventId,userId]);
         if (snapshot.eventId !== eventId || typeof snapshot.memberId !== "string" || !Array.isArray(snapshot.items) || snapshot.items.length > 200)
           throw new PortalError(503,"CONTROLS_UNAVAILABLE");
+        await requireOperationalProfile(tx, eventId);
         return work({ snapshot,
           async operationalQueue() {
             // Read only after the management snapshot has locked this Event and member.

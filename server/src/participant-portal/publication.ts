@@ -112,7 +112,7 @@ function normalize(input: LifecycleSource): LifecycleSource {
     p[kind].sort(byId);
     for (const row of p[kind]) {
       const { id: key, ...fields } = row;
-      requireFact(id(key) && canonicalJson(parseEntity(kind, fields, key)) === canonicalJson(row), "INVALID_INPUT");
+      requireFact(id(key) && canonicalJson(parseEntity(kind, fields, key, source.event.profile)) === canonicalJson(row), "INVALID_INPUT");
     }
   }
   for (const i of p.instructors) {

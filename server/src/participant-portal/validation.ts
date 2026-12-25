@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
+import { fieldIds, fields, levels, modes, states, visibleFields, validAnswers, registrationKey, modeMatches, type Answers, type SportPolicy } from "../events/registration-fields.ts";
+import { contracts, practices, type PracticeType } from "../events/training-catalog.ts";
 import { createHash } from "node:crypto";
 import { evaluate, reject, type PortalPolicy, type DomainResult, type DomainCode,
   type ProgramFacts, type PortalConfig, type RegistrationDeclaration, type SourceStamp,
@@ -121,6 +123,46 @@ export function readPolicy(input: PortalPolicy): PortalPolicy {
   }));
   return parsed as unknown as PortalPolicy;
 }
+const keys = <T extends string>(labels: Record<T, unknown>) => Object.keys(labels) as T[];
+export const practiceKeys = keys(practices);
+
+export function readSport(value: unknown): SportPolicy {
+  const x = object(value, [...fieldIds, "version", "profileVersion", "options"], "$sport");
+  if (x.version !== 1 || x.profileVersion !== 1) reject("INVALID_INPUT", "$sport.version");
+  const options = array(x.options, 6, "$options").map(k=>choice(k, practiceKeys, "$practice"));
+  unique(options, "INVALID_INPUT", "$options");
+  const status = (k: keyof typeof fields) => choice(x[k], keys(states), "$sport."+k);
+  return {version:1,profileVersion:1,options,experience:status("experience"),rank:status("rank"),mode:status("mode"),interests:status("interests")};
+}
+export function readAnswers(value: unknown): Answers {
+  const r = object(value,fieldIds,"$answers",[]);
+  const a: Answers = {};
+  if ("rank" in r) a.rank=text(r.rank,fields.rank.max,"$rank");
+  if ("experience" in r) a.experience=choice(r.experience,keys(levels),"$experience");
+  if ("mode" in r) a.mode=choice(r.mode,keys(modes),"$mode");
+  if ("interests" in r) {
+    a.interests=array(r.interests,6,"$interests").map(k=>choice(k,practiceKeys,"$practice"));
+    unique(a.interests,"INVALID_INPUT","$interests");
+    if (!a.interests.length) reject("INVALID_INPUT","$interests");
+  }
+  return a;
+}
+function checkFields(config: PortalConfig, program: ProgramFacts) {
+  const f=config.fieldPolicy, sport=f.sport;
+  const offered: PracticeType[]=[...new Set(program.sessions.map(s=>s.practiceType))].sort();
+  if (!sport) {
+    if (offered.some(k=>!["tai-jutsu","jo","bokken"].includes(k)) ||
+        program.groups.some(g=>g.mode||g.experience||g.weightBand||g.rank))
+      reject("UNREPRESENTABLE","$program");
+    return;
+  }
+  const key=registrationKey({key:config.disciplineKey??"",version:sport.profileVersion});
+  if (!key || f.personalEquipment || f.experienceText || f.contactEmail || !offered.length ||
+      canonicalJson(sport.options)!==canonicalJson(offered) || offered.some(k=>!contracts[key].kinds.includes(k)))
+    reject("UNREPRESENTABLE","$sport");
+  const allowed=visibleFields(key,program.groups.every(g=>!!g.mode));
+  if (fieldIds.some(id=>sport[id]!=="off"&&!allowed.includes(id))) reject("INVALID_INPUT","$sport");
+}
 export function readProgram(input: unknown, p: PortalPolicy): ProgramFacts {
   const r = object(input, ["event", "revision", "groups", "clubs", "sessions", "equipmentRules"], "$program");
   const e = object(r.event, ["id", "version", "startDate", "endDate", "timeZone"], "$program.event");
@@ -135,8 +177,13 @@ export function readProgram(input: unknown, p: PortalPolicy): ProgramFacts {
   if (event.startDate > event.endDate) reject("INVALID_TIME", "$program.event");
   const groups = array(r.groups, p.maxGroups, "$program.groups").map((v, i) => {
     const at = "$program.groups[" + i + "]", g = object(v,
-      ["id", "label", "expectedHeadcount", "clubId", "compositionConfirmed"], at);
+      ["id", "label", "expectedHeadcount", "clubId", "compositionConfirmed","experience","mode","weightBand","rank"], at,
+      ["id", "label", "expectedHeadcount", "clubId", "compositionConfirmed"]);
     return { id: uuid(g.id, at + ".id"), label: text(g.label, 200, at + ".label"),
+      ...("mode" in g ? {mode:choice(g.mode,["gi","no-gi"] as const,at)} : {}),
+      ...("rank" in g ? {rank:text(g.rank,200,at)} : {}),
+      ...("experience" in g ? {experience:text(g.experience,200,at)} : {}),
+      ...("weightBand" in g ? {weightBand:text(g.weightBand,200,at)} : {}),
       expectedHeadcount: integer(g.expectedHeadcount, 0, 100000, at + ".expectedHeadcount"),
       clubId: nullableId(g.clubId, at + ".clubId"),
       compositionConfirmed: boolean(g.compositionConfirmed, at + ".compositionConfirmed") };
@@ -153,7 +200,7 @@ export function readProgram(input: unknown, p: PortalPolicy): ProgramFacts {
     unique(groupIds, "INVALID_REFERENCE", at + ".groupIds");
     if (!groupIds.length) reject("UNREPRESENTABLE", at + ".groupIds");
     return { id: uuid(s.id, at + ".id"), groupIds,
-      practiceType: choice(s.practiceType, ["tai-jutsu", "jo", "bokken"] as const, at + ".practiceType"),
+      practiceType: choice(s.practiceType, practiceKeys, at + ".practiceType"),
       startAt: instant(s.startAt, at + ".startAt"), endAt: instant(s.endAt, at + ".endAt") };
   });
   const equipmentRules = array(r.equipmentRules, 2, "$program.equipmentRules").map((v, i) => {
@@ -182,7 +229,7 @@ export function readConfig(input: unknown, p: PortalPolicy, program: ProgramFact
     "allowedGroupIds", "fieldPolicy", "disciplineKey"], "$config",
     ["eventId", "version", "availability", "attendanceMode", "block", "allowedGroupIds", "fieldPolicy"]);
   const b = object(r.block, ["id", "startAt", "endAt", "label"], "$config.block");
-  const f = object(r.fieldPolicy, ["contactEmail", "experienceText", "preferredGroupId", "personalEquipment"], "$config.fieldPolicy");
+  const f = object(r.fieldPolicy, ["contactEmail", "experienceText", "preferredGroupId", "personalEquipment","sport"], "$config.fieldPolicy",["contactEmail","experienceText","preferredGroupId","personalEquipment"]);
   const ids = array(r.allowedGroupIds, p.maxGroups, "$config.allowedGroupIds").map(x => uuid(x, "$config.allowedGroupIds")).sort();
   unique(ids, "INVALID_REFERENCE", "$config.allowedGroupIds");
   if (!ids.length || ids.length !== program.groups.length ||
@@ -198,6 +245,7 @@ export function readConfig(input: unknown, p: PortalPolicy, program: ProgramFact
     block: { id: uuid(b.id, "$config.block.id"), startAt: instant(b.startAt, "$config.block.startAt"),
       endAt: instant(b.endAt, "$config.block.endAt"), label: text(b.label, p.maxBlockLabelCodePoints, "$config.block.label") },
     allowedGroupIds: ids, disciplineKey, fieldPolicy: {
+      ...("sport" in f ? {sport:readSport(f.sport)} : {}),
       contactEmail: boolean(f.contactEmail, "$config.fieldPolicy.contactEmail"),
       experienceText: boolean(f.experienceText, "$config.fieldPolicy.experienceText"),
       preferredGroupId: boolean(f.preferredGroupId, "$config.fieldPolicy.preferredGroupId"),
@@ -211,12 +259,13 @@ export function readConfig(input: unknown, p: PortalPolicy, program: ProgramFact
   for (const s of program.sessions)
     if (s.startAt < result.block.startAt || s.endAt > result.block.endAt)
       reject("UNREPRESENTABLE", "$program.sessions.block");
+  checkFields(result,program);
   inputBound(r, p, "$config");
   return result;
 }
 function declarationData(input: unknown, p: PortalPolicy, path: string): RegistrationDeclaration {
   const r = object(input, ["displayName", "clubId", "blockId", "adultAttestation", "noticeVersion",
-    "preferredGroupId", "contactEmail", "experienceText", "personalEquipment"], path,
+    "preferredGroupId", "contactEmail", "experienceText", "personalEquipment","answers"], path,
     ["displayName", "clubId", "blockId", "adultAttestation", "noticeVersion"]);
   if (r.adultAttestation !== true) reject("INVALID_INPUT", path + ".adultAttestation");
   const preferredGroupId = r.preferredGroupId === undefined || r.preferredGroupId === null
@@ -236,6 +285,7 @@ function declarationData(input: unknown, p: PortalPolicy, path: string): Registr
     displayName: text(r.displayName, p.maxNameCodePoints, path + ".displayName", p.maxNameBytes),
     clubId: uuid(r.clubId, path + ".clubId"), blockId: uuid(r.blockId, path + ".blockId"),
     adultAttestation: true, noticeVersion: version(r.noticeVersion, p, path + ".noticeVersion"),
+    ...("answers" in r ? {answers:readAnswers(r.answers)} : {}),
     preferredGroupId, contactEmail: contact,
     experienceText: optionalText(r.experienceText, p.maxExperienceCodePoints, path + ".experienceText"),
     personalEquipment,
@@ -252,6 +302,9 @@ export function compatibleGroup(groupId: string, clubId: string, config: PortalC
 }
 export function readDeclaration(input: unknown, p: PortalPolicy, config: PortalConfig, program: ProgramFacts): RegistrationDeclaration {
   const d = declarationData(input, p, "$declaration");
+  if (!validAnswers(config.fieldPolicy.sport,d.answers)) reject("INVALID_INPUT","$answers");
+  if (d.answers?.mode && !program.groups.some(g=>g.clubId===d.clubId && (!d.preferredGroupId||g.id===d.preferredGroupId) && modeMatches(d.answers?.mode,g.mode)))
+    reject("INCOMPATIBLE_GROUP","$mode");
   if (d.noticeVersion !== config.version) reject("STALE_REQUEST", "$declaration.noticeVersion");
   if (d.blockId !== config.block.id) reject("UNREPRESENTABLE", "$declaration.blockId");
   if (!program.groups.some(g => g.clubId === d.clubId)) reject("INVALID_REFERENCE", "$declaration.clubId");

@@ -31,6 +31,22 @@
   gap: 8px;
   margin-bottom: 24px;
 }
+.event-profile .budo-select__value {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.event-profile__saved {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.event-profile__saved span {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+.event-profile__saved strong {
+  font-weight: 650;
+}
 .event-field label {
   font-size: 0.9rem;
   font-weight: 650;
@@ -78,4 +94,15 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
+}
+
+@media (max-width: 640px) {
+  .event-profile, .event-profile button {
+    scroll-margin-block-end: calc(6rem + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 360px) {
+  .event-form { padding-top: 12px; }
+  .event-form__legend + .event-form__context { margin-bottom: 14px; }
+  .event-field:has(+ .event-profile) { margin-bottom: 16px; }
 }

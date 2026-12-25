@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Trusted repository facts only. No browser payload, authority, persistence or override.
+import { modeMatches,registrationKey } from "../events/registration-fields.ts";
 import type { EventRow } from "../events/model.ts";
 import type { Program } from "../seminar/model.ts";
 import { buildSnapshot, type TaskRow, type TaskLink } from "../seminar/snapshot.ts";
@@ -12,6 +13,11 @@ import { programFacts } from "./public-config.ts";
 import type { ProgramFacts } from "./model.ts";
 import type { PortalSnapshot, PortalData, Mutable } from "./model.ts";
 
+function compatibleProfile(source: ParticipationSource) {
+  const {disciplineKey,fieldPolicy}=source.portal.config;
+  if (!fieldPolicy.sport) return disciplineKey==="aikido" && (!source.event.profile || registrationKey(source.event.profile)==="aikido");
+  return registrationKey(source.event.profile)===disciplineKey && fieldPolicy.sport.profileVersion===source.event.profile?.version;
+}
 export interface ParticipationSource {
   digest: string; memberId: string; now: string;
   event: EventRow; program: Program; programRevision: number;
@@ -34,7 +40,7 @@ export function prepareParticipation(source: ParticipationSource) {
     equipmentRules:[...facts.equipmentRules].sort((a,b)=>a.practiceType.localeCompare(b.practiceType))});
   if(canonicalJson(ordered(mapped))!==canonicalJson(ordered(s.program)))
     throw new PortalError(409,"SOURCE_INCONSISTENT");
-  if(s.config.disciplineKey!=="aikido")throw new PortalError(409,"UNSUPPORTED_CONFIGURATION");
+  if(!compatibleProfile(source))throw new PortalError(409,"UNSUPPORTED_CONFIGURATION");
   if (s.config.attendanceMode !== "MANUAL" || s.people.length ||
       s.completeness !== "COMPLETE" || source.event.id !== s.config.eventId ||
       source.programRevision !== s.program.revision ||
@@ -58,6 +64,8 @@ export function prepareParticipation(source: ParticipationSource) {
       throw new PortalError(409,"CONTRACT_UNPROVEN");
     const declaration=readReviewedDeclaration(s,root,revision,intakePolicy);
     compatibleGroup(review.groupId,declaration.clubId,s.config,s.program);
+    if(!modeMatches(declaration.answers?.mode,s.program.groups.find(g=>g.id===review.groupId)?.mode))
+      throw new PortalError(409,"INCOMPATIBLE_GROUP");
     if((root.suspectedDuplicate || review.resolution==="DISTINCT") &&
         !(review.resolution==="DISTINCT" && review.distinctPersonAcknowledged))
       throw new PortalError(409,"DUPLICATE_REVIEW_REQUIRED");
@@ -81,7 +89,7 @@ export function prepareParticipation(source: ParticipationSource) {
   const result=buildSnapshot(structuredClone(program),structuredClone(source.event),
     source.programRevision,source.memberId,structuredClone(source.tasks),structuredClone(source.links));
   const blockers=result.validation.findings.map(f=>({rule:f.rule,code:f.code,
-    ...(f.code==="EQUIPMENT_OVERLOAD"?{deficit:f.deficit}:{}),
+    ...(f.code==="EQUIPMENT_OVERLOAD"?{deficit:f.deficit,totalDemand:f.totalDemand,availableSupply:f.availableSupply}:{}),
     ...("actual" in f?{actual:f.actual}:{}),...("required" in f?{required:f.required}:{})}));
   return {data:admitted,program,projection,validation:result.validation,
     summary:{active:admitted.people.filter(p=>p.status==="ACTIVE").length,
@@ -128,7 +136,7 @@ function lifecycleSource(source:LifecycleSource){
  if(canonicalJson(ordered(mapped))!==canonicalJson(ordered(s.program)) || source.digest!==s.source.completeCollectionDigest || source.event.id!==s.config.eventId ||
   source.nativeGate.program_revision!==source.programRevision || source.nativeGate.attendance_epoch!==s.source.attendanceEpoch || source.nativeGate.event_version!==source.event.version)
   throw new PortalError(409,"SOURCE_INCONSISTENT");
- if(s.config.attendanceMode!=="DERIVED" || s.config.disciplineKey!=="aikido")throw new PortalError(409,"RECONCILIATION_REQUIRED");
+ if(s.config.attendanceMode!=="DERIVED" || !compatibleProfile(source))throw new PortalError(409,"RECONCILIATION_REQUIRED");
  projectAdmitted(s,s,"CURRENT");return s;
 }
 /** Registration compatibility is checked against immutable admission facts.
@@ -167,7 +175,7 @@ export function prepareLifecycle(source:LifecycleSource,selection:LifecycleSelec
   const rev=root.revisions.find(x=>x.revision===root.pendingRevision);
   if(root.workflow!=="PENDING" || root.pendingRevision!==selection.reviewedRevision || !rev || rev.kind==="WITHDRAWAL")throw new PortalError(409,"STALE_REVIEW");
   const d=lifecycleDeclaration(s,root.id,selection.reviewedRevision),g=s.program.groups.find(x=>x.id===selection.groupId);
-  if(!g || !s.config.allowedGroupIds.includes(g.id) || g.clubId!==d.clubId || d.blockId!==s.config.block.id)throw new PortalError(409,"INCOMPATIBLE_GROUP");
+  if(!g || !modeMatches(d.answers?.mode,g.mode) || !s.config.allowedGroupIds.includes(g.id) || g.clubId!==d.clubId || d.blockId!==s.config.block.id)throw new PortalError(409,"INCOMPATIBLE_GROUP");
   if(own && (own.status!=="ACTIVE" || own.primaryRequestId!==root.id || rev.kind!=="CORRECTION" || rev.baseParticipationVersion!==own.version))throw new PortalError(409,"STALE_PERSON");
   if(!own && (root.canonicalPersonId!==null || rev.kind!=="INITIAL" || s.people.some(x=>x.id===personId)))throw new PortalError(409,"KNOWN_DUPLICATE");
   if(!own && root.suspectedDuplicate && !selection.distinctPersonAcknowledged)throw new PortalError(409,"DUPLICATE_REVIEW_REQUIRED");

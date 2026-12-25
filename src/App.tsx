@@ -586,7 +586,7 @@ export default function App() {
       ? { userId: identity.user.id, eventId: contextEvent.id } : null,
     [identity.user?.id, remoteTasks.status, contextEvent?.id, contextEvent?.membership.accessRole, contextEvent?.archived],
   );
-  const [participantNavigation, setParticipantNavigation] = useState<{scope:typeof participantScope;available:boolean;historical?:boolean}|null>(null);
+  const [participantNavigation, setParticipantNavigation] = useState<{scope:typeof participantScope;available:boolean;historical?:boolean;reason?:string;availability?:string}|null>(null);
   useEffect(() => {
     if (!participantScope) return;
     const scope = participantScope;
@@ -594,9 +594,9 @@ export default function App() {
     const check = () => {
       const request = ++generation;
       void portalApi(scope.eventId).navigation().then(value => {
-        if (active && request === generation) setParticipantNavigation({scope,available:value.available,historical:value.historical});
+        if (active && request === generation) setParticipantNavigation({scope,...value});
       }).catch(() => {
-        if (active && request === generation) setParticipantNavigation({scope,available:false});
+        if (active && request === generation) setParticipantNavigation({scope,available:false,reason:"SERVER"});
       });
     };
     const refresh = () => {
@@ -605,12 +605,17 @@ export default function App() {
       else setParticipantNavigation(null);
     };
     check();
+    const scopeChanged = () => {
+      setParticipantNavigation(null);
+      refresh();
+    };
+    window.addEventListener("budograph:program-saved", scopeChanged);
     window.addEventListener("focus", refresh);
     document.addEventListener("visibilitychange", refresh);
     const timer=window.setInterval(()=>{if(document.visibilityState==="visible" &&
       /\/participant-(management|portal)$/.test(window.location.pathname))check();},30000);
     window.addEventListener("offline",refresh);window.addEventListener("online",refresh);
-    return () => {active=false;generation++;window.clearInterval(timer);window.removeEventListener("offline",refresh);window.removeEventListener("online",refresh);window.removeEventListener("focus",refresh);document.removeEventListener("visibilitychange",refresh);};
+    return () => {window.removeEventListener("budograph:program-saved",scopeChanged);active=false;generation++;window.clearInterval(timer);window.removeEventListener("offline",refresh);window.removeEventListener("online",refresh);window.removeEventListener("focus",refresh);document.removeEventListener("visibilitychange",refresh);};
   }, [participantScope]);
   const participantsAvailable = !!participantScope && participantNavigation?.scope === participantScope && participantNavigation.available;
   const authoringEvent =
@@ -793,8 +798,21 @@ export default function App() {
       );
 
   if(currentLocation.path==='/seminar-operations')page=persistentSeminar&&remoteEvent?<Suspense fallback={<p role="status">{t('seminar.checking')}</p>}><PersistentSeminarPage key={remoteEvent.id} eventId={remoteEvent.id}/></Suspense>:seminarAllowed&&seminarGate.grant&&identity.user?<Suspense fallback={<p role="status">{t('seminar.checking')}</p>}><SeminarPreviewPage key={`${identity.user.id}:${seminarGate.grant.eventId}:${seminarGate.grant.membershipId}`} authorize={seminarGate.authorize}/></Suspense>:<div className="page"><PageHeader title={t('nav.seminar')} description={seminarGate.settled?t('seminar.denied'):t('seminar.checking')}/><p role="status">{seminarGate.settled?t('seminar.denied'):t('seminar.checking')}</p></div>;
-  if(currentLocation.path==="/participant-portal")page=participantsAvailable&&remoteTasks.status==="ready"&&contextEvent?.membership.accessRole==="ORGANIZER"&&!contextEvent.archived?<ParticipantPortalSettingsPage key={`${identity.user?.id}:${contextEvent.id}`} eventId={contextEvent.id} onNavigate={navigate}/>:<p role="alert">{t("portal.unavailable")}</p>;
-  if(currentLocation.path==="/participant-management")page=participantsAvailable&&remoteTasks.status==="ready"&&contextEvent?.membership.accessRole==="ORGANIZER"&&!contextEvent.archived&&identity.user?<Suspense fallback={<p role="status">{t("management.loading")}</p>}><ParticipantManagementPage key={`${identity.user.id}:${contextEvent.id}`} eventId={contextEvent.id} actorId={identity.user.id} historical={participantNavigation?.historical===true} onNavigate={navigate}/></Suspense>:<p role="alert">{t("management.unavailable")}</p>;
+  const portalHint=participantNavigation?.scope===participantScope?participantNavigation:null;
+  const portalNotice=remoteTasks.status==="loading" || (participantScope&&!portalHint)
+    ? <p role="status">{t("portal.loading")}</p>
+    : <p role="alert">{t(!participantScope || portalHint?.reason==="PERMISSION"?"portal.permission":
+      portalHint?.reason==="SERVER"?"portal.serverFailure":portalHint?.reason==="UNSUPPORTED_PROFILE"?"portal.profileDenied":
+      portalHint?.reason==="UNSUPPORTED_CONFIGURATION"?"portal.unsupported":"portal.disabled")}</p>;
+  if(currentLocation.path==="/participant-portal")page=participantsAvailable&&remoteTasks.status==="ready"&&contextEvent?.membership.accessRole==="ORGANIZER"&&!contextEvent.archived?<ParticipantPortalSettingsPage key={`${identity.user?.id}:${contextEvent.id}`} eventId={contextEvent.id} onNavigate={navigate}/>:portalNotice;
+  if(currentLocation.path==="/participant-management")page=participantsAvailable&&remoteTasks.status==="ready"&&contextEvent?.membership.accessRole==="ORGANIZER"&&!contextEvent.archived&&identity.user?<Suspense fallback={<p role="status">{t("management.loading")}</p>}><ParticipantManagementPage key={`${identity.user.id}:${contextEvent.id}`} eventId={contextEvent.id} actorId={identity.user.id} historical={participantNavigation?.historical===true} onNavigate={navigate}/></Suspense>:portalNotice;
+  if(currentLocation.path==="/participant-management"&&participantsAvailable&&participantScope) {
+    if(portalHint?.reason) page=<div className="page portal"><section className="portal-card portal-state">
+      <h1>{t("portal.settings")}</h1><p role="status">{t(portalHint.reason==="NOT_CONFIGURED"?"portal.noConfig":"portal.unsupported")}</p>
+      <AppLink className="button button--primary" href={eventHref(participantScope.eventId,portalHint.reason==="NOT_CONFIGURED"?"/participant-portal":"/seminar-operations")} onNavigate={navigate}>{t(portalHint.reason==="NOT_CONFIGURED"?"portal.configuration":"nav.seminar")}</AppLink>
+    </section></div>;
+    else if(portalHint?.availability) page=<><p role="status" className="portal-local">{t(portalHint.availability==="OPEN"?"portal.opened":portalHint.availability==="PAUSED"?"portal.paused":"portal.closed")}</p>{page}</>;
+  }
   return (
     <AppShell
       seminarPreviewAvailable={seminarAllowed}

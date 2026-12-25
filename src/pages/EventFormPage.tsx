@@ -1,6 +1,8 @@
 import { ContextHelp } from "../components/ContextHelp.tsx";
-import {BudoSelect} from "../components/BudoSelect.tsx";
-import {seminarRequest} from "../features/seminar/persistent/api.ts";
+import { legacySeminarDayLimit, permitsSeminar, type ProfileBinding } from "../../server/src/events/domain-profiles.ts";
+import { seminarRequest } from "../features/seminar/persistent/api.ts";
+import { EventProfileField } from "./events/EventProfileField.tsx";
+import { canDuplicateEvent } from "./events/listing.ts";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { PageHeader } from "../components/PageHeader.tsx";
 import { revealFocusTarget } from "../navigationFocus.ts";
@@ -29,6 +31,8 @@ const ERROR_KEYS = {
   date: "events.validation.date",
   dateOrder: "events.validation.dateOrder",
   timezone: "events.validation.timezone",
+  profile: "events.validation.profile",
+  seminarLimit: "events.validation.seminarLimit",
 } as const satisfies Record<string, MessageKey>;
 const ACTION_ERROR_KEYS = {
   invalid: "events.error.invalid",
@@ -39,6 +43,7 @@ const ACTION_ERROR_KEYS = {
   conflict: "events.error.conflict",
   "key-reused": "events.duplicate.keyReused",
   "version-limit": "events.error.unavailable",
+  "registration-locked": "portal.eventLocked",
   uncertain: "events.duplicate.uncertain",
 } as const satisfies Record<string, MessageKey>;
 
@@ -77,9 +82,8 @@ export function EventFormPage({
   onCancel,
   onManage,
 }: EventFormPageProps) {
-  const { t,language } = useI18n();
-  const c=(bg:string,en:string)=>language==="bg"?bg:en;
-  const [enableError,setEnableError]=useState(false);
+  const { t } = useI18n();
+  const [enableError, setEnableError] = useState(false);
   const [attempt, setAttempt] = useState(() =>
     duplicateSource
       ? readDuplicateAttempt(identityId, duplicateSource.id)
@@ -171,7 +175,9 @@ export function EventFormPage({
     const firstInvalid = Object.keys(validation)[0];
     if (firstInvalid) {
       form.current
-        ?.querySelector<HTMLInputElement>(`#event-${firstInvalid}`)
+        ?.querySelector<HTMLElement>(
+          firstInvalid === "profile" ? "#event-type-trigger" : `#event-${firstInvalid}`,
+        )
         ?.focus();
       return;
     }
@@ -248,6 +254,10 @@ export function EventFormPage({
                       ? "timezone"
                       : "date";
           }
+          if (error.fields.endDate === "SEMINAR_DATE_LIMIT")
+            serverErrors.endDate = "seminarLimit";
+          if (error.fields.profile || error.fields.eventType)
+            serverErrors.profile = "profile";
           setErrors(serverErrors);
         }
       }
@@ -258,7 +268,33 @@ export function EventFormPage({
       }
     }
   }
-  function change(field: keyof EventFields, value: string) {
+  function selectProfile(profile?: ProfileBinding) {
+    setFields((current) => {
+      if (profile) return { ...current, eventType: "seminar", profile };
+      const general: EventFields = { ...current, eventType: "general" };
+      delete general.profile;
+      return general;
+    });
+    setErrors((current) => ({
+      ...current,
+      profile: undefined,
+      endDate: current.endDate === "seminarLimit" ? undefined : current.endDate,
+    }));
+  }
+  async function enableSeminar(current: TaskEvent) {
+    setPending(true);
+    setEnableError(false);
+    try {
+      await seminarRequest(current.id, "/enable", {});
+      window.dispatchEvent(new Event("budograph-seminar-enabled"));
+      onSuccess({ ...current, seminarEnabled: true });
+    } catch {
+      setEnableError(true);
+    } finally {
+      setPending(false);
+    }
+  }
+  function change(field: "name" | "startDate" | "endDate" | "timezone", value: string) {
     setFields((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({ ...current, [field]: undefined }));
   }
@@ -293,9 +329,19 @@ export function EventFormPage({
         )}
         {error && (
           <span className="event-field__error" id={`event-${field}-error`}>
-            {t(ERROR_KEYS[error])}
+            {t(ERROR_KEYS[error], { days: legacySeminarDayLimit })}
           </span>
         )}
+      </div>
+    );
+  }
+  if (duplicateSource && !canDuplicateEvent(duplicateSource)) {
+    return (
+      <div className="page page--event-authoring">
+        <PageHeader title={t("events.duplicate")} description={t("events.profile.unavailable")} />
+        <button type="button" className="button button--secondary" onClick={onManage}>
+          {t("events.backToManagement")}
+        </button>
       </div>
     );
   }
@@ -376,8 +422,27 @@ export function EventFormPage({
           <legend className="event-form__legend">{t("events.details")}</legend>
           <p className="event-form__context">{t("events.required")}</p>
           {input("name")}
-          {!event&&!duplicateSource&&<BudoSelect id="event-type" label={c("Вид на събитието","Event type")} value={fields.eventType??"general"} onChange={value=>setFields(f=>({...f,eventType:value as "general"|"seminar"}))} options={[{value:"general",label:c("Общо събитие","General event")},{value:"seminar",label:c("Семинар по бойни изкуства","Martial arts seminar")}]}/>}
-          {event&&<div className="event-form__context"><button className="button button--secondary" type="button" disabled={pending} onClick={()=>{setPending(true);setEnableError(false);void seminarRequest(event.id,"/enable",{}).then(()=>{window.dispatchEvent(new Event("budograph-seminar-enabled"));onSuccess(event);}).catch(()=>setEnableError(true)).finally(()=>setPending(false));}}>{c("Активирай Семинарни операции за това събитие","Enable Seminar Operations for this event")}</button>{enableError&&<p role="alert">{c("Семинарът не е активиран. Проверете достъпа и датите.","Seminar activation failed. Check access and dates.")}</p>}</div>}
+          <EventProfileField
+            source={event ?? duplicateSource}
+            copying={Boolean(duplicateSource)}
+            profile={fields.profile}
+            onSelect={selectProfile}
+            disabled={pending || needsReload}
+            invalid={Boolean(errors.profile)}
+          />
+          {event && !event.seminarEnabled && permitsSeminar(event.profile) && (
+            <div className="event-form__context">
+              <button
+                className="button button--secondary"
+                type="button"
+                disabled={pending}
+                onClick={() => void enableSeminar(event)}
+              >
+                {t("events.profile.enable")}
+              </button>
+              {enableError && <p role="alert">{t("events.profile.enableError")}</p>}
+            </div>
+          )}
           <h2 className="event-form__section">{t("events.schedule")}</h2>
           <p className="event-field__help" id="event-dates-help">
             {t(

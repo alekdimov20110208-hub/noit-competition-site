@@ -1,7 +1,9 @@
+import { legacySeminarDayLimit, permitsSeminar, resolveProfile, type ProfileBinding } from "./domain-profiles.ts";
 import type { AccessRole } from "../authorization/events.ts";
 
 export interface EventFields {
-  eventType?:"general"|"seminar";
+  eventType?: "general" | "seminar";
+  profile?: ProfileBinding;
   name: string;
   startDate: string;
   endDate: string;
@@ -9,6 +11,7 @@ export interface EventFields {
 }
 
 export interface AccessibleEvent extends EventFields {
+  seminarEnabled?: boolean;
   id: string;
   archived: boolean;
   version: number;
@@ -18,6 +21,8 @@ export interface AccessibleEvent extends EventFields {
 }
 
 export interface EventRow {
+  profile?: ProfileBinding | null;
+  seminar_enabled?: boolean;
   id: string;
   name: string;
   start_date: string;
@@ -94,13 +99,17 @@ export function parseEventCommand(
     "startDate",
     "endDate",
     "timezone",
-    ...(!editing?["eventType"]:[]),
+    ...(!editing ? ["eventType", "profile"] : []),
     ...(editing ? ["expectedVersion"] : []),
   ];
   if (Object.keys(body).some((key) => !allowed.includes(key)))
     throw new EventCommandError(400, "INVALID_EVENT_COMMAND");
-  if(body.eventType!==undefined&&!["general","seminar"].includes(String(body.eventType)))throw new EventCommandError(400,"INVALID_EVENT_COMMAND");
   const fields: EventFieldErrors = {};
+  if (body.eventType !== undefined && body.eventType !== "general" && body.eventType !== "seminar")
+    fields.eventType = "INVALID_EVENT_TYPE";
+  const profile = resolveProfile(body.profile);
+  if (Object.hasOwn(body, "profile") && (!profile || body.eventType !== "seminar"))
+    fields.profile = "INVALID_PROFILE";
   const name = typeof body.name === "string" ? body.name.trim() : "";
   // In Unicode mode valid surrogate pairs are single astral code points; this
   // range matches only malformed lone surrogates that PostgreSQL JSONB rejects.
@@ -130,11 +139,15 @@ export function parseEventCommand(
         (editing === "duplicate" ? 2147483648 : 2147483647))
   )
     fields.expectedVersion = "INVALID_VERSION";
-  if(body.eventType==="seminar"&&!fields.startDate&&!fields.endDate&&(Date.parse(String(body.endDate))-Date.parse(String(body.startDate)))/86400000>=100)fields.endDate="SEMINAR_DATE_LIMIT";
+  const dayLimit = profile ? profile.configuration?.maxSeminarDays : legacySeminarDayLimit;
+  if (body.eventType === "seminar" && dayLimit && !fields.startDate && !fields.endDate &&
+    (Date.parse(String(body.endDate)) - Date.parse(String(body.startDate))) / 86400000 >= dayLimit)
+    fields.endDate = "SEMINAR_DATE_LIMIT";
   if (Object.keys(fields).length)
     throw new EventCommandError(400, "INVALID_EVENT_COMMAND", fields);
   return {
-    ...(body.eventType?{eventType:body.eventType as "general"|"seminar"}:{}),
+    ...(body.eventType === "general" || body.eventType === "seminar" ? { eventType: body.eventType } : {}),
+    ...(profile ? { profile: { key: profile.key, version: profile.version } } : {}),
     name,
     startDate: body.startDate as string,
     endDate: body.endDate as string,
@@ -143,8 +156,14 @@ export function parseEventCommand(
   };
 }
 
+// The same indexed projection is used by list, locked reads and RETURNING.
+export const eventProfileColumns = `
+  (SELECT jsonb_build_object('key', dp.discipline_key, 'version', dp.profile_version)
+     FROM public.event_domain_profile dp WHERE dp.event_id=event.id) AS profile,
+  EXISTS (SELECT 1 FROM public.seminar_program sp WHERE sp.event_id=event.id) AS seminar_enabled`;
+
 export const eventColumns = `id, name, to_char(start_date, 'YYYY-MM-DD') AS start_date,
-  to_char(end_date, 'YYYY-MM-DD') AS end_date, timezone, archived_at, version, created_at, updated_at`;
+  to_char(end_date, 'YYYY-MM-DD') AS end_date, timezone, archived_at, version, created_at, updated_at, ${eventProfileColumns}`;
 
 export function eventDto(
   row: EventRow,
@@ -152,6 +171,8 @@ export function eventDto(
 ): AccessibleEvent {
   return {
     id: row.id,
+    ...(row.profile ? { profile: row.profile } : {}),
+    ...(row.seminar_enabled && permitsSeminar(row.profile) ? { seminarEnabled: true } : {}),
     name: row.name,
     startDate: row.start_date,
     endDate: row.end_date,

@@ -1,4 +1,5 @@
-import {initializeSeminar} from '../seminar/service.ts';
+import { initializeSeminar } from "../seminar/service.ts";
+import { permitsSeminar, resolveProfile } from "./domain-profiles.ts";
 import type { AuthenticatedUser } from "../auth/session.ts";
 import { UnauthorizedError } from "../auth/session.ts";
 import type {
@@ -13,6 +14,7 @@ import {
 } from "../db/transaction.ts";
 import {
   eventColumns,
+  eventProfileColumns,
   eventDto,
   EventCommandError,
   parseEventCommand,
@@ -35,7 +37,7 @@ export function createEventReadService(database: AuthorizationDatabase) {
       const { rows } = await database.query(
         `SELECT event.id, event.name, to_char(event.start_date, 'YYYY-MM-DD') AS start_date,
                 to_char(event.end_date, 'YYYY-MM-DD') AS end_date, event.timezone, event.archived_at,
-                event.version,
+                event.version, ${eventProfileColumns},
                 to_char(event.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS created_at,
                 to_char(event.updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS updated_at,
                 member.id AS member_id, member.access_role
@@ -137,12 +139,28 @@ async function insertEvent(
     ],
   );
   const event = inserted.rows[0] as EventRow;
+  // RLS allows a binding before the first membership only. The event, profile,
+  // membership, optional program, history and copy receipt commit together.
+  if (fields.profile) {
+    const binding = await transaction.query(
+      `INSERT INTO public.event_domain_profile (event_id, discipline_key, profile_version)
+       VALUES ($1, $2, $3) RETURNING discipline_key AS key, profile_version AS version`,
+      [eventId, fields.profile.key, fields.profile.version],
+    );
+    const profile = resolveProfile(binding.rows[0]);
+    if (!profile || profile.key !== fields.profile.key || profile.version !== fields.profile.version)
+      throw new EventCommandError(409, "UNSUPPORTED_PROFILE");
+    event.profile = { key: profile.key, version: profile.version };
+  }
   await transaction.query(
     `INSERT INTO public.event_member (id, event_id, user_id, access_role, operational_role, active)
      VALUES ($1, $2, $3, 'ORGANIZER', '', TRUE)`,
     [memberId, eventId, userId],
   );
-  if(fields.eventType==="seminar")await initializeSeminar(transaction,eventId);
+  if (fields.eventType === "seminar" && permitsSeminar(event.profile)) {
+    await initializeSeminar(transaction, eventId);
+    event.seminar_enabled = true;
+  }
   await recordEventActivity(
     transaction,
     userId,
@@ -234,6 +252,15 @@ export function createEventService(
           id: actor.id,
           accessRole: actor.access_role,
         });
+      // This transaction already holds the same Event lock as intake. Preserve
+      // the public block and version until the organizer reconciles the roster.
+      if (before.profile && (await transaction.query(
+        `SELECT 1 FROM public.portal_event_state s
+          WHERE s.event_id=$1 AND s.attendance_mode='MANUAL' AND s.field_policy ? 'sport'
+            AND EXISTS (SELECT FROM public.portal_registration r WHERE r.event_id=s.event_id)`,
+        [eventId],
+      )).rows.length)
+        throw new EventCommandError(409,"REGISTRATION_LOCKED");
       await requireStoredTimezone(transaction, fields.timezone);
       const updated = await transaction.query(
         `UPDATE public.event SET name = $2, start_date = $3::DATE, end_date = $4::DATE,
@@ -290,9 +317,12 @@ export function createEventService(
         key,
         input,
         async (transaction, fields, source, operationId) => {
-          // Project only reviewed target basics; source relationships/lifecycle are
-          // never selected or copied. Source is locked and remains untouched.
+          // Copy the exact immutable binding from the authorized locked source.
+          // No eventType means no program or participant state is initialized.
+          if (source.profile && !resolveProfile(source.profile))
+            throw new EventCommandError(400, "INVALID_EVENT_COMMAND", { profile: "UNSUPPORTED_PROFILE" });
           const target = {
+            ...(source.profile ? { profile: source.profile } : {}),
             name: fields.name,
             startDate: fields.startDate,
             endDate: fields.endDate,

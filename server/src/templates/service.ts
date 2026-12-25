@@ -51,6 +51,12 @@ async function reviewSnapshot(
     id: actor.id,
     accessRole: actor.access_role,
   });
+  // TEMPLATE_REVIEW_V1 predates profile metadata. Keep its exact input shape
+  // so an unchanged legacy seminar can still apply an already reviewed set
+  // of tasks. The public DTO still carries the full current event projection.
+  const reviewEvent = { ...target };
+  delete reviewEvent.profile;
+  delete reviewEvent.seminarEnabled;
   return {
     event: target,
     ...selection,
@@ -61,7 +67,7 @@ async function reviewSnapshot(
       kind: "TEMPLATE_REVIEW_V1",
       actorUserId: user.id,
       actor,
-      event: target,
+      event: reviewEvent,
       selection,
       items,
       matching: matching.rows,

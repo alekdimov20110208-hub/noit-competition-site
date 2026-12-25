@@ -11,6 +11,7 @@ import {
   type TransactionPool,
   type TransactionDatabase,
 } from "../db/transaction.ts";
+import { legacySeminarDayLimit, permitsSeminar } from "../events/domain-profiles.ts";
 import { eventColumns, type EventRow } from "../events/model.ts";
 import {
   emptyProgram,
@@ -27,6 +28,7 @@ import {
   type Program,
   type Collection,
 } from "./model.ts";
+import {portalCompatible} from "./operational.ts";
 import { buildSnapshot, taskContext } from "./snapshot.ts";
 import { canonicalResponseValue } from "./domain/response-core.ts";
 import { analyzeInstructorChange } from "./domain/impact.ts";
@@ -137,6 +139,12 @@ export function createSeminarService(pool: TransactionPool, portal: "OFF" | "LOC
       if (!event || !member) fail("NOT_FOUND", 404);
       if (member!.access_role !== "ORGANIZER") fail("FORBIDDEN", 403);
       if (event!.archived_at !== null) fail("EVENT_ARCHIVED", 403);
+      if (!permitsSeminar(event!.profile)) {
+        // Navigation sees a disabled seminar. No snapshot projection, activation,
+        // entity, policy, task link or replacement may invoke the Aikido engine.
+        if (readOnly) return work(tx, null, event!, member!.id);
+        fail("UNSUPPORTED_PROFILE", 409);
+      }
       const row = (
         await tx.query(
           `SELECT revision,document FROM public.seminar_program WHERE event_id=$1 FOR ${readOnly ? "SHARE" : "UPDATE"}`,
@@ -227,6 +235,7 @@ export function createSeminarService(pool: TransactionPool, portal: "OFF" | "LOC
       event: {
         id: s.event.id,
         name: s.event.name,
+        ...(s.event.profile?{profile:s.event.profile}:{}),
         startDate: s.event.start_date,
         endDate: s.event.end_date,
         timezone: s.event.timezone,
@@ -273,6 +282,9 @@ export function createSeminarService(pool: TransactionPool, portal: "OFF" | "LOC
   }
   async function save(tx: TransactionDatabase, s: State) {
     await project(tx, s);
+    if(s.event.profile?.key==="aikido"&&!portalCompatible(s.program)&&
+      (await tx.query("SELECT 1 FROM public.portal_event_state WHERE event_id=$1 AND NOT field_policy ? 'sport'",[s.event.id])).rows.length)
+      fail("PORTAL_SCOPE_LOCKED",409);
     await tx.query(
       "UPDATE public.seminar_program SET document=$2::jsonb,revision=revision+1,updated_at=clock_timestamp() WHERE event_id=$1",
       [s.event.id, JSON.stringify(s.program)],
@@ -288,7 +300,7 @@ export function createSeminarService(pool: TransactionPool, portal: "OFF" | "LOC
           if(!restorationEnabled)throw new PortalError(503,"LOCAL_PORTAL_REQUIRED");
           required(state);
           if(typeof portal==="function")await portal(tx,eventId);
-          const restored=await restoreResourceInTransaction(tx,user.id,eventId,kind,entityId,method,input);
+          const restored=await restoreResourceInTransaction(tx,user.id,eventId,kind,entityId,method,input,required(state).event.profile);
           return restored;
         }
 
@@ -314,6 +326,7 @@ export function createSeminarService(pool: TransactionPool, portal: "OFF" | "LOC
                 kind,
                 r.entity,
                 entityId ? id(entityId) : randomUUID(),
+                s.event.profile,
               );
         if (method === "POST") rows.push(entity!);
         else if (method === "PUT") rows[existing] = entity!;
@@ -358,6 +371,9 @@ export function createSeminarService(pool: TransactionPool, portal: "OFF" | "LOC
 
     }).catch((error: unknown) => {
       if (isRestorationInput(input)) return lifecycleFailure(error);
+      if (error instanceof Error && "code" in error && error.code==="P0021" &&
+          error.message==="CONTRACT_LOCKED" && "detail" in error && error.detail==="409")
+        return lifecycleFailure(error);
       // The portal's DERIVED roster owns the headcount. Map only its
       // exact, already rejected manual edit, even after the global OFF switch.
       // Preserve the writer ban and keep every other error intact.
@@ -387,7 +403,7 @@ export function createSeminarService(pool: TransactionPool, portal: "OFF" | "LOC
           (Date.parse(event.end_date) - Date.parse(event.start_date)) /
             86400000 +
           1;
-        if (length > 100) fail("EVENT_TOO_LONG");
+        if (length > legacySeminarDayLimit) fail("EVENT_TOO_LONG");
         await initializeSeminar(tx, eventId);
         const s = { event, actor, revision: 1, program: emptyProgram() };
         await audit(tx, s, "seminar_enabled", {});
@@ -477,7 +493,7 @@ export function createSeminarService(pool: TransactionPool, portal: "OFF" | "LOC
           ]);
         fresh(s, r.expectedRevision);
         let p = await project(tx, s);
-        if (p.incomplete.length || !s.program.sessions.length)
+        if (p.policyBlocked || p.incomplete.length || !s.program.sessions.length)
           fail("INCOMPLETE_PROGRAM", 409);
         if (
           (

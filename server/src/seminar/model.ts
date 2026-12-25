@@ -1,3 +1,16 @@
+import {
+  legacy,
+  operationsFor,
+  trainingMode,
+  type PracticeType,
+  type EquipmentType,
+  type Booking,
+  type Demand,
+  type GroupPolicy,
+  type SessionPolicy,
+  type SpaceType,
+} from "../events/training-catalog.ts";
+import type { ProfileBinding } from "../events/domain-profiles.ts";
 import { randomUUID } from "node:crypto";
 import { EventCommandError } from "../events/model.ts";
 import {
@@ -32,7 +45,7 @@ export type Club = {
   label: string;
   confirmation: "pending" | "confirmed" | "declined";
 };
-export type Group = {
+export type Group = GroupPolicy & {
   id: string;
   label: string;
   expectedHeadcount: number;
@@ -43,25 +56,28 @@ export type Zone = {
   id: string;
   label: string;
   configuredCapacity: number;
+  space?: SpaceType;
+  sharedWith?: string;
   availability: Availability[];
 };
 export type Pool = {
   id: string;
   label: string;
-  equipmentType: "jo" | "bokken";
+  equipmentType: EquipmentType;
+  supplyUnknown?: boolean;
   totalUnits: number;
   unavailableUnits: number;
 };
-export type Session = {
+export type Session = SessionPolicy & {
   id: string;
   title: string;
-  practiceType: "tai-jutsu" | "jo" | "bokken";
+  practiceType: PracticeType;
   startLocal: string;
   endLocal: string;
   instructorId: string | null;
   groupIds: string[];
   zoneId: string | null;
-  equipment: { poolId: string; quantity: number }[];
+  equipment: Booking[];
   assignmentConfirmed: boolean;
 };
 export type Program = {
@@ -227,10 +243,24 @@ export function window(
     state: choice(r.state, ["available", "unavailable", "unknown"]),
   };
 }
+function positive(input: unknown) {
+  return integer(input, 100000) || fail("INVALID_NUMBER");
+}
+function demand(input: unknown): Demand {
+  const d = object(input, ["basis", "units", "per"]);
+  const basis = choice(d.basis, ["fixed", "participant", "group", "perN"]);
+  if (basis !== "perN" && Object.hasOwn(d, "per")) fail("INVALID_INPUT");
+  return {
+    basis,
+    units: positive(d.units),
+    ...(basis === "perN" ? { per: positive(d.per) } : {}),
+  };
+}
 export function parseEntity(
   kind: Collection,
   input: unknown,
   entityId: string = randomUUID(),
+  profile?: ProfileBinding | null,
 ): Program[Collection][number] {
   const common = ["label"];
   const allowed: Record<Collection, string[]> = {
@@ -262,7 +292,29 @@ export function parseEntity(
       "assignmentConfirmed",
     ],
   };
+  const ops = operationsFor(profile);
+  const extended = ops !== legacy;
+  if (extended) {
+    allowed.groups.push(...ops.attributes);
+    allowed.zones.push("space", "sharedWith");
+    allowed.equipmentPools.push("supplyUnknown");
+    allowed.sessions.push(
+      ...ops.attributes,
+      "personalEquipment",
+      "requiredSpace",
+    );
+    if (ops.contact) allowed.sessions.push("contact");
+    if (ops.supervised.length)
+      allowed.sessions.push("supervision", "policyConfirmed");
+  }
   const r = object(input, allowed[kind]);
+  const attributes: GroupPolicy = {};
+  if (kind === "sessions" || kind === "groups")
+    for (const key of ops.attributes) {
+      if (r[key] === undefined) continue;
+      if (key === "mode") attributes.mode = choice(r.mode, ["gi", "no-gi"] as const);
+      else attributes[key] = text(r[key]);
+    }
   const base = {
     id: entityId,
     ...(kind === "sessions" ? {} : { label: text(r.label) }),
@@ -281,6 +333,7 @@ export function parseEntity(
     return {
       ...base,
       label: text(r.label),
+      ...attributes,
       expectedHeadcount: integer(r.expectedHeadcount),
       clubId: r.clubId === null ? null : id(r.clubId),
       compositionConfirmed: bool(r.compositionConfirmed),
@@ -292,7 +345,10 @@ export function parseEntity(
       label: text(r.label),
       totalUnits,
       unavailableUnits: integer(r.unavailableUnits, totalUnits),
-      equipmentType: choice(r.equipmentType, ["jo", "bokken"]),
+      equipmentType: choice(r.equipmentType, ops.resources),
+      ...(r.supplyUnknown !== undefined
+        ? { supplyUnknown: bool(r.supplyUnknown) }
+        : {}),
     };
   }
   if (kind === "zones")
@@ -300,23 +356,48 @@ export function parseEntity(
       ...base,
       label: text(r.label),
       configuredCapacity: integer(r.configuredCapacity),
+      ...(r.space !== undefined ? { space: choice(r.space, ops.spaces) } : {}),
+      ...(r.sharedWith !== undefined ? { sharedWith: id(r.sharedWith) } : {}),
       availability: list(r.availability, 100) as Availability[],
     };
   if (kind === "instructors")
     return {
       ...base,
       label: text(r.label),
-      practiceTypes: list(r.practiceTypes, 3).map((v) =>
-        choice(v, ["tai-jutsu", "jo", "bokken"]),
+      practiceTypes: list(r.practiceTypes, ops.kinds.length).map((v) =>
+        choice(v, ops.kinds),
       ),
       groupIds: ids(r.groupIds),
       capabilityConfirmed: bool(r.capabilityConfirmed),
       availability: list(r.availability, 100) as Availability[],
     };
+  const practiceType = choice(r.practiceType, ops.kinds);
+  const fixed = trainingMode(practiceType);
+  if (fixed && attributes.mode && attributes.mode !== fixed)
+    fail("INVALID_CHOICE");
+  if (
+    !ops.supervised.includes(practiceType) &&
+    (r.supervision !== undefined || r.policyConfirmed !== undefined)
+  )
+    fail("INVALID_INPUT");
   return {
     id: entityId,
+    ...attributes,
+    ...(r.contact !== undefined ? { contact: text(r.contact) } : {}),
+    ...(r.supervision !== undefined
+      ? { supervision: text(r.supervision) }
+      : {}),
+    ...(r.policyConfirmed !== undefined
+      ? { policyConfirmed: bool(r.policyConfirmed) }
+      : {}),
+    ...(r.personalEquipment !== undefined
+      ? { personalEquipment: text(r.personalEquipment) }
+      : {}),
+    ...(r.requiredSpace !== undefined
+      ? { requiredSpace: choice(r.requiredSpace, ops.spaces) }
+      : {}),
     title: text(r.title),
-    practiceType: choice(r.practiceType, ["tai-jutsu", "jo", "bokken"]),
+    practiceType,
     startLocal:
       typeof r.startLocal === "string"
         ? r.startLocal
@@ -327,8 +408,15 @@ export function parseEntity(
     groupIds: ids(r.groupIds),
     zoneId: r.zoneId === null ? null : id(r.zoneId),
     equipment: list(r.equipment, 50).map((v) => {
-      const e = object(v, ["poolId", "quantity"]);
-      return { poolId: id(e.poolId), quantity: integer(e.quantity) };
+      const e = object(
+        v,
+        extended ? ["poolId", "quantity", "demand"] : ["poolId", "quantity"],
+      );
+      return {
+        poolId: id(e.poolId),
+        quantity: integer(e.quantity),
+        ...(e.demand !== undefined ? { demand: demand(e.demand) } : {}),
+      };
     }),
     assignmentConfirmed: bool(r.assignmentConfirmed),
   };

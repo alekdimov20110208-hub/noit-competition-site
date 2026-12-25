@@ -4,16 +4,20 @@ import {useI18n,type MessageKey} from "../../i18n/index.ts";
 import {UserRound,Users,Backpack,ShieldCheck,ChevronDown,Send} from "lucide-react";
 import {BudoSelect} from "../../components/BudoSelect.tsx";
 import type {Declaration,PublicPortal} from "../../services/participantPortal.ts";
+import { SportFields } from "./SportFields.tsx";
+import { resolveProfile } from "../../../server/src/events/domain-profiles.ts";
+import type { Answers } from "../../../server/src/events/registration-fields.ts";
 import {compatibleGroups,validateDeclaration} from "./state.ts";
 
 export function RegistrationForm({info,busy,onSubmit,correction=false}:{correction?:boolean;info:PublicPortal;busy:boolean;onSubmit:(declaration:Declaration)=>void}){
  const {t,language}=useI18n(),[name,setName]=useState(""),[club,setClub]=useState(info.clubs[0]?.id??""),[adult,setAdult]=useState(false),[email,setEmail]=useState(""),[experience,setExperience]=useState(""),[preference,setPreference]=useState(""),[jo,setJo]=useState(0),[bokken,setBokken]=useState(0),[other,setOther]=useState(""),[otherQuantity,setOtherQuantity]=useState(0),[errors,setErrors]=useState<string[]>([]),summary=useRef<HTMLDivElement>(null);
+ const [answers,setAnswers]=useState<Answers>({});
  const groups=compatibleGroups(info,club),policy=info.fieldPolicy;
  const nameInput=useRef<HTMLInputElement>(null);
  useEffect(()=>{nameInput.current?.focus();},[]);
  function submit(e:FormEvent){e.preventDefault();if(busy)return;
   const personalEquipment:Declaration["personalEquipment"]=policy.personalEquipment?[...(jo?[{kind:"jo" as const,quantity:jo,otherLabel:null}]:[]),...(bokken?[{kind:"bokken" as const,quantity:bokken,otherLabel:null}]:[]),...(other.trim()&&otherQuantity?[{kind:"other" as const,quantity:otherQuantity,otherLabel:other.trim().normalize("NFC")}]:[])]:[];
-  const d={displayName:name.trim().normalize("NFC"),clubId:club,blockId:info.block.id,adultAttestation:adult,noticeVersion:info.noticeVersion,
+  const d={...(policy.sport?{answers:{...answers,...(answers.rank?{rank:answers.rank.trim().normalize("NFC")}:{})}}:{}),displayName:name.trim().normalize("NFC"),clubId:club,blockId:info.block.id,adultAttestation:adult,noticeVersion:info.noticeVersion,
    contactEmail:policy.contactEmail&&email.trim()?email.trim().toLowerCase():null,experienceText:policy.experienceText&&experience.trim()?experience.trim().normalize("NFC"):null,
    preferredGroupId:policy.preferredGroupId&&groups.length>1&&preference?preference:null,personalEquipment};
   const problems=validateDeclaration(d,info);setErrors(problems);
@@ -22,7 +26,7 @@ export function RegistrationForm({info,busy,onSubmit,correction=false}:{correcti
  }
  const err=(field:string)=>errors.includes(field)?"portal-error-"+field:undefined;
  return <form className="portal-card portal-form portal-registration-form" onSubmit={submit} noValidate aria-busy={busy}>
-  <div className="portal-section-heading"><span className="portal-eyebrow">{t("portal.formEyebrow")}</span><h2>{correction?(language==="bg"?"Корекция на данни":"Correct your details"):t("portal.title")}</h2>
+  <div className="portal-section-heading"><span className="portal-eyebrow">{resolveProfile(info.profile)?.name[language] ?? t("portal.formEyebrow")}</span><h2>{correction?(language==="bg"?"Корекция на данни":"Correct your details"):t("portal.title")}</h2>
    {correction?<p>{language==="bg"?"Попълнете всички данни отново. Само одобрена корекция ще замени действащите данни.":"Enter all details again. Only an approved correction replaces your current details."}</p>:null}</div>
   {errors.length>0?<div ref={summary} tabIndex={-1} role="alert" className="portal-alert portal-alert--error"><p>{t("portal.validation")}</p><ul>{errors.map(k=><li id={"portal-error-"+k} key={k}><a href={"#portal-"+k}>{t(("portal.validation."+k) as MessageKey)}</a></li>)}</ul></div>:null}
   <fieldset disabled={busy}><legend className="sr-only">{t("portal.title")}</legend>
@@ -39,6 +43,7 @@ export function RegistrationForm({info,busy,onSubmit,correction=false}:{correcti
     <p className="portal-secondary">{info.block.label} · {new Intl.DateTimeFormat(undefined,{timeZone:info.timeZone,dateStyle:"medium",timeStyle:"short"}).format(new Date(info.block.startAt))} – {new Intl.DateTimeFormat(undefined,{timeZone:info.timeZone,timeStyle:"short"}).format(new Date(info.block.endAt))} ({info.timeZone})</p>
     {groups.map(g=><div key={g.groupId}><p>{g.description}</p><p>{g.eligibilityText}</p></div>)}
    </section>
+   {policy.sport&&<SportFields policy={policy.sport} answers={answers} change={setAnswers} invalid={errors.includes("sport")}/>}
    {policy.contactEmail||policy.experienceText?<section className="portal-form-section" aria-labelledby="portal-optional-title"><h3 id="portal-optional-title">{t("portal.optionalDetails")}</h3><div className="portal-form-grid">
     {policy.contactEmail?<div className="portal-field"><label htmlFor="portal-email">{t("portal.email")}</label><input id="portal-email" type="email" value={email} onChange={e=>setEmail(e.target.value)} maxLength={254} autoComplete="off" aria-invalid={errors.includes("email")} aria-describedby={err("email")}/></div>:null}
     {policy.experienceText?<div className="portal-field"><label htmlFor="portal-experience">{t("portal.experience")}</label><input id="portal-experience" value={experience} onChange={e=>setExperience(e.target.value)} maxLength={64} autoComplete="off"/></div>:null}

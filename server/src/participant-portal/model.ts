@@ -77,7 +77,7 @@ export interface EventFacts {
   readonly id: EventId; readonly version: number;
   readonly startDate: string; readonly endDate: string; readonly timeZone: string;
 }
-export interface GroupFacts {
+export interface GroupFacts extends Readonly<import("../events/training-catalog.ts").GroupPolicy> {
   readonly id: GroupId; readonly label: string;
   readonly expectedHeadcount: number; readonly clubId: UUID | null;
   readonly compositionConfirmed: boolean;
@@ -86,7 +86,7 @@ export interface ClubFacts {
   readonly id: UUID; readonly label: string;
   readonly confirmation: "pending" | "confirmed" | "declined";
 }
-export type PracticeType = "tai-jutsu" | "jo" | "bokken";
+export type PracticeType = import("../events/training-catalog.ts").PracticeType;
 export type EquipmentType = "jo" | "bokken";
 export interface SessionFacts {
   readonly id: UUID; readonly groupIds: readonly GroupId[];
@@ -110,6 +110,7 @@ export interface PortalConfig {
   readonly allowedGroupIds: readonly GroupId[];
   readonly disciplineKey: string | null;
   readonly fieldPolicy: {
+    readonly sport?: import("../events/registration-fields.ts").SportPolicy;
     readonly contactEmail: boolean; readonly experienceText: boolean;
     readonly preferredGroupId: boolean; readonly personalEquipment: boolean;
   };
@@ -119,6 +120,7 @@ export interface PersonalEquipment {
   readonly otherLabel: string | null;
 }
 export interface RegistrationDeclaration {
+  readonly answers?: import("../events/registration-fields.ts").Answers;
   readonly displayName: string; readonly clubId: UUID; readonly blockId: UUID;
   readonly adultAttestation: true; readonly noticeVersion: number;
   readonly preferredGroupId: GroupId | null; readonly contactEmail: string | null;

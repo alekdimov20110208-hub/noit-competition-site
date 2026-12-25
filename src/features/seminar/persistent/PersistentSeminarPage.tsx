@@ -1,3 +1,11 @@
+import {
+  operationsFor,
+  practices,
+  spaces,
+  type SpaceType,
+  type PracticeType,
+} from "../../../../server/src/events/training-catalog.ts";
+import { resolveProfile } from "../../../../server/src/events/domain-profiles.ts";
 import { ContextHelp } from "../../../components/ContextHelp.tsx";
 import type { HelpTopic } from "../../../components/helpContent.ts";
 import { EventLocalDateTime } from "../../../components/EventLocalDateTime.tsx";
@@ -53,8 +61,10 @@ class SeminarRequestScope {
     if (this.read?.authRevision === authRevision) return this.read;
     this.invalidateRead();
     return (this.read = {
-      generation: this.generation, authRevision,
-      controller: new AbortController(), promise: null,
+      generation: this.generation,
+      authRevision,
+      controller: new AbortController(),
+      promise: null,
     });
   }
   finishRead(operation: SeminarRead) {
@@ -71,12 +81,19 @@ class SeminarRequestScope {
     return true;
   }
   isCurrent(operation: SeminarOperation, authRevision: number) {
-    return this.active && operation.generation === this.generation &&
-      operation.authRevision === authRevision;
+    return (
+      this.active &&
+      operation.generation === this.generation &&
+      operation.authRevision === authRevision
+    );
   }
   acceptRevision(view: SeminarView) {
-    if (view.event.id !== this.eventId || !Number.isSafeInteger(view.revision) ||
-        view.revision < 0) throw new Error("Invalid Seminar response");
+    if (
+      view.event.id !== this.eventId ||
+      !Number.isSafeInteger(view.revision) ||
+      view.revision < 0
+    )
+      throw new Error("Invalid Seminar response");
     if (view.revision < this.revision) return false;
     this.revision = view.revision;
     return true;
@@ -86,11 +103,23 @@ type Tab = "program" | "people" | "resources" | "problems" | "history" | "help";
 export function PersistentSeminarPage({ eventId }: { eventId: string }) {
   const identity = useAuth();
   const userId = identity.user?.id ?? "";
-  return <SeminarWorkspace key={`${userId}:${eventId}`} eventId={eventId}
-    userId={userId} verified={identity.status === "authenticated"} />;
+  return (
+    <SeminarWorkspace
+      key={`${userId}:${eventId}`}
+      eventId={eventId}
+      userId={userId}
+      verified={identity.status === "authenticated"}
+    />
+  );
 }
-function SeminarWorkspace({ eventId, userId, verified }: {
-  eventId: string; userId: string; verified: boolean;
+function SeminarWorkspace({
+  eventId,
+  userId,
+  verified,
+}: {
+  eventId: string;
+  userId: string;
+  verified: boolean;
 }) {
   const { language } = useI18n(),
     c = (bg: string, en: string) => (language === "bg" ? bg : en);
@@ -108,50 +137,69 @@ function SeminarWorkspace({ eventId, userId, verified }: {
   const [requests] = useState(() => new SeminarRequestScope(eventId));
   const applyAttempts = useRef<Record<string, Record<string, unknown>>>({});
   const explain = (code: string) =>
-    code === "DERIVED_WRITER_BLOCKED"
+    code === "INVALID_SHARED_ZONE"
       ? c(
-          "Групата се управлява чрез потвърдения списък. За промяна на броя отворете управлението на участниците.",
-          "The confirmed roster controls this group. To change the count, open participant management.",
+          "Изберете основна площ с достатъчен капацитет. Верижното свързване е недопустимо.",
+          "Choose a primary space of sufficient capacity. Chained aliases are invalid.",
         )
-      : [
-      "STALE_SOURCE",
-      "STALE_DRAFT",
-      "STALE_APPROVAL",
-      "EXPIRED_REVIEW",
-    ].includes(code)
-      ? c(
-          "Данните са променени или предложението е изтекло. Презаредете и прегледайте актуалното състояние.",
-          "The data changed or the proposal expired. Reload and review the current state.",
-        )
-      : code.startsWith("REFERENCED") || code === "MISSING_REFERENCE"
+      : code === "CONTRACT_LOCKED"
         ? c(
-            "Записът е свързан с друга част на програмата или историята. Проверете връзките.",
-            "This record is linked to the program or its history. Review the relationships.",
+            "Вече има започнати регистрации. Преди потвърждаване променяйте само наличности, резервации и капацитет. След промяна прегледайте списъка отново.",
+            "Registration has started. Before confirmation, edit only supplies, reservations and capacity. Review the roster again after changes.",
           )
-        : code === "AMBIGUOUS_OR_INVALID_LOCAL_TIME"
+      : code === "PORTAL_SCOPE_LOCKED"
+        ? c(
+            "Тази програма вече използва портала. Запазете досегашните практики и полета.",
+            "This program already uses the portal. Keep its original practice and field set.",
+          )
+        : code === "DERIVED_WRITER_BLOCKED"
           ? c(
-              "Часът не съществува или е двусмислен при смяна на часовото време. Изберете друг час.",
-              "This local time is nonexistent or ambiguous at a clock change. Choose another time.",
+              "Групата се управлява чрез потвърдения списък. За промяна на броя отворете управлението на участниците.",
+              "The confirmed roster controls this group. To change the count, open participant management.",
             )
-          : code === "CONSENT_PENDING" || code === "BLOCKED"
+          : [
+                "STALE_SOURCE",
+                "STALE_DRAFT",
+                "STALE_APPROVAL",
+                "EXPIRED_REVIEW",
+              ].includes(code)
             ? c(
-                "Нужно е съгласие за всяко назначение и разрешаване на всички условия.",
-                "Each assignment needs consent and all blocking conditions must be resolved.",
+                "Данните са променени или предложението е изтекло. Презаредете и прегледайте актуалното състояние.",
+                "The data changed or the proposal expired. Reload and review the current state.",
               )
-            : code === "INCOMPLETE_PROGRAM"
+            : code.startsWith("REFERENCED") || code === "MISSING_REFERENCE"
               ? c(
-                  "Попълнете инструктор, група и място за всяка тренировка преди изчисление.",
-                  "Complete the instructor, group and space for every session before analysis.",
+                  "Записът е свързан с друга част на програмата или историята. Проверете връзките.",
+                  "This record is linked to the program or its history. Review the relationships.",
                 )
-              : ["FORBIDDEN", "NOT_FOUND", "SEMINAR_NOT_ENABLED"].includes(code)
+              : code === "AMBIGUOUS_OR_INVALID_LOCAL_TIME"
                 ? c(
-                    "Нямате достъп до този семинар.",
-                    "You cannot access this seminar.",
+                    "Часът не съществува или е двусмислен при смяна на часовото време. Изберете друг час.",
+                    "This local time is nonexistent or ambiguous at a clock change. Choose another time.",
                   )
-                : c(
-                    "Промяната не е потвърдена. Проверете стойностите, датите и връзките. При проблем с връзката презаредете данните.",
-                    "The change was not confirmed. Check values, dates and relationships. If the connection failed, reload the data.",
-                  );
+                : code === "CONSENT_PENDING" || code === "BLOCKED"
+                  ? c(
+                      "Нужно е съгласие за всяко назначение и разрешаване на всички условия.",
+                      "Each assignment needs consent and all blocking conditions must be resolved.",
+                    )
+                  : code === "INCOMPLETE_PROGRAM"
+                    ? c(
+                        "Проверете назначенията и нерешените изисквания на тренировките преди изчисление.",
+                        "Check missing assignments and unresolved session requirements before analysis.",
+                      )
+                    : [
+                          "FORBIDDEN",
+                          "NOT_FOUND",
+                          "SEMINAR_NOT_ENABLED",
+                        ].includes(code)
+                      ? c(
+                          "Нямате достъп до този семинар.",
+                          "You cannot access this seminar.",
+                        )
+                      : c(
+                          "Промяната не е потвърдена. Проверете стойностите, датите и връзките. При проблем с връзката презаредете данните.",
+                          "The change was not confirmed. Check values, dates and relationships. If the connection failed, reload the data.",
+                        );
   const load = useCallback(
     (failureMessage: string): Promise<void> => {
       if (!auth.isVerified() || auth.getSnapshot().user?.id !== userId)
@@ -159,15 +207,24 @@ function SeminarWorkspace({ eventId, userId, verified }: {
       const operation = requests.beginRead(auth.getRevision());
       if (!operation) return Promise.resolve();
       if (operation.promise) return operation.promise;
-      const applicable = () => requests.isCurrent(operation, auth.getRevision()) &&
+      const applicable = () =>
+        requests.isCurrent(operation, auth.getRevision()) &&
         auth.getSnapshot().user?.id === userId;
       operation.promise = (async () => {
         try {
           const result = await seminarRequest(
-            eventId, "", undefined, "GET", operation.controller.signal,
+            eventId,
+            "",
+            undefined,
+            "GET",
+            operation.controller.signal,
           );
-          if (applicable() && "enabled" in result && result.enabled &&
-              requests.acceptRevision(result)) {
+          if (
+            applicable() &&
+            "enabled" in result &&
+            result.enabled &&
+            requests.acceptRevision(result)
+          ) {
             setView(result);
             setError(null);
           }
@@ -197,8 +254,10 @@ function SeminarWorkspace({ eventId, userId, verified }: {
     };
   }, [requests]);
   const needsInitialLoad = view === null;
-  const initialLoadError = c("Семинарът не се зареди. Опитайте отново.",
-    "The seminar could not load. Try again.");
+  const initialLoadError = c(
+    "Семинарът не се зареди. Опитайте отново.",
+    "The seminar could not load. Try again.",
+  );
   useEffect(() => {
     if (verified && needsInitialLoad) void load(initialLoadError);
   }, [load, verified, needsInitialLoad, initialLoadError]);
@@ -207,10 +266,12 @@ function SeminarWorkspace({ eventId, userId, verified }: {
     body: Record<string, unknown>,
     method = "POST",
   ) {
-    if (!auth.isVerified() || auth.getSnapshot().user?.id !== userId) return false;
+    if (!auth.isVerified() || auth.getSnapshot().user?.id !== userId)
+      return false;
     const operation = requests.beginMutation(auth.getRevision());
     if (!operation) return false;
-    const applicable = () => requests.isCurrent(operation, auth.getRevision()) &&
+    const applicable = () =>
+      requests.isCurrent(operation, auth.getRevision()) &&
       auth.getSnapshot().user?.id === userId;
     setBusy(true);
     setSaved(false);
@@ -224,8 +285,10 @@ function SeminarWorkspace({ eventId, userId, verified }: {
           : "enabled" in result && result.enabled
             ? result
             : null;
-      if (!next || !requests.acceptRevision(next)) throw new Error("Invalid response");
+      if (!next || !requests.acceptRevision(next))
+        throw new Error("Invalid response");
       setView(next);
+      window.dispatchEvent(new Event("budograph:program-saved"));
       setSaved(true);
       return true;
     } catch (e) {
@@ -242,7 +305,7 @@ function SeminarWorkspace({ eventId, userId, verified }: {
     instructors: c("Инструктори", "Instructors"),
     clubs: c("Клубове", "Clubs"),
     groups: c("Групи", "Groups"),
-    zones: c("Татами и тренировъчни площи", "Tatami and training spaces"),
+    zones: c("Тренировъчни площи", "Training spaces"),
     equipmentPools: c("Оборудване", "Equipment"),
     sessions: c("Тренировки", "Sessions"),
   };
@@ -252,12 +315,8 @@ function SeminarWorkspace({ eventId, userId, verified }: {
       : outcome === "conflict"
         ? c("Има конфликт", "Conflicts found")
         : c("Нужна е още информация", "More information needed");
-  const practice = (value: string) =>
-    value === "tai-jutsu"
-      ? c("Айкидо · Основи", "Aikido · Foundations")
-      : value === "jo"
-        ? c("Джо", "Jo")
-        : c("Бокен", "Bokken");
+  const practice = (id: PracticeType) =>
+    practices[id][language === "bg" ? 0 : 1];
   if (!view)
     return (
       <div className="page">
@@ -291,6 +350,15 @@ function SeminarWorkspace({ eventId, userId, verified }: {
     c("Свързана задача", "Linked task");
   const groupName = (id: string) =>
     p.groups.find((x) => x.id === id)?.label ?? c("Група", "Group");
+  const profile = resolveProfile(view.event.profile);
+  const label = (id: string) =>
+    [...p.groups, ...p.instructors, ...p.equipmentPools, ...p.zones].find(
+      (x) => x.id === id,
+    )?.label;
+  const fact = (value?: string) =>
+    value && Object.hasOwn(spaces, value)
+      ? spaces[value as SpaceType][language === "bg" ? 0 : 1]
+      : (value ?? c("неизвестно", "unknown"));
   const entityList = (kind: Collection) => (
     <section className="ps-section" key={kind}>
       <div className="ps-section-heading">
@@ -335,7 +403,9 @@ function SeminarWorkspace({ eventId, userId, verified }: {
                   : "configuredCapacity" in entity
                     ? `${c("Капацитет", "Capacity")}: ${entity.configuredCapacity}`
                     : "totalUnits" in entity
-                      ? `${c("Налични", "Available")}: ${entity.totalUnits - entity.unavailableUnits}`
+                      ? entity.supplyUnknown
+                        ? c("Непроверена наличност", "Unconfirmed stock")
+                        : `${c("Налични", "Available")} · ${entity.totalUnits - entity.unavailableUnits}`
                       : "availability" in entity
                         ? `${entity.availability.length} ${c("интервала на наличност", "availability intervals")}`
                         : c("Преглед и редакция", "View and edit")}
@@ -408,6 +478,63 @@ function SeminarWorkspace({ eventId, userId, verified }: {
   const finding = (code: string) =>
     (
       ({
+        SUPERVISION_UNCONFIRMED: c(
+          "Опишете надзора за спаринга и потвърдете правилата.",
+          "Specify sparring supervision and confirm the policy.",
+        ),
+        SPACE_BLOCKED: c(
+          "Площта е недостъпна. Сменете интервала или площта.",
+          "Space unavailable. Change time or space.",
+        ),
+        SPACE_TYPE_UNKNOWN: c("Задайте вида на площта.", "Set the space type."),
+        SPACE_TYPE_MISMATCH: c(
+          "Изберете подходящ вид площ.",
+          "Choose the required space type.",
+        ),
+        SHARED_SEGMENT_OCCUPANCY: c(
+          "Зоните заемат една и съща площ. Разделете часовете.",
+          "Zones share an exclusive area. Separate their times.",
+        ),
+        ELIGIBILITY_UNKNOWN: c(
+          "Попълнете липсващото условие за групата.",
+          "Supply the missing group label.",
+        ),
+        ELIGIBILITY_MISMATCH: c(
+          "Избраната група не отговаря на условието. Прегледайте избора.",
+          "Group condition mismatch. Review the selected group.",
+        ),
+        SUPPLY_UNKNOWN: c(
+          "Проверете наличността на общия ресурс.",
+          "Verify shared stock.",
+        ),
+        EQUIPMENT_DEMAND_UNKNOWN: c(
+          "Потвърдете състава, за да се изчисли нуждата.",
+          "Confirm group composition to calculate demand.",
+        ),
+        CAPACITY_UNKNOWN: c(
+          "Потвърдете броя за проверка на капацитета.",
+          "Confirm counts for the capacity check.",
+        ),
+        RESERVATION_SHORTFALL: c(
+          "Увеличете резервацията или променете тренировката.",
+          "Increase the reservation or revise the session.",
+        ),
+        AVAILABILITY_UNKNOWN: c(
+          "Уточнете наличността на инструктора.",
+          "Confirm instructor availability.",
+        ),
+        AVAILABILITY_CONTRADICTORY: c(
+          "Премахнете противоречивите интервали.",
+          "Resolve contradictory availability windows.",
+        ),
+        CLUB_CONFIRMATION_UNKNOWN: c(
+          "Потвърдете участието на клуба.",
+          "Confirm club participation.",
+        ),
+        CLUB_DECLINED: c(
+          "Клубът е отказал участие. Прегледайте групата.",
+          "Club declined. Review the group.",
+        ),
         INSTRUCTOR_OVERLAP: c(
           "Инструкторът води друга тренировка по същото време.",
           "The instructor has overlapping sessions.",
@@ -545,6 +672,15 @@ function SeminarWorkspace({ eventId, userId, verified }: {
             </button>
           ))}
         </nav>
+        {profile && (
+          <p className="ps-scope">
+            <strong>
+              {profile.name[language]} v{profile.version}
+            </strong>{" "}
+            ·{" "}
+            {c("За регистрация подгответе до две потвърдени групи и до шест занятия в общ блок.", "For registration, prepare up to two confirmed groups and six sessions in a single block.")}
+          </p>
+        )}
         <div aria-live="polite" className="ps-feedback">
           <span>
             {busy
@@ -686,16 +822,86 @@ function SeminarWorkspace({ eventId, userId, verified }: {
                   )}
                 </p>
               ))}
+              {view.validation.warnings?.map((w) => (
+                <p key={w.sessionId}>
+                  {c("Лична проверка на екипировката", "Personal kit check")} ·{" "}
+                  {sessionName(w.sessionId)} · {w.text}
+                </p>
+              ))}
+              {!!view.validation.demands?.length && (
+                <details className="ps-loads">
+                  <summary>
+                    {c(
+                      "Разчет на общите ресурси",
+                      "Shared resource calculation",
+                    )}
+                  </summary>
+                  {view.validation.demands.map((d) => (
+                    <p key={d.sessionId + d.poolId}>
+                      <strong>
+                        {sessionName(d.sessionId)} · {label(d.poolId)}
+                      </strong>{" "}
+                      · {c("по правило", "by rule")} {d.required ?? "—"} ·{" "}
+                      {c("резервирани", "reserved")} {d.reserved} ·{" "}
+                      {c("налични", "available")} {d.available ?? "?"}
+                    </p>
+                  ))}
+                  <p>
+                    {c(
+                      "Тире означава липсващо правило или неизчислена нужда. Личната екипировка не намалява общата нужда.",
+                      "A dash means no extra rule or unknown demand. Personal kit does not reduce shared requirements.",
+                    )}
+                  </p>
+                </details>
+              )}
               <ul className="seminar-findings">
                 {view.validation.findings.map((f, i) => (
                   <li key={i}>
                     <AlertCircle size={20} />
                     <div>
-                      {finding(f.code)}
+                      <strong>
+                        {f.status === "conflict"
+                          ? c("Конфликт", "Conflict")
+                          : c("Нужна е проверка", "Review needed")}
+                      </strong>{" "}
+                      · {finding(f.code)}
+                      <p>{f.entityIds.map(label).filter(Boolean).join(", ")}</p>
+                      {f.expectedLabel && (
+                        <p>
+                          {f.dimension
+                            ? (
+                                {
+                                  experience: c("Опит", "Experience"),
+                                  rank: c("Степен", "Rank"),
+                                  weightBand: c("Теглова група", "Weight band"),
+                                  mode: c("Режим", "Mode"),
+                                } as Record<string, string>
+                              )[f.dimension]
+                            : c("Площ", "Space")}{" "}
+                          ·{" "}
+                          {f.dimension
+                            ? (f.observedLabel ?? "?")
+                            : fact(f.observedLabel)}{" "}
+                          →{" "}
+                          {f.dimension
+                            ? f.expectedLabel
+                            : fact(f.expectedLabel)}
+                        </p>
+                      )}
+                      {f.actual !== undefined && (
+                        <p>
+                          {c("Зададени", "Assigned")} {f.actual} ·{" "}
+                          {f.code === "CAPACITY_EXCEEDED"
+                            ? c("капацитет", "capacity")
+                            : c("нужни", "required")}{" "}
+                          {f.required}
+                        </p>
+                      )}
                       {f.totalDemand !== undefined && (
                         <p>
-                          {c("Необходими", "Required")}: {f.totalDemand};{" "}
-                          {c("налични", "available")}: {f.availableSupply}
+                          {c("Необходими", "Required")} {f.totalDemand} ·{" "}
+                          {c("налични", "available")} {f.availableSupply} ·{" "}
+                          {c("недостиг", "shortage")} {f.deficit}
                         </p>
                       )}
                       <p>{f.sessionIds.map(sessionName).join(", ")}</p>
@@ -707,7 +913,9 @@ function SeminarWorkspace({ eventId, userId, verified }: {
             <TaskLinks view={view} busy={busy} mutate={mutate} />
             {view.responses.map((r) => (
               <section className="ps-section ps-proposal" key={r.id}>
-                <h2 aria-label={`${c("Неналичност:", "Unavailable:")} ${person(r.change.instructorId)}`}>
+                <h2
+                  aria-label={`${c("Неналичност:", "Unavailable:")} ${person(r.change.instructorId)}`}
+                >
                   {c("Неналичност:", "Unavailable:")}{" "}
                   {person(r.change.instructorId)} <ContextHelp topic="impact" />
                 </h2>
@@ -749,6 +957,28 @@ function SeminarWorkspace({ eventId, userId, verified }: {
                   ))}
                 </ul>
                 <p>{r.impact.affectedGroupIds?.map(groupName).join(", ")}</p>
+                {r.impact.contextOnly && (
+                  <p>
+                    {c(
+                      "Свързани площи и ресурси",
+                      "Related spaces and resources",
+                    )}{" "}
+                    ·{" "}
+                    {[
+                      ...r.impact.contextOnly.zoneIds,
+                      ...r.impact.contextOnly.equipmentPoolIds,
+                    ]
+                      .map(label)
+                      .filter(Boolean)
+                      .join(", ") || "—"}
+                  </p>
+                )}
+                <p>
+                  {c(
+                    "Индивидуалното отражение върху участниците не е изчислено.",
+                    "Individual participant impact was not computed.",
+                  )}
+                </p>
                 <h3>
                   {c(
                     "Организационни задачи за преглед",
@@ -967,7 +1197,7 @@ function SeminarWorkspace({ eventId, userId, verified }: {
               </li>
               <li>
                 {c(
-                  "В „Ресурси“ въведете татами с капацитет и наличност и необходимото оборудване.",
+                  "В „Ресурси“ въведете площ с капацитет и наличност и необходимото оборудване.",
                   "In Resources add training spaces with capacity and availability, and equipment pools.",
                 )}
               </li>
@@ -997,10 +1227,9 @@ function SeminarWorkspace({ eventId, userId, verified }: {
               </li>
             </ol>
             <p>
-              {c(
-                "Поддържани практики в този MVP: айкидо, джо и бокен. CSV импортът е отложен.",
-                "Supported practices in this MVP: Aikido foundations, Jo and Bokken. CSV import is deferred.",
-              )}
+              {operationsFor(view.event.profile)
+                .kinds.map(practice)
+                .join(" · ")}
             </p>
           </section>
         )}

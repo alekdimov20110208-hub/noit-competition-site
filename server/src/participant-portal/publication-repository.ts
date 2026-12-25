@@ -2,6 +2,7 @@
 import { portalTransaction as inTransaction } from "./transaction.ts";
 import { TransactionOutcomeUnknownError, type TransactionDatabase, type TransactionPool } from "../db/transaction.ts";
 import { PortalError } from "./contracts.ts";
+import { requireOperationalProfile } from "./repository.ts";
 import { lifecycleFailure } from "./lifecycle-repository.ts";
 import type { LifecycleSource } from "./native-validation.ts";
 import type { PublicationCandidate, PublicationHead, PreviewContext } from "./publication.ts";
@@ -33,8 +34,12 @@ function organizerContext(tx: TransactionDatabase, event: string, actor: Publica
   return {
     state: () => row<{ head: PublicationHead; fresh: boolean }>(tx,
       "SELECT budograph_private.portal_publication_context($1::uuid,$2::text,$3::text,false) result",scope),
-    preview: () => row<PreviewFacts>(tx,
-      "SELECT budograph_private.portal_publication_context($1::uuid,$2::text,$3::text,true) result",scope),
+    preview: async () => {
+      const facts = await row<PreviewFacts>(tx,
+        "SELECT budograph_private.portal_publication_context($1::uuid,$2::text,$3::text,true) result",scope);
+      await requireOperationalProfile(tx,event,facts.source);
+      return facts;
+    },
     receipt: (key:string) => row<Receipt>(tx,
       "SELECT budograph_private.portal_publication_receipt($1::uuid,$2::text,$3::text,$4::uuid) result",[...scope,key]),
     commit: (key:string, fingerprint:string, action:PublicationEffect["action"], head:PublicationHead,
@@ -54,8 +59,19 @@ export function createPublicationRepository(pool: TransactionPool) {
     },
     async own(event:string, sessionHash:string) {
       try {
-        return await inTransaction(pool,tx => row<OwnFacts>(tx,
-          "SELECT budograph_private.portal_publication_self($1::uuid,$2::text) result",[event,sessionHash]));
+        return await inTransaction(pool,async tx => {
+          const facts = await row<OwnFacts>(tx,
+            "SELECT budograph_private.portal_publication_self($1::uuid,$2::text) result",[event,sessionHash]);
+          if (!("hidden" in facts)) {
+            try { await requireOperationalProfile(tx,event,facts.source); }
+            catch (error) {
+              if (error instanceof PortalError && error.code === "UNSUPPORTED_CONFIGURATION")
+                return { hidden: "STALE" } as const;
+              throw error;
+            }
+          }
+          return facts;
+        });
       } catch (error) { return lifecycleFailure(error); }
     },
   };

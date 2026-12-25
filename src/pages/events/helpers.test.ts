@@ -13,6 +13,19 @@ const valid = {
   endDate: "2028-03-01",
   timezone: "Europe/Sofia",
 };
+test("DP01 • form validates configuration only for an available seminar program", () => {
+  const long = { ...valid, startDate: "2027-01-01", endDate: "2027-04-11" };
+  const seminar = { ...long, eventType: "seminar" as const };
+  const aikido = { ...seminar, profile: { key: "aikido", version: 1 } };
+  assert.deepEqual(validateEventForm(long), {});
+  assert.deepEqual(validateEventForm(aikido), { endDate: "seminarLimit" });
+  assert.deepEqual(validateEventForm({ ...aikido, endDate: "2027-04-10" }), {});
+  for (const key of ["karate", "boxing", "bjj"])
+    assert.deepEqual(validateEventForm({ ...seminar, profile: { key, version: 1 } }), { endDate: "seminarLimit" });
+  assert.deepEqual(validateEventForm({ ...seminar, profile: { key: "bjj", version: 2 } }),
+    { profile: "profile" });
+});
+
 test("event form accepts real leap dates without interpreting them as instants", () => {
   assert.deepEqual(validateEventForm(valid), {});
   assert.deepEqual(

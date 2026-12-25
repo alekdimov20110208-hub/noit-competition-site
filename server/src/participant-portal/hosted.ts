@@ -39,7 +39,7 @@ async function state(tx: TransactionDatabase, event: string) {
     await tx.query(
       `SELECT public_entry_enabled AS exposed, public_info->>'noticeText' AS notice,
        block_end_at>clock_timestamp() AS accepting, availability,
-       registration_contract_id IS NOT NULL AND discipline_key='aikido'
+       registration_contract_id IS NOT NULL AND (discipline_key='aikido' OR (discipline_key IN ('karate','boxing','bjj') AND field_policy->'sport' @> '{"version":1,"profileVersion":1}'::jsonb))
        AND field_policy @> '{"contactEmail":false,"experienceText":false,"personalEquipment":false}'::jsonb AS supported
      FROM public.portal_event_state WHERE event_id=$1`,
       [event],

@@ -396,3 +396,8 @@
     margin-top: 2px;
   }
 }
+
+.ps-booking, .ps-booking > label { display: grid; align-content: start; gap: .55rem; min-width: 0; overflow-wrap: anywhere; }
+.ps-booking { padding-block: .6rem; }
+.ps-persistent .ps-scope, .ps-loads { overflow-wrap: anywhere; margin-block: .75rem; line-height: 1.55; }
+.ps-loads summary { cursor: pointer; font-weight: 650; }

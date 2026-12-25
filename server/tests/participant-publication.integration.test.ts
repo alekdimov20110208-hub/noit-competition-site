@@ -157,7 +157,7 @@ test("04B synthetic PG17 transaction and privacy oracles",async t=>{
   try{
     assert.match(db.profile.caseName,/^integration[0-3]$/);
     const dir=resolve("server/migrations");
-    assert.deepEqual(await runProductionMigrations(db.migrator,dir,"fresh"),{applied:25,alreadyApplied:0});
+    assert.deepEqual(await runProductionMigrations(db.migrator,dir,"fresh"),{applied:28,alreadyApplied:0});
     const guards=()=>sql(db,`SELECT oid,xmin::text generation,tgenabled,current_setting('session_replication_role') mode
       FROM pg_trigger WHERE tgname='portal_derived_writer_v6' ORDER BY oid`);
     const original=await guards();
@@ -446,6 +446,6 @@ test("04B synthetic PG17 transaction and privacy oracles",async t=>{
       await counts(db,f,[0,0,0]);
     });
     assert.deepEqual(await guards(),original);
-    assert.deepEqual(await verifyProductionSchema(db.runtime,dir,"production"),{recognized:25,applied:25});
+    assert.deepEqual(await verifyProductionSchema(db.runtime,dir,"production"),{recognized:28,applied:28});
   }finally{await db.close();}
 });

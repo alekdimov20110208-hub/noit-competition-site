@@ -1,5 +1,44 @@
 # AI Assistance Log
 
+## 2026-12-24 · DP-02 local integration
+
+The owner supplied the product objective, research direction, privacy boundaries
+and acceptance scenarios. OpenAI Codex (GPT-6) inspected the historical local
+artifacts, reconstructed PH04 plus DP-01, designed and generated the operational
+extensions, SQL, catalogs, UI, regression cases, disposable launcher and review
+evidence. The agent executed the local verification and documented its own
+contributions. No automated output establishes independent human authorship,
+formal coaching qualifications, owner approval or competition eligibility.
+Review the sibling DP02_AI_TRACE.md, exact source patch, checks and matrix.
+The owner and student must review, understand and explain all retained changes.
+Verify the competition-year rules anew before submission. No new dependencies,
+media, licensing terms, external AI runtime or remote delivery were added.
+
+## 2026-12-23 · DP-01 domain profiles
+
+The owner supplied the product objective, four disciplines, preservation
+requirements, exclusions, evidence matrix and authorization for local work.
+OpenAI Codex inspected the baseline and selected an event-keyed binding after
+finding that full event rows feed the existing admission and publication
+proofs. Codex authored the implementation, migration, catalog pins, UI text,
+tests, documentation and local evidence tools. The PG17 reference catalog
+came from a synthetic disposable database. No generated art, sport rule,
+real participant record, dependency or AI product integration was added.
+
+Codex compared the old and new SQL history and native proof data, exercised
+real authentication, event transactions and the organizer UI, and verified
+negative cases. Two review findings were corrected together. The original
+template digest must exclude new presentation fields, and the designated
+memory-only preview must check profile compatibility. See the sibling DP-01
+evidence folder for the owner request, source patch, changes by path, checks,
+observations, discarded approaches and exact local candidate identity.
+
+The historical 2025–2026 category, scoring, dates and submission requirements
+need year-specific verification. The supplied 2026–2027 text also requires
+traceable AI disclosure under Appendix 5. This entry assists that work.
+Human review, authors' explanations, final disclosure and signatures remain
+pending. No personal authorship, user acceptance or publication is asserted.
+
 ## 2026-12-08 — NOIT-03B2C1-R1, bounded completion
 
 Codex continued the approved55-path implementation, preserving the stopped C1
@@ -2651,3 +2690,12 @@ Codex реализира разрешения локален UX обхват п�
 ## PORTAL-HOSTED-04 · 2026-12-24
 
 По възлагане от собственика Codex адаптира временния режим за постоянен прием по събития в D3 и подготви проверките на достъпа, работните потоци, съвместимостта и натоварването. Използва съществуващите NOIT-03 и NOIT-04, PostgreSQL 17 и синтетични локални сценарии. Описанието на работата е в [ръководството за портала](PORTAL_PERMANENT_BG.md). Техническите резултати са отделени в пакета PH04. Потребителската оценка за временния PH03B остава в предходния обхват. За PH04 авторът следва да прегледа и да може да обясни генерирания код. Приложимостта на състезателните изисквания от 2025–2026 г. към следваща година изисква потвърждение.
+
+## DP-03 · 2026-12-24
+
+По възлагане на собственика Codex анализира локалния кандидат DP-02, разшири
+общите договори, SQL проверките, интерфейса и тестовете за регистрация и графици.
+Използвани са синтетични записи в локални PostgreSQL 17 и Chromium. Промените,
+проверките и ограниченията се описват в DP03_AI_TRACE.md и DP03_VERIFICATION.md
+в пакета за преглед. Собственикът следва да провери реализацията и да може да
+обясни генерирания код. Човешката оценка предстои. Няма публикация или подпис.

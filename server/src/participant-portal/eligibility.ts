@@ -7,6 +7,7 @@ import { programFacts } from "./public-config.ts";
 import type { PortalSource, PortalRepository } from "./repository.ts";
 import type { PortalConfig, RegistrationDeclaration } from "./model.ts";
 import { parsePortalConfig } from "./validation.ts";
+import { registrationKey } from "../events/registration-fields.ts";
 import { intakePolicy } from "./policy.ts";
 
 export function supported(
@@ -15,7 +16,7 @@ export function supported(
 ) {
   const fields = config.fieldPolicy;
   return (
-    config.disciplineKey === "aikido" &&
+    (fields.sport ? !!registrationKey({key:config.disciplineKey??"",version:fields.sport.profileVersion}) : config.disciplineKey === "aikido") &&
     (!hosted ||
       !(
         fields.contactEmail ||

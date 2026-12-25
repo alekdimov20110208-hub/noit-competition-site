@@ -42,7 +42,7 @@ const url = (
   ":" +
   port +
   "/postgres";
-test("One exact project, one account target, one reviewed CA and v8 contents", async () => {
+test("One exact project, one account target, one reviewed CA and v11 contents", async () => {
   assert.equal(FIRST_ACCOUNT.databaseId, STAGING.databaseId);
   assert.equal(FIRST_ACCOUNT.projectRef, STAGING.projectRef);
   assert.equal(FIRST_ACCOUNT.host, STAGING.host);
@@ -52,9 +52,10 @@ test("One exact project, one account target, one reviewed CA and v8 contents", a
     STAGING.caSha256,
   );
   const c = await readProductionContract("server/migrations");
-  assert.equal(c.files.length, 25);
-  assert.equal(c.manifest.contractVersion, 8);
-  assert.equal(Object.keys(c.migrationCatalogs).length, 9);
+  assert.equal(c.files.length, 28);
+  assert.equal(c.manifest.contractVersion, 11);
+  assert.equal(Object.keys(c.migrationCatalogs).length, 12);
+  assert.ok(c.migrationCatalogs["0025"]);
   for (const name of ["bootstrap.sql", "identity-overlay.sql"]) {
     const text = await stagingFile(name);
     assert.ok(text.includes(STAGING.projectRef));
