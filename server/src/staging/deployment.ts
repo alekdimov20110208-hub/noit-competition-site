@@ -11,6 +11,17 @@ export function verifiedD3(release: PortalRelease) {
 }
 
 export function assertCleanDeployment(env: Readonly<NodeJS.ProcessEnv> = process.env) {
+  return verifyDeployment(env, false);
+}
+
+// This release has no normal startup path. Never issue a runtime capability.
+export function assertMaintenanceDeployment(): void {
+  const release = verifyDeployment(process.env, true);
+  if (release?.mode !== "D3_PERMANENT")
+    throw new EnvironmentError("Maintenance requires verified D3.");
+}
+
+function verifyDeployment(env: Readonly<NodeJS.ProcessEnv>, maintenanceOnly: boolean) {
   const render =
     env.RENDER !== undefined ||
     env.RENDER_SERVICE_ID !== undefined ||
@@ -47,7 +58,8 @@ export function assertCleanDeployment(env: Readonly<NodeJS.ProcessEnv> = process
   if (env.EMAIL_MODE !== "resend") refuse("A13");
   if (env.WEB_CONCURRENCY !== "1") refuse("A14");
   if (env.SERVE_FRONTEND !== "true") refuse("A15");
-  if (env.BUDOGRAPH_MAINTENANCE !== "false") refuse("A16");
+  if (env.BUDOGRAPH_MAINTENANCE !== (maintenanceOnly ? "true" : "false"))
+    refuse("A16");
   if (env.EMAIL_DISPATCH_PAUSED !== "false") refuse("A17");
   if (env.EMAIL_CLEANUP_PAUSED !== "false") refuse("A18");
   if (
@@ -91,6 +103,6 @@ export function assertCleanDeployment(env: Readonly<NodeJS.ProcessEnv> = process
     source: env.BUDOGRAPH_EXPECTED_SOURCE_SHA256!,
     mode: mode === "D3_PERMANENT" ? mode : "OFF",
   });
-  verified.add(release);
+  if (!maintenanceOnly) verified.add(release);
   return release;
 }
